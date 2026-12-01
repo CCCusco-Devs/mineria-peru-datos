@@ -85,7 +85,7 @@ def main():
 """
     (PORTAL / "index.html").write_text(pagina, encoding="utf-8", newline="\n")
     (PORTAL / ".nojekyll").write_text("", encoding="utf-8")
-    (PORTAL / ".gitignore").write_text("descargas/transferencias_mineras_mef.csv\ndescargas/recaudacion_sunat_a22.csv\n",
+    (PORTAL / ".gitignore").write_text("descargas/transferencias_mineras_mef.csv\ndescargas/recaudacion_sunat_a22.csv\n__pycache__/\n",
                                        encoding="utf-8", newline="\n")
     (PORTAL / "README.md").write_text(
         f"# Estadísticas mineras del Perú: datos\n\nSeries completas en CSV a partir de fuentes públicas "
