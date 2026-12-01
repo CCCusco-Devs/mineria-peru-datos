@@ -407,7 +407,7 @@ function tabCanon(panel, D) {
     campo('Departamento', selector([['TODOS', 'Todos'], ...deps.map(d => [d, tc(d)])], st.dep, v => { st.dep = v; update(); })));
   const ultAnio = anios[anios.length - 1];
   const c = card(panel, { title: 'Canon y regalías mineras transferidos', sub: 'millones de S/ acreditados por año · MEF',
-    nota: `Solo recursos autorizados. El último año llega hasta ${MES[T.ultimo_mes_2026 - 1]} de ${ultAnio}. La regalía contractual aparece desde 2016 y la vigencia de minas desde 2024. FOCAM y el canon gasífero no se incluyen porque son de gas.`,
+    nota: `Solo recursos autorizados. El último año llega hasta ${MES[T.ultimo_mes - 1]} de ${ultAnio}. La regalía contractual aparece desde 2016 y la vigencia de minas desde 2024. FOCAM y el canon gasífero no se incluyen porque son de gas.`,
     descarga: descargaCsv('transferencias_mineras_mef.csv', true) });
   panel.prepend(filtros);
   function update() {
@@ -418,7 +418,7 @@ function tabCanon(panel, D) {
     }));
     c.setLegend(series.filter(x => x.values.some(v => v > 0)).map(x => ({ name: x.name, color: x.color })), 'sq');
     c.render(() => drawStack(c, { cats: anios, series, fmt: v => num(v, 1), catLabel: a => a === ultAnio ? a + '*' : String(a),
-      catTip: a => a === ultAnio ? `${a} (hasta ${MES[T.ultimo_mes_2026 - 1]})` : String(a), aria: 'Canon y regalías mineras por año' }));
+      catTip: a => a === ultAnio ? `${a} (hasta ${MES[T.ultimo_mes - 1]})` : String(a), aria: 'Canon y regalías mineras por año' }));
     c.setTable(['Año', ...series.map(x => x.name), 'Total'], anios.map((a, i) => {
       const vs = series.map(x => x.values[i]);
       return [String(a), ...vs.map(v => num(v, 1)), num(vs.reduce((p, q) => p + q, 0), 1)];
