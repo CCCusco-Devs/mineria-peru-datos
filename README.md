@@ -3,6 +3,7 @@
 Series completas en CSV a partir de fuentes públicas (MINEM, BCRP, MEF, SUNAT, INGEMMET).
 
 - Sitio con las descargas y las notas de uso: https://cccusco-devs.github.io/mineria-peru-datos/
+- Tablero interactivo: https://cccusco-devs.github.io/mineria-peru-datos/tablero/
 - Los archivos de más de 25 MB están en [Releases](https://github.com/CCCusco-Devs/mineria-peru-datos/releases).
 - `descargas/catalogo.csv` describe cada archivo, su fuente y su fecha de corte.
 
