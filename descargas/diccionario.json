@@ -1,0 +1,1553 @@
+{
+ "titulo": "Estadísticas mineras del Perú: diccionario de datos",
+ "nota": "Generado desde la base; cada columna está documentada. Las cifras de las fuentes se revisan: usa fecha_corte.",
+ "tablas": {
+  "produccion": {
+   "archivo_csv": "produccion_metalica_mensual.csv",
+   "descripcion": "Producción minera metálica mensual por titular y unidad minera.",
+   "una_fila_es": "una fila por mineral, etapa, proceso, estrato, unidad minera y mes",
+   "filas": 16962,
+   "advertencias": [
+    "Nunca sumes etapas distintas: el Boletín Estadístico Minero solo suma etapa = CONCENTRACIÓN.",
+    "Las unidades dependen del mineral (columna unidad): TMF, Grs.f. (oro) y Kg.f. (plata). No mezcles minerales sin convertir.",
+    "Los titulares sin RUC no están en el padrón con ese nombre (sobre todo personas naturales): ruc vacío no significa que no exista.",
+    "Las cifras se revisan con el tiempo: compara siempre con fecha_corte."
+   ],
+   "columnas": [
+    {
+     "nombre": "anio",
+     "descripcion": "Año.",
+     "unidad": null,
+     "valores": [
+      2025,
+      2026
+     ]
+    },
+    {
+     "nombre": "mes",
+     "descripcion": "Mes (1 a 12).",
+     "unidad": null,
+     "valores": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ]
+    },
+    {
+     "nombre": "mineral",
+     "descripcion": "Mineral producido.",
+     "unidad": null,
+     "valores": [
+      "ARSÉNICO",
+      "BISMUTO",
+      "CADMIO",
+      "COBRE",
+      "ESTAÑO",
+      "HIERRO",
+      "MAGNESIO",
+      "MANGANESO",
+      "MOLIBDENO",
+      "ORO",
+      "PLATA",
+      "PLOMO",
+      "SELENIO",
+      "ZINC"
+     ]
+    },
+    {
+     "nombre": "unidad",
+     "descripcion": "Unidad de medida de valor.",
+     "unidad": null,
+     "valores": [
+      "Grs.f.",
+      "Kg.f.",
+      "TMF"
+     ]
+    },
+    {
+     "nombre": "etapa",
+     "descripcion": "Etapa: CONCENTRACIÓN, FUNDICIÓN o REFINACIÓN.",
+     "unidad": null,
+     "valores": [
+      "CONCENTRACIÓN",
+      "FUNDICIÓN",
+      "REFINACIÓN"
+     ]
+    },
+    {
+     "nombre": "proceso",
+     "descripcion": "Proceso de producción (flotación, lixiviación, gravimetría, etc.).",
+     "unidad": null,
+     "valores": [
+      "FLOTACIÓN",
+      "GRAVIMETRÍA",
+      "LIXIVIACIÓN"
+     ]
+    },
+    {
+     "nombre": "estrato",
+     "descripcion": "Estrato del productor: régimen general, pequeño productor o artesanal.",
+     "unidad": null,
+     "valores": [
+      "PEQUEÑO PRODUCTOR MINERO",
+      "PRODUCTOR MINERO ARTESANAL",
+      "RÉGIMEN GENERAL"
+     ]
+    },
+    {
+     "nombre": "ruc",
+     "descripcion": "RUC asignado al titular por coincidencia de nombre con el padrón de SUNAT (niveles 1 y 2, un solo candidato activo). Aproximación, no dato oficial; ver cruce_nombre_ruc.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "titular_fuente",
+     "descripcion": "Titular tal como lo escribe MINEM.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "unidad_minera",
+     "descripcion": "Unidad minera tal como la escribe MINEM.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "departamento",
+     "descripcion": "Departamento.",
+     "unidad": null,
+     "valores": [
+      "APURÍMAC",
+      "AREQUIPA",
+      "AYACUCHO",
+      "CAJAMARCA",
+      "CUSCO",
+      "HUANCAVELICA",
+      "HUÁNUCO",
+      "ICA",
+      "JUNÍN",
+      "LA LIBERTAD",
+      "LIMA",
+      "MADRE DE DIOS",
+      "MOQUEGUA",
+      "PASCO",
+      "PIURA",
+      "PUNO",
+      "TACNA",
+      "ÁNCASH"
+     ]
+    },
+    {
+     "nombre": "provincia",
+     "descripcion": "Provincia.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "distrito",
+     "descripcion": "Distrito.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "valor",
+     "descripcion": "Cantidad producida en el mes.",
+     "unidad": "según columna unidad",
+     "valores": null
+    },
+    {
+     "nombre": "fila_excel",
+     "descripcion": "Fila del Excel original de donde sale el dato (trazabilidad).",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_corte",
+     "descripcion": "Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_descarga",
+     "descripcion": "Fecha en que se bajó el archivo original (AAAA-MM-DD).",
+     "unidad": null,
+     "valores": null
+    }
+   ]
+  },
+  "extraccion": {
+   "archivo_csv": "extraccion_no_metalica_carbonifera.csv",
+   "descripcion": "Extracción no metálica y carbonífera mensual por titular.",
+   "una_fila_es": "una fila por tipo, producto, estrato, unidad minera y mes",
+   "filas": 9090,
+   "advertencias": [
+    "Unidad siempre toneladas métricas.",
+    "Frente al boletín de agosto de 2025, el carbón bituminoso de enero a julio es mayor; causa SIN CONFIRMAR (probable revisión posterior)."
+   ],
+   "columnas": [
+    {
+     "nombre": "tipo",
+     "descripcion": "NO METALICA o CARBONIFERA.",
+     "unidad": null,
+     "valores": [
+      "CARBONIFERA",
+      "NO METALICA"
+     ]
+    },
+    {
+     "nombre": "archivo_interno",
+     "descripcion": "Hoja o archivo interno de MINEM de donde sale la fila.",
+     "unidad": null,
+     "valores": [
+      "Extracción carbonífera Ene - Dic 2025.xlsx",
+      "Extracción carbonífera Ene- Set 2026.xlsx",
+      "Extracción no metálica Ene - Dic 2025.xlsx",
+      "Extracción no metálica Ene-Set 2026.xlsx"
+     ]
+    },
+    {
+     "nombre": "anio",
+     "descripcion": "Año.",
+     "unidad": null,
+     "valores": [
+      2025,
+      2026
+     ]
+    },
+    {
+     "nombre": "mes",
+     "descripcion": "Mes (1 a 12).",
+     "unidad": null,
+     "valores": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ]
+    },
+    {
+     "nombre": "producto",
+     "descripcion": "Producto extraído.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "estrato",
+     "descripcion": "Estrato del productor.",
+     "unidad": null,
+     "valores": [
+      "PEQUEÑO PRODUCTOR MINERO",
+      "PRODUCTOR MINERO ARTESANAL",
+      "RÉGIMEN GENERAL"
+     ]
+    },
+    {
+     "nombre": "titular_fuente",
+     "descripcion": "Titular tal como lo escribe MINEM.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "unidad_minera",
+     "descripcion": "Unidad minera.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "departamento",
+     "descripcion": "Departamento.",
+     "unidad": null,
+     "valores": [
+      "AMAZONAS",
+      "AREQUIPA",
+      "AYACUCHO",
+      "CAJAMARCA",
+      "CALLAO",
+      "CUSCO",
+      "HUANCAVELICA",
+      "HUÁNUCO",
+      "ICA",
+      "JUNÍN",
+      "LA LIBERTAD",
+      "LAMBAYEQUE",
+      "LIMA",
+      "LORETO",
+      "MOQUEGUA",
+      "PASCO",
+      "PIURA",
+      "PUNO",
+      "SAN MARTÍN",
+      "TACNA",
+      "TUMBES",
+      "UCAYALI",
+      "ÁNCASH"
+     ]
+    },
+    {
+     "nombre": "provincia",
+     "descripcion": "Provincia.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "distrito",
+     "descripcion": "Distrito.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "valor_tm",
+     "descripcion": "Cantidad extraída en el mes.",
+     "unidad": "toneladas métricas",
+     "valores": null
+    },
+    {
+     "nombre": "fila_excel",
+     "descripcion": "Fila del Excel original.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "ruc",
+     "descripcion": "RUC asignado por nombre (aproximación).",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_corte",
+     "descripcion": "Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_descarga",
+     "descripcion": "Fecha en que se bajó el archivo original (AAAA-MM-DD).",
+     "unidad": null,
+     "valores": null
+    }
+   ]
+  },
+  "inversion": {
+   "archivo_csv": "inversion_minera.csv",
+   "descripcion": "Inversión minera mensual por departamento y rubro.",
+   "una_fila_es": "una fila por año, mes, rubro, departamento y serie",
+   "filas": 48000,
+   "advertencias": [
+    "Quiebre de serie en abril de 2009: hasta marzo de 2009 son declaraciones trimestrales de inversiones mayores a US$100,000 (ver columna serie).",
+    "Las cifras se revisan: compara con fecha_corte. La fila 'Total general' del Excel no se incluye."
+   ],
+   "columnas": [
+    {
+     "nombre": "anio",
+     "descripcion": "Año.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "mes",
+     "descripcion": "Mes (1 a 12).",
+     "unidad": null,
+     "valores": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ]
+    },
+    {
+     "nombre": "rubro",
+     "descripcion": "Rubro de inversión.",
+     "unidad": null,
+     "valores": [
+      "DESARROLLO Y PREPARACIÓN",
+      "EQUIPAMIENTO MINERO",
+      "EXPLORACIÓN",
+      "INFRAESTRUCTURA",
+      "OTROS",
+      "PLANTA DE BENEFICIO"
+     ]
+    },
+    {
+     "nombre": "departamento",
+     "descripcion": "Departamento.",
+     "unidad": null,
+     "valores": [
+      "AMAZONAS",
+      "APURÍMAC",
+      "AREQUIPA",
+      "AYACUCHO",
+      "CAJAMARCA",
+      "CALLAO",
+      "CUSCO",
+      "HUANCAVELICA",
+      "HUÁNUCO",
+      "ICA",
+      "JUNÍN",
+      "LA LIBERTAD",
+      "LAMBAYEQUE",
+      "LIMA",
+      "LORETO",
+      "MADRE DE DIOS",
+      "MOQUEGUA",
+      "PASCO",
+      "PIURA",
+      "PUNO",
+      "SAN MARTÍN",
+      "TACNA",
+      "TUMBES",
+      "UCAYALI",
+      "ÁNCASH"
+     ]
+    },
+    {
+     "nombre": "serie",
+     "descripcion": "Fuente de la declaración: trimestral (hasta marzo 2009) o Declaración Estadística Mensual.",
+     "unidad": null,
+     "valores": [
+      "Declaración Estadística Mensual",
+      "Declaración trimestral (inversiones mayores a US$100,000)"
+     ]
+    },
+    {
+     "nombre": "monto_usd",
+     "descripcion": "Monto invertido.",
+     "unidad": "US$",
+     "valores": null
+    },
+    {
+     "nombre": "fila_excel",
+     "descripcion": "Fila del Excel original.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "columna_excel",
+     "descripcion": "Columna del Excel original.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_corte",
+     "descripcion": "Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_descarga",
+     "descripcion": "Fecha en que se bajó el archivo original (AAAA-MM-DD).",
+     "unidad": null,
+     "valores": null
+    }
+   ]
+  },
+  "empleo": {
+   "archivo_csv": "empleo_minero.csv",
+   "descripcion": "Empleo minero mensual por departamento.",
+   "una_fila_es": "una fila por año, mes, departamento y serie",
+   "filas": 2025,
+   "advertencias": [
+    "Solo hay datos ESTAMIN desde 2020; la serie 2015-2019 (DAC) no se consiguió: no la compares como continua."
+   ],
+   "columnas": [
+    {
+     "nombre": "anio",
+     "descripcion": "Año.",
+     "unidad": null,
+     "valores": [
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+     ]
+    },
+    {
+     "nombre": "mes",
+     "descripcion": "Mes (1 a 12).",
+     "unidad": null,
+     "valores": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ]
+    },
+    {
+     "nombre": "departamento",
+     "descripcion": "Departamento.",
+     "unidad": null,
+     "valores": [
+      "AMAZONAS",
+      "APURÍMAC",
+      "AREQUIPA",
+      "AYACUCHO",
+      "CAJAMARCA",
+      "CALLAO",
+      "CUSCO",
+      "HUANCAVELICA",
+      "HUÁNUCO",
+      "ICA",
+      "JUNÍN",
+      "LA LIBERTAD",
+      "LAMBAYEQUE",
+      "LIMA",
+      "LORETO",
+      "MADRE DE DIOS",
+      "MOQUEGUA",
+      "PASCO",
+      "PIURA",
+      "PUNO",
+      "SAN MARTÍN",
+      "TACNA",
+      "TUMBES",
+      "UCAYALI",
+      "ÁNCASH"
+     ]
+    },
+    {
+     "nombre": "serie",
+     "descripcion": "Fuente de la serie (ESTAMIN).",
+     "unidad": null,
+     "valores": [
+      "ESTAMIN"
+     ]
+    },
+    {
+     "nombre": "trabajadores",
+     "descripcion": "Número de trabajadores.",
+     "unidad": "personas",
+     "valores": null
+    },
+    {
+     "nombre": "fila_excel",
+     "descripcion": "Fila del Excel original.",
+     "unidad": null,
+     "valores": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30
+     ]
+    },
+    {
+     "nombre": "columna_excel",
+     "descripcion": "Columna del Excel original.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_corte",
+     "descripcion": "Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_descarga",
+     "descripcion": "Fecha en que se bajó el archivo original (AAAA-MM-DD).",
+     "unidad": null,
+     "valores": null
+    }
+   ]
+  },
+  "exportacion_bcrp": {
+   "archivo_csv": "exportaciones_mineras_bcrp.csv",
+   "descripcion": "Valor FOB mensual de exportaciones mineras tradicionales.",
+   "una_fila_es": "una fila por serie BCRP y mes",
+   "filas": 1770,
+   "advertencias": [
+    "Frente al boletín de agosto de 2025, el total de enero a julio de 2025 es 4.4% mayor (plomo 30%); causa SIN CONFIRMAR (probables revisiones)."
+   ],
+   "columnas": [
+    {
+     "nombre": "serie",
+     "descripcion": "Código de la serie en BCRPData.",
+     "unidad": null,
+     "valores": [
+      "PN38781BM",
+      "PN38782BM",
+      "PN38785BM",
+      "PN38788BM",
+      "PN38791BM",
+      "PN38794BM",
+      "PN38797BM",
+      "PN38800BM",
+      "PN38803BM",
+      "PN38806BM"
+     ]
+    },
+    {
+     "nombre": "mineral",
+     "descripcion": "Mineral o grupo.",
+     "unidad": null,
+     "valores": [
+      "COBRE",
+      "ESTAÑO",
+      "HIERRO",
+      "MOLIBDENO",
+      "ORO",
+      "PLATA REFINADA",
+      "PLOMO",
+      "RESTO DE MINEROS",
+      "TOTAL MINEROS",
+      "ZINC"
+     ]
+    },
+    {
+     "nombre": "unidad",
+     "descripcion": "Unidad de valor.",
+     "unidad": null,
+     "valores": [
+      "millones de US$ FOB"
+     ]
+    },
+    {
+     "nombre": "nombre_serie",
+     "descripcion": "Nombre oficial de la serie en BCRPData.",
+     "unidad": null,
+     "valores": [
+      "Exportaciones de productos tradicionales - valores FOB (millones US$) - Mineros",
+      "Exportaciones de productos tradicionales - valores FOB (millones US$) - Mineros - Cobre",
+      "Exportaciones de productos tradicionales - valores FOB (millones US$) - Mineros - Estaño",
+      "Exportaciones de productos tradicionales - valores FOB (millones US$) - Mineros - Hierro",
+      "Exportaciones de productos tradicionales - valores FOB (millones US$) - Mineros - Molibdeno",
+      "Exportaciones de productos tradicionales - valores FOB (millones US$) - Mineros - Oro",
+      "Exportaciones de productos tradicionales - valores FOB (millones US$) - Mineros - Plata Refinada",
+      "Exportaciones de productos tradicionales - valores FOB (millones US$) - Mineros - Plomo",
+      "Exportaciones de productos tradicionales - valores FOB (millones US$) - Mineros - Resto de Mineros",
+      "Exportaciones de productos tradicionales - valores FOB (millones US$) - Mineros - Zinc"
+     ]
+    },
+    {
+     "nombre": "anio",
+     "descripcion": "Año.",
+     "unidad": null,
+     "valores": [
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+     ]
+    },
+    {
+     "nombre": "mes",
+     "descripcion": "Mes (1 a 12).",
+     "unidad": null,
+     "valores": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ]
+    },
+    {
+     "nombre": "valor",
+     "descripcion": "Valor FOB exportado.",
+     "unidad": "millones de US$",
+     "valores": null
+    },
+    {
+     "nombre": "periodo_fuente",
+     "descripcion": "Periodo tal como lo devuelve BCRP (p. ej. Ene.2025).",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_corte",
+     "descripcion": "Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_descarga",
+     "descripcion": "Fecha en que se bajó el archivo original (AAAA-MM-DD).",
+     "unidad": null,
+     "valores": null
+    }
+   ]
+  },
+  "precio_bcrp": {
+   "archivo_csv": "precios_exportacion_bcrp.csv",
+   "descripcion": "Precio de exportación mensual de minerales.",
+   "una_fila_es": "una fila por serie BCRP y mes",
+   "filas": 3144,
+   "advertencias": [
+    "Son precios de exportación, NO cotizaciones LME ni LBMA."
+   ],
+   "columnas": [
+    {
+     "nombre": "serie",
+     "descripcion": "Código de la serie en BCRPData.",
+     "unidad": null,
+     "valores": [
+      "PN38784BM",
+      "PN38787BM",
+      "PN38790BM",
+      "PN38793BM",
+      "PN38796BM",
+      "PN38799BM",
+      "PN38802BM",
+      "PN38805BM"
+     ]
+    },
+    {
+     "nombre": "mineral",
+     "descripcion": "Mineral.",
+     "unidad": null,
+     "valores": [
+      "COBRE",
+      "ESTAÑO",
+      "HIERRO",
+      "MOLIBDENO",
+      "ORO",
+      "PLATA",
+      "PLOMO",
+      "ZINC"
+     ]
+    },
+    {
+     "nombre": "unidad",
+     "descripcion": "Unidad de valor (cambia según mineral: ¢US$/libra, US$/onza troy, US$/tonelada).",
+     "unidad": null,
+     "valores": [
+      "US$ por onza troy",
+      "US$ por tonelada",
+      "¢US$ por libra"
+     ]
+    },
+    {
+     "nombre": "nombre_serie",
+     "descripcion": "Nombre oficial de la serie.",
+     "unidad": null,
+     "valores": [
+      "Exportaciones de productos tradicionales (precios) - Mineros - Cobre - Precio (¢US$ por libras)",
+      "Exportaciones de productos tradicionales (precios) - Mineros - Estaño - Precio (¢US$ por libras)",
+      "Exportaciones de productos tradicionales (precios) - Mineros - Hierro - Precio (US$ por toneladas)",
+      "Exportaciones de productos tradicionales (precios) - Mineros - Molibdeno - Precio (¢US$ por libras)",
+      "Exportaciones de productos tradicionales (precios) - Mineros - Oro - Precio (US$ por onzas troy)",
+      "Exportaciones de productos tradicionales (precios) - Mineros - Plata Refinada - Precio (US$ por onzas troy)",
+      "Exportaciones de productos tradicionales (precios) - Mineros - Plomo - Precio (¢US$ por libras)",
+      "Exportaciones de productos tradicionales (precios) - Mineros - Zinc - Precio (¢US$ por libras)"
+     ]
+    },
+    {
+     "nombre": "anio",
+     "descripcion": "Año.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "mes",
+     "descripcion": "Mes (1 a 12).",
+     "unidad": null,
+     "valores": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ]
+    },
+    {
+     "nombre": "valor",
+     "descripcion": "Precio.",
+     "unidad": "según columna unidad",
+     "valores": null
+    },
+    {
+     "nombre": "periodo_fuente",
+     "descripcion": "Periodo tal como lo devuelve BCRP.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_corte",
+     "descripcion": "Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_descarga",
+     "descripcion": "Fecha en que se bajó el archivo original (AAAA-MM-DD).",
+     "unidad": null,
+     "valores": null
+    }
+   ]
+  },
+  "transferencia_mef": {
+   "archivo_csv": "transferencias_mineras_mef.csv",
+   "descripcion": "Transferencias del MEF a gobiernos de recursos mineros (canon, regalías, vigencia) y de gas.",
+   "una_fila_es": "una fila por línea del archivo anual del MEF (año, mes, ejecutora, recurso, grupo)",
+   "filas": 1424069,
+   "advertencias": [
+    "Para montos oficiales filtra grupo = 'RECURSOS AUTORIZADOS'; los demás grupos son intereses, rebajas y universidades.",
+    "es_minero = 0 marca FOCAM (209) y canon gasífero-regalías (363): son de gas.",
+    "Vigencia de minas (196) aparece solo desde 2024; dónde estaba antes SIN CONFIRMAR.",
+    "No sumes monto_autorizado con monto_acreditado."
+   ],
+   "columnas": [
+    {
+     "nombre": "anio",
+     "descripcion": "Año.",
+     "unidad": null,
+     "valores": [
+      2004,
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+     ]
+    },
+    {
+     "nombre": "mes",
+     "descripcion": "Mes (1 a 12).",
+     "unidad": null,
+     "valores": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ]
+    },
+    {
+     "nombre": "grupo",
+     "descripcion": "Grupo de la transferencia.",
+     "unidad": null,
+     "valores": [
+      "INTERESES",
+      "REBAJAS Y DISTRIBUCION DE RECURSOS",
+      "RECURSOS AUTORIZADOS",
+      "TRANSFERENCIAS A UNIVERSIDADES"
+     ]
+    },
+    {
+     "nombre": "nivel_gobierno",
+     "descripcion": "Gobierno nacional, regional o local.",
+     "unidad": null,
+     "valores": [
+      "GOBIERNO LOCAL",
+      "GOBIERNO NACIONAL",
+      "GOBIERNO REGIONAL"
+     ]
+    },
+    {
+     "nombre": "ejecutora",
+     "descripcion": "Entidad que recibe.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "departamento",
+     "descripcion": "Departamento.",
+     "unidad": null,
+     "valores": [
+      "AMAZONAS",
+      "ANCASH",
+      "APURIMAC",
+      "AREQUIPA",
+      "AYACUCHO",
+      "CAJAMARCA",
+      "CUSCO",
+      "HUANCAVELICA",
+      "HUANUCO",
+      "ICA",
+      "JUNIN",
+      "LA LIBERTAD",
+      "LAMBAYEQUE",
+      "LIMA",
+      "LORETO",
+      "MADRE DE DIOS",
+      "MOQUEGUA",
+      "PASCO",
+      "PIURA",
+      "PROVINCIA CONSTITUCIONAL DEL CALLAO",
+      "PUNO",
+      "SAN MARTIN",
+      "TACNA",
+      "TUMBES",
+      "UCAYALI"
+     ]
+    },
+    {
+     "nombre": "provincia",
+     "descripcion": "Provincia.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "distrito",
+     "descripcion": "Distrito.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "rubro",
+     "descripcion": "Rubro presupuestal del MEF.",
+     "unidad": null,
+     "valores": [
+      "01",
+      "09",
+      "18"
+     ]
+    },
+    {
+     "nombre": "recurso_codigo",
+     "descripcion": "Código del recurso (090 canon minero, 208 regalía minera, 733 regalía contractual, 196 vigencia, 209 FOCAM, 363 canon gasífero).",
+     "unidad": null,
+     "valores": [
+      "009",
+      "090",
+      "196",
+      "208",
+      "209",
+      "363",
+      "733"
+     ]
+    },
+    {
+     "nombre": "recurso",
+     "descripcion": "Nombre del recurso.",
+     "unidad": null,
+     "valores": [
+      "CANON GASÍFERO - REGALÍAS",
+      "CANON MINERO",
+      "FOCAM - FONDO DE DESARROLLO DE CAMISEA",
+      "REGALIA CONTRACTUAL",
+      "REGALÍA MINERA",
+      "SUB-CUENTA PARTICIPACIONES - UTILIDADES MINERAS\"\"",
+      "VIGENCIA DE MINAS"
+     ]
+    },
+    {
+     "nombre": "origen_operacion",
+     "descripcion": "Tipo de operación.",
+     "unidad": null,
+     "valores": [
+      "",
+      "ASIGNACION NORMAL",
+      "INTERESES DE ASIGNACION"
+     ]
+    },
+    {
+     "nombre": "monto_autorizado",
+     "descripcion": "Monto autorizado.",
+     "unidad": "soles",
+     "valores": null
+    },
+    {
+     "nombre": "monto_acreditado",
+     "descripcion": "Monto acreditado.",
+     "unidad": "soles",
+     "valores": null
+    },
+    {
+     "nombre": "es_minero",
+     "descripcion": "1 si es recurso minero; 0 si es de gas.",
+     "unidad": null,
+     "valores": [
+      0,
+      1
+     ]
+    },
+    {
+     "nombre": "linea_fuente",
+     "descripcion": "Número de línea en el CSV anual del MEF.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_corte",
+     "descripcion": "Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_descarga",
+     "descripcion": "Fecha en que se bajó el archivo original (AAAA-MM-DD).",
+     "unidad": null,
+     "valores": null
+    }
+   ]
+  },
+  "recaudacion_sunat": {
+   "archivo_csv": "recaudacion_sunat_a22.csv",
+   "descripcion": "Recaudación de tributos internos por actividad económica (CIIU Rev. 3) y mes.",
+   "una_fila_es": "una fila por año, mes, concepto, tributo y actividad",
+   "filas": 679272,
+   "advertencias": [
+    "Montos en SOLES (el Excel los muestra en miles por su formato). Suma 2024 = S/137,875 M frente a S/137,881 M del cuadro A6 de SUNAT.",
+    "Minería metálica = CIIU 1310 y 1320. Queda por debajo del boletín (2024: 14,497 frente a 14,871 millones); motivo SIN CONFIRMAR.",
+    "La actividad es la que el contribuyente declara en el RUC."
+   ],
+   "columnas": [
+    {
+     "nombre": "anio",
+     "descripcion": "Año (hoja del Excel).",
+     "unidad": null,
+     "valores": [
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ]
+    },
+    {
+     "nombre": "mes",
+     "descripcion": "Mes (1 a 12).",
+     "unidad": null,
+     "valores": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ]
+    },
+    {
+     "nombre": "concepto",
+     "descripcion": "Concepto tributario general.",
+     "unidad": null,
+     "valores": [
+      "IMPUESTO A LA PRODUCCIÓN Y CONSUMO",
+      "IMPUESTO A LA RENTA",
+      "OTROS INGRESOS"
+     ]
+    },
+    {
+     "nombre": "tributo",
+     "descripcion": "Tributo.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "ciiu_rev3",
+     "descripcion": "Código CIIU Rev. 3.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "actividad",
+     "descripcion": "Descripción de la actividad.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "monto_soles",
+     "descripcion": "Recaudación.",
+     "unidad": "soles",
+     "valores": null
+    },
+    {
+     "nombre": "fila_excel",
+     "descripcion": "Fila del Excel original (la hoja es el año).",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_corte",
+     "descripcion": "Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_descarga",
+     "descripcion": "Fecha en que se bajó el archivo original (AAAA-MM-DD).",
+     "unidad": null,
+     "valores": null
+    }
+   ]
+  },
+  "derecho_minero": {
+   "archivo_csv": "catastro_minero_atributos.csv",
+   "descripcion": "Derechos mineros del catastro de INGEMMET (zonas 17, 18 y 19), solo atributos.",
+   "una_fila_es": "una fila por código de derecho (codigou)",
+   "filas": 68534,
+   "advertencias": [
+    "Sin geometría. Hay fechas imposibles (hasta 1771), derechos sin titular y ubicaciones múltiples separadas por ' / '; se dejaron tal cual.",
+    "hasdatum se guarda como texto en notación científica; su significado (probablemente hectáreas) está SIN CONFIRMAR.",
+    "Cita a INGEMMET como titular de los derechos de propiedad intelectual."
+   ],
+   "columnas": [
+    {
+     "nombre": "zona_archivo",
+     "descripcion": "Zona UTM del archivo de origen (17, 18 o 19).",
+     "unidad": null,
+     "valores": [
+      17,
+      18,
+      19
+     ]
+    },
+    {
+     "nombre": "codigou",
+     "descripcion": "Código único del derecho.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_denuncio_fuente",
+     "descripcion": "Fecha de denuncio tal cual (AAAAMMDD).",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "concesion",
+     "descripcion": "Nombre de la concesión.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "titular_fuente",
+     "descripcion": "Titular tal como lo escribe INGEMMET.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "estado",
+     "descripcion": "Estado del derecho.",
+     "unidad": null,
+     "valores": [
+      "Acumulación D.M. Titulada",
+      "Cantera D.S. 037-96-EM",
+      "D.M. Cautelar Pod. Jud.",
+      "D.M. Ext. Pub.L.D. Aún No Petic.",
+      "D.M. Exting. Pub. L.D. Reden.",
+      "D.M. Exting. a publicar de L.D.",
+      "D.M. Exting. no Peticionable",
+      "D.M. Publicado Aviso de Retiro LEY Nº30428",
+      "D.M. Titulado D.L. 109",
+      "D.M. Titulado D.L. 708",
+      "D.M. en Trámite D.L. 109",
+      "D.M. en Trámite D.L. 708",
+      "Depósito de Relaves",
+      "Planta de Beneficio"
+     ]
+    },
+    {
+     "nombre": "sustancia",
+     "descripcion": "M metálica, N no metálica; vacía en pocos casos.",
+     "unidad": null,
+     "valores": [
+      "M",
+      "N"
+     ]
+    },
+    {
+     "nombre": "carta",
+     "descripcion": "Carta nacional.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "zona",
+     "descripcion": "Zona UTM del derecho.",
+     "unidad": null,
+     "valores": [
+      "17",
+      "18",
+      "19"
+     ]
+    },
+    {
+     "nombre": "departamento",
+     "descripcion": "Departamento(s).",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "provincia",
+     "descripcion": "Provincia(s).",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "distrito",
+     "descripcion": "Distrito(s).",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "hasdatum",
+     "descripcion": "Campo HASDATUM de la fuente, texto sin interpretar.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "ruc",
+     "descripcion": "RUC asignado por nombre (aproximación).",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "registro_fuente",
+     "descripcion": "Posición del registro en el archivo de origen.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_corte",
+     "descripcion": "Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_descarga",
+     "descripcion": "Fecha en que se bajó el archivo original (AAAA-MM-DD).",
+     "unidad": null,
+     "valores": null
+    }
+   ]
+  },
+  "empresa": {
+   "archivo_csv": "empresas_mineras.csv",
+   "descripcion": "Empresas (RUC 20) del padrón reducido de SUNAT. En la descarga solo las que aparecen en nuestras tablas.",
+   "una_fila_es": "una fila por RUC",
+   "filas": 2384339,
+   "advertencias": [
+    "Solo personas jurídicas (RUC 20). No trae actividad económica."
+   ],
+   "columnas": [
+    {
+     "nombre": "ruc",
+     "descripcion": "RUC de 11 dígitos.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "razon_social_actual",
+     "descripcion": "Razón social en el padrón.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "estado_sunat",
+     "descripcion": "Estado del contribuyente (ACTIVO, BAJA DE OFICIO, etc.).",
+     "unidad": null,
+     "valores": [
+      "ABOGADOS Y CONSULTORES S.A.C.",
+      "ACTIVO",
+      "ANUL.PROVI.-ACTO ILI",
+      "ANULACION - ERROR SU",
+      "BAJA DE OFICIO",
+      "BAJA DEFINITIVA",
+      "BAJA MULT.INSCR. Y O",
+      "BAJA NO ACTIV. SISEV",
+      "BAJA PROV. POR OFICI",
+      "BAJA PROVISIONAL",
+      "INGENIERIA Y ARQUITECTURA S.A.C.",
+      "INHABILITADO-VENT.UN",
+      "LEGAL PARTNER CORPORATION S.A.C.",
+      "NUM. INTERNO IDENTIF",
+      "OTROS OBLIGADOS",
+      "PENDIENTE DE INI. DE",
+      "SUSPENSION TEMPORAL"
+     ]
+    },
+    {
+     "nombre": "condicion_domicilio",
+     "descripcion": "Condición de domicilio.",
+     "unidad": null,
+     "valores": [
+      "-",
+      "ACTIVO",
+      "BAJA PROV. POR OFICI",
+      "HABIDO",
+      "NO APLICABLE",
+      "NO HABIDO",
+      "NO HALLADO",
+      "NO HALLADO CERRADO",
+      "NO HALLADO DESTINATA",
+      "NO HALLADO FALLECIO",
+      "NO HALLADO NO EXISTE",
+      "NO HALLADO NRO.PUERT",
+      "NO HALLADO OTROS MOT",
+      "NO HALLADO RECHAZADO",
+      "NO HALLADO SE MUDO D",
+      "PENDIENTE",
+      "POR VERIFICAR",
+      "SUSPENSION TEMPORAL"
+     ]
+    },
+    {
+     "nombre": "tipo_persona",
+     "descripcion": "JURIDICA.",
+     "unidad": null,
+     "valores": [
+      "JURIDICA"
+     ]
+    }
+   ]
+  },
+  "empresa_alias": {
+   "archivo_csv": "cruce_nombre_ruc.csv",
+   "descripcion": "Cómo se asignó cada RUC a cada nombre de titular.",
+   "una_fila_es": "una fila por RUC, nombre y fuente",
+   "filas": 4651,
+   "advertencias": [
+    "Solo niveles 1 (exacto) y 2 (con abreviaturas) reciben RUC. confirmado = 1 si una persona lo revisó."
+   ],
+   "columnas": [
+    {
+     "nombre": "ruc",
+     "descripcion": "RUC asignado.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "nombre",
+     "descripcion": "Nombre del titular como aparece en la fuente.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fuente",
+     "descripcion": "Tabla de origen del nombre.",
+     "unidad": null,
+     "valores": [
+      "INGEMMET catastro",
+      "MINEM extraccion",
+      "MINEM produccion"
+     ]
+    },
+    {
+     "nombre": "nivel_cruce",
+     "descripcion": "1 exacto, 2 con abreviaturas.",
+     "unidad": null,
+     "valores": [
+      1,
+      2
+     ]
+    },
+    {
+     "nombre": "confirmado",
+     "descripcion": "1 si fue revisado a mano.",
+     "unidad": null,
+     "valores": [
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "fuente_carga": {
+   "archivo_csv": "fuentes_y_cortes.csv",
+   "descripcion": "Registro de cada archivo original usado.",
+   "una_fila_es": "una fila por archivo original",
+   "filas": 55,
+   "advertencias": [
+    "La huella sha256 permite comprobar que el original no cambió."
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "descripcion": "Identificador interno de la carga.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fuente",
+     "descripcion": "Entidad que publica.",
+     "unidad": null,
+     "valores": [
+      "BCRP",
+      "INGEMMET",
+      "MEF",
+      "MINEM",
+      "MINEM_BEM",
+      "SUNAT"
+     ]
+    },
+    {
+     "nombre": "archivo",
+     "descripcion": "Nombre del archivo.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "descripcion",
+     "descripcion": "Qué contiene.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "origen",
+     "descripcion": "Dirección de donde se bajó.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_corte",
+     "descripcion": "Fecha de corte normalizada (AAAA-MM-DD).",
+     "unidad": null,
+     "valores": [
+      "2026-09-24",
+      "2026-10-21",
+      "2026-10-22",
+      "2026-10-28",
+      "2026-11-30",
+      "2026-12-01"
+     ]
+    },
+    {
+     "nombre": "fecha_corte_texto",
+     "descripcion": "Fecha de corte como la dice la fuente.",
+     "unidad": null,
+     "valores": [
+      "2025-09 (consultas del 12 al 29 de set-2025 según la hoja)",
+      "2026-10-28",
+      "2026-11-30 (según el nombre interno del archivo)",
+      "2026-12-01 (según el nombre interno del archivo)",
+      "cada hoja tiene su propia fecha de corte (ver hoja Alertas)",
+      "fecha de publicación del archivo (Last-Modified)",
+      "fecha del .txt dentro del ZIP",
+      "nota al pie del Excel",
+      "por confirmar (hojas 2005 a 2025)",
+      "por confirmar (hojas 2015 a 2025)"
+     ]
+    },
+    {
+     "nombre": "fecha_descarga",
+     "descripcion": "Fecha de descarga.",
+     "unidad": null,
+     "valores": [
+      "2026-11-30",
+      "2026-12-01"
+     ]
+    },
+    {
+     "nombre": "bytes",
+     "descripcion": "Tamaño.",
+     "unidad": "bytes",
+     "valores": null
+    },
+    {
+     "nombre": "hash",
+     "descripcion": "Huella sha256.",
+     "unidad": null,
+     "valores": null
+    }
+   ]
+  }
+ }
+}

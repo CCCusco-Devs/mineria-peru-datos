@@ -73,6 +73,7 @@ def main():
 <p class="aviso">Recopilación de elaboración propia a partir de fuentes públicas (MINEM, BCRP, MEF, SUNAT, INGEMMET). No es una publicación oficial. Cita siempre la fuente indicada en cada archivo.</p>
 <p><a class="btn" href="tablero/">Abrir el tablero interactivo</a> &nbsp;Precios, exportaciones, producción, inversión, empleo, canon y recaudación, con filtros.</p>
 <h2>Descargas</h2>
+<p>Qué significa cada columna, su unidad y sus advertencias: <a href="descargas/diccionario_columnas.csv" download>diccionario_columnas.csv</a> (para personas) y <a href="descargas/diccionario.json" download>diccionario.json</a> (para programas y chatbots).</p>
 <table><thead><tr><th>Archivo</th><th>Filas</th><th>Tamaño</th><th></th></tr></thead><tbody>
 {filas}
 </tbody></table>

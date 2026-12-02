@@ -1,0 +1,138 @@
+﻿archivo_csv,tabla,columna,descripcion,unidad,valores_posibles
+produccion_metalica_mensual.csv,produccion,anio,Año.,,2025 | 2026
+produccion_metalica_mensual.csv,produccion,mes,Mes (1 a 12).,,1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
+produccion_metalica_mensual.csv,produccion,mineral,Mineral producido.,,ARSÉNICO | BISMUTO | CADMIO | COBRE | ESTAÑO | HIERRO | MAGNESIO | MANGANESO | MOLIBDENO | ORO | PLATA | PLOMO | SELENIO | ZINC
+produccion_metalica_mensual.csv,produccion,unidad,Unidad de medida de valor.,,Grs.f. | Kg.f. | TMF
+produccion_metalica_mensual.csv,produccion,etapa,"Etapa: CONCENTRACIÓN, FUNDICIÓN o REFINACIÓN.",,CONCENTRACIÓN | FUNDICIÓN | REFINACIÓN
+produccion_metalica_mensual.csv,produccion,proceso,"Proceso de producción (flotación, lixiviación, gravimetría, etc.).",,FLOTACIÓN | GRAVIMETRÍA | LIXIVIACIÓN
+produccion_metalica_mensual.csv,produccion,estrato,"Estrato del productor: régimen general, pequeño productor o artesanal.",,PEQUEÑO PRODUCTOR MINERO | PRODUCTOR MINERO ARTESANAL | RÉGIMEN GENERAL
+produccion_metalica_mensual.csv,produccion,ruc,"RUC asignado al titular por coincidencia de nombre con el padrón de SUNAT (niveles 1 y 2, un solo candidato activo). Aproximación, no dato oficial; ver cruce_nombre_ruc.",,
+produccion_metalica_mensual.csv,produccion,titular_fuente,Titular tal como lo escribe MINEM.,,
+produccion_metalica_mensual.csv,produccion,unidad_minera,Unidad minera tal como la escribe MINEM.,,
+produccion_metalica_mensual.csv,produccion,departamento,Departamento.,,APURÍMAC | AREQUIPA | AYACUCHO | CAJAMARCA | CUSCO | HUANCAVELICA | HUÁNUCO | ICA | JUNÍN | LA LIBERTAD | LIMA | MADRE DE DIOS | MOQUEGUA | PASCO | PIURA | PUNO | TACNA | ÁNCASH
+produccion_metalica_mensual.csv,produccion,provincia,Provincia.,,
+produccion_metalica_mensual.csv,produccion,distrito,Distrito.,,
+produccion_metalica_mensual.csv,produccion,valor,Cantidad producida en el mes.,según columna unidad,
+produccion_metalica_mensual.csv,produccion,fila_excel,Fila del Excel original de donde sale el dato (trazabilidad).,,
+produccion_metalica_mensual.csv,produccion,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
+produccion_metalica_mensual.csv,produccion,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
+extraccion_no_metalica_carbonifera.csv,extraccion,tipo,NO METALICA o CARBONIFERA.,,CARBONIFERA | NO METALICA
+extraccion_no_metalica_carbonifera.csv,extraccion,archivo_interno,Hoja o archivo interno de MINEM de donde sale la fila.,,Extracción carbonífera Ene - Dic 2025.xlsx | Extracción carbonífera Ene- Set 2026.xlsx | Extracción no metálica Ene - Dic 2025.xlsx | Extracción no metálica Ene-Set 2026.xlsx
+extraccion_no_metalica_carbonifera.csv,extraccion,anio,Año.,,2025 | 2026
+extraccion_no_metalica_carbonifera.csv,extraccion,mes,Mes (1 a 12).,,1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
+extraccion_no_metalica_carbonifera.csv,extraccion,producto,Producto extraído.,,
+extraccion_no_metalica_carbonifera.csv,extraccion,estrato,Estrato del productor.,,PEQUEÑO PRODUCTOR MINERO | PRODUCTOR MINERO ARTESANAL | RÉGIMEN GENERAL
+extraccion_no_metalica_carbonifera.csv,extraccion,titular_fuente,Titular tal como lo escribe MINEM.,,
+extraccion_no_metalica_carbonifera.csv,extraccion,unidad_minera,Unidad minera.,,
+extraccion_no_metalica_carbonifera.csv,extraccion,departamento,Departamento.,,AMAZONAS | AREQUIPA | AYACUCHO | CAJAMARCA | CALLAO | CUSCO | HUANCAVELICA | HUÁNUCO | ICA | JUNÍN | LA LIBERTAD | LAMBAYEQUE | LIMA | LORETO | MOQUEGUA | PASCO | PIURA | PUNO | SAN MARTÍN | TACNA | TUMBES | UCAYALI | ÁNCASH
+extraccion_no_metalica_carbonifera.csv,extraccion,provincia,Provincia.,,
+extraccion_no_metalica_carbonifera.csv,extraccion,distrito,Distrito.,,
+extraccion_no_metalica_carbonifera.csv,extraccion,valor_tm,Cantidad extraída en el mes.,toneladas métricas,
+extraccion_no_metalica_carbonifera.csv,extraccion,fila_excel,Fila del Excel original.,,
+extraccion_no_metalica_carbonifera.csv,extraccion,ruc,RUC asignado por nombre (aproximación).,,
+extraccion_no_metalica_carbonifera.csv,extraccion,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
+extraccion_no_metalica_carbonifera.csv,extraccion,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
+inversion_minera.csv,inversion,anio,Año.,,
+inversion_minera.csv,inversion,mes,Mes (1 a 12).,,1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
+inversion_minera.csv,inversion,rubro,Rubro de inversión.,,DESARROLLO Y PREPARACIÓN | EQUIPAMIENTO MINERO | EXPLORACIÓN | INFRAESTRUCTURA | OTROS | PLANTA DE BENEFICIO
+inversion_minera.csv,inversion,departamento,Departamento.,,AMAZONAS | APURÍMAC | AREQUIPA | AYACUCHO | CAJAMARCA | CALLAO | CUSCO | HUANCAVELICA | HUÁNUCO | ICA | JUNÍN | LA LIBERTAD | LAMBAYEQUE | LIMA | LORETO | MADRE DE DIOS | MOQUEGUA | PASCO | PIURA | PUNO | SAN MARTÍN | TACNA | TUMBES | UCAYALI | ÁNCASH
+inversion_minera.csv,inversion,serie,Fuente de la declaración: trimestral (hasta marzo 2009) o Declaración Estadística Mensual.,,"Declaración Estadística Mensual | Declaración trimestral (inversiones mayores a US$100,000)"
+inversion_minera.csv,inversion,monto_usd,Monto invertido.,US$,
+inversion_minera.csv,inversion,fila_excel,Fila del Excel original.,,
+inversion_minera.csv,inversion,columna_excel,Columna del Excel original.,,
+inversion_minera.csv,inversion,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
+inversion_minera.csv,inversion,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
+empleo_minero.csv,empleo,anio,Año.,,2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026
+empleo_minero.csv,empleo,mes,Mes (1 a 12).,,1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
+empleo_minero.csv,empleo,departamento,Departamento.,,AMAZONAS | APURÍMAC | AREQUIPA | AYACUCHO | CAJAMARCA | CALLAO | CUSCO | HUANCAVELICA | HUÁNUCO | ICA | JUNÍN | LA LIBERTAD | LAMBAYEQUE | LIMA | LORETO | MADRE DE DIOS | MOQUEGUA | PASCO | PIURA | PUNO | SAN MARTÍN | TACNA | TUMBES | UCAYALI | ÁNCASH
+empleo_minero.csv,empleo,serie,Fuente de la serie (ESTAMIN).,,ESTAMIN
+empleo_minero.csv,empleo,trabajadores,Número de trabajadores.,personas,
+empleo_minero.csv,empleo,fila_excel,Fila del Excel original.,,6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30
+empleo_minero.csv,empleo,columna_excel,Columna del Excel original.,,
+empleo_minero.csv,empleo,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
+empleo_minero.csv,empleo,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
+exportaciones_mineras_bcrp.csv,exportacion_bcrp,serie,Código de la serie en BCRPData.,,PN38781BM | PN38782BM | PN38785BM | PN38788BM | PN38791BM | PN38794BM | PN38797BM | PN38800BM | PN38803BM | PN38806BM
+exportaciones_mineras_bcrp.csv,exportacion_bcrp,mineral,Mineral o grupo.,,COBRE | ESTAÑO | HIERRO | MOLIBDENO | ORO | PLATA REFINADA | PLOMO | RESTO DE MINEROS | TOTAL MINEROS | ZINC
+exportaciones_mineras_bcrp.csv,exportacion_bcrp,unidad,Unidad de valor.,,millones de US$ FOB
+exportaciones_mineras_bcrp.csv,exportacion_bcrp,nombre_serie,Nombre oficial de la serie en BCRPData.,,Exportaciones de productos tradicionales - valores FOB (millones US$) - Mineros | Exportaciones de productos tradicionales - valores FOB (millones US$) - Mineros - Cobre | Exportaciones de productos tradicionales - valores FOB (millones US$) - Mineros - Estaño | Exportaciones de productos tradicionales - valores FOB (millones US$) - Mineros - Hierro | Exportaciones de productos tradicionales - valores FOB (millones US$) - Mineros - Molibdeno | Exportaciones de productos tradicionales - valores FOB (millones US$) - Mineros - Oro | Exportaciones de productos tradicionales - valores FOB (millones US$) - Mineros - Plata Refinada | Exportaciones de productos tradicionales - valores FOB (millones US$) - Mineros - Plomo | Exportaciones de productos tradicionales - valores FOB (millones US$) - Mineros - Resto de Mineros | Exportaciones de productos tradicionales - valores FOB (millones US$) - Mineros - Zinc
+exportaciones_mineras_bcrp.csv,exportacion_bcrp,anio,Año.,,2012 | 2013 | 2014 | 2015 | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026
+exportaciones_mineras_bcrp.csv,exportacion_bcrp,mes,Mes (1 a 12).,,1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
+exportaciones_mineras_bcrp.csv,exportacion_bcrp,valor,Valor FOB exportado.,millones de US$,
+exportaciones_mineras_bcrp.csv,exportacion_bcrp,periodo_fuente,Periodo tal como lo devuelve BCRP (p. ej. Ene.2025).,,
+exportaciones_mineras_bcrp.csv,exportacion_bcrp,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
+exportaciones_mineras_bcrp.csv,exportacion_bcrp,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
+precios_exportacion_bcrp.csv,precio_bcrp,serie,Código de la serie en BCRPData.,,PN38784BM | PN38787BM | PN38790BM | PN38793BM | PN38796BM | PN38799BM | PN38802BM | PN38805BM
+precios_exportacion_bcrp.csv,precio_bcrp,mineral,Mineral.,,COBRE | ESTAÑO | HIERRO | MOLIBDENO | ORO | PLATA | PLOMO | ZINC
+precios_exportacion_bcrp.csv,precio_bcrp,unidad,"Unidad de valor (cambia según mineral: ¢US$/libra, US$/onza troy, US$/tonelada).",,US$ por onza troy | US$ por tonelada | ¢US$ por libra
+precios_exportacion_bcrp.csv,precio_bcrp,nombre_serie,Nombre oficial de la serie.,,Exportaciones de productos tradicionales (precios) - Mineros - Cobre - Precio (¢US$ por libras) | Exportaciones de productos tradicionales (precios) - Mineros - Estaño - Precio (¢US$ por libras) | Exportaciones de productos tradicionales (precios) - Mineros - Hierro - Precio (US$ por toneladas) | Exportaciones de productos tradicionales (precios) - Mineros - Molibdeno - Precio (¢US$ por libras) | Exportaciones de productos tradicionales (precios) - Mineros - Oro - Precio (US$ por onzas troy) | Exportaciones de productos tradicionales (precios) - Mineros - Plata Refinada - Precio (US$ por onzas troy) | Exportaciones de productos tradicionales (precios) - Mineros - Plomo - Precio (¢US$ por libras) | Exportaciones de productos tradicionales (precios) - Mineros - Zinc - Precio (¢US$ por libras)
+precios_exportacion_bcrp.csv,precio_bcrp,anio,Año.,,
+precios_exportacion_bcrp.csv,precio_bcrp,mes,Mes (1 a 12).,,1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
+precios_exportacion_bcrp.csv,precio_bcrp,valor,Precio.,según columna unidad,
+precios_exportacion_bcrp.csv,precio_bcrp,periodo_fuente,Periodo tal como lo devuelve BCRP.,,
+precios_exportacion_bcrp.csv,precio_bcrp,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
+precios_exportacion_bcrp.csv,precio_bcrp,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
+transferencias_mineras_mef.csv,transferencia_mef,anio,Año.,,2004 | 2005 | 2006 | 2007 | 2008 | 2009 | 2010 | 2011 | 2012 | 2013 | 2014 | 2015 | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026
+transferencias_mineras_mef.csv,transferencia_mef,mes,Mes (1 a 12).,,1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
+transferencias_mineras_mef.csv,transferencia_mef,grupo,Grupo de la transferencia.,,INTERESES | REBAJAS Y DISTRIBUCION DE RECURSOS | RECURSOS AUTORIZADOS | TRANSFERENCIAS A UNIVERSIDADES
+transferencias_mineras_mef.csv,transferencia_mef,nivel_gobierno,"Gobierno nacional, regional o local.",,GOBIERNO LOCAL | GOBIERNO NACIONAL | GOBIERNO REGIONAL
+transferencias_mineras_mef.csv,transferencia_mef,ejecutora,Entidad que recibe.,,
+transferencias_mineras_mef.csv,transferencia_mef,departamento,Departamento.,,AMAZONAS | ANCASH | APURIMAC | AREQUIPA | AYACUCHO | CAJAMARCA | CUSCO | HUANCAVELICA | HUANUCO | ICA | JUNIN | LA LIBERTAD | LAMBAYEQUE | LIMA | LORETO | MADRE DE DIOS | MOQUEGUA | PASCO | PIURA | PROVINCIA CONSTITUCIONAL DEL CALLAO | PUNO | SAN MARTIN | TACNA | TUMBES | UCAYALI
+transferencias_mineras_mef.csv,transferencia_mef,provincia,Provincia.,,
+transferencias_mineras_mef.csv,transferencia_mef,distrito,Distrito.,,
+transferencias_mineras_mef.csv,transferencia_mef,rubro,Rubro presupuestal del MEF.,,01 | 09 | 18
+transferencias_mineras_mef.csv,transferencia_mef,recurso_codigo,"Código del recurso (090 canon minero, 208 regalía minera, 733 regalía contractual, 196 vigencia, 209 FOCAM, 363 canon gasífero).",,009 | 090 | 196 | 208 | 209 | 363 | 733
+transferencias_mineras_mef.csv,transferencia_mef,recurso,Nombre del recurso.,,"CANON GASÍFERO - REGALÍAS | CANON MINERO | FOCAM - FONDO DE DESARROLLO DE CAMISEA | REGALIA CONTRACTUAL | REGALÍA MINERA | SUB-CUENTA PARTICIPACIONES - UTILIDADES MINERAS"""" | VIGENCIA DE MINAS"
+transferencias_mineras_mef.csv,transferencia_mef,origen_operacion,Tipo de operación.,, | ASIGNACION NORMAL | INTERESES DE ASIGNACION
+transferencias_mineras_mef.csv,transferencia_mef,monto_autorizado,Monto autorizado.,soles,
+transferencias_mineras_mef.csv,transferencia_mef,monto_acreditado,Monto acreditado.,soles,
+transferencias_mineras_mef.csv,transferencia_mef,es_minero,1 si es recurso minero; 0 si es de gas.,,0 | 1
+transferencias_mineras_mef.csv,transferencia_mef,linea_fuente,Número de línea en el CSV anual del MEF.,,
+transferencias_mineras_mef.csv,transferencia_mef,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
+transferencias_mineras_mef.csv,transferencia_mef,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
+recaudacion_sunat_a22.csv,recaudacion_sunat,anio,Año (hoja del Excel).,,2015 | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025
+recaudacion_sunat_a22.csv,recaudacion_sunat,mes,Mes (1 a 12).,,1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
+recaudacion_sunat_a22.csv,recaudacion_sunat,concepto,Concepto tributario general.,,IMPUESTO A LA PRODUCCIÓN Y CONSUMO | IMPUESTO A LA RENTA | OTROS INGRESOS
+recaudacion_sunat_a22.csv,recaudacion_sunat,tributo,Tributo.,,
+recaudacion_sunat_a22.csv,recaudacion_sunat,ciiu_rev3,Código CIIU Rev. 3.,,
+recaudacion_sunat_a22.csv,recaudacion_sunat,actividad,Descripción de la actividad.,,
+recaudacion_sunat_a22.csv,recaudacion_sunat,monto_soles,Recaudación.,soles,
+recaudacion_sunat_a22.csv,recaudacion_sunat,fila_excel,Fila del Excel original (la hoja es el año).,,
+recaudacion_sunat_a22.csv,recaudacion_sunat,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
+recaudacion_sunat_a22.csv,recaudacion_sunat,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
+catastro_minero_atributos.csv,derecho_minero,zona_archivo,"Zona UTM del archivo de origen (17, 18 o 19).",,17 | 18 | 19
+catastro_minero_atributos.csv,derecho_minero,codigou,Código único del derecho.,,
+catastro_minero_atributos.csv,derecho_minero,fecha_denuncio_fuente,Fecha de denuncio tal cual (AAAAMMDD).,,
+catastro_minero_atributos.csv,derecho_minero,concesion,Nombre de la concesión.,,
+catastro_minero_atributos.csv,derecho_minero,titular_fuente,Titular tal como lo escribe INGEMMET.,,
+catastro_minero_atributos.csv,derecho_minero,estado,Estado del derecho.,,Acumulación D.M. Titulada | Cantera D.S. 037-96-EM | D.M. Cautelar Pod. Jud. | D.M. Ext. Pub.L.D. Aún No Petic. | D.M. Exting. Pub. L.D. Reden. | D.M. Exting. a publicar de L.D. | D.M. Exting. no Peticionable | D.M. Publicado Aviso de Retiro LEY Nº30428 | D.M. Titulado D.L. 109 | D.M. Titulado D.L. 708 | D.M. en Trámite D.L. 109 | D.M. en Trámite D.L. 708 | Depósito de Relaves | Planta de Beneficio
+catastro_minero_atributos.csv,derecho_minero,sustancia,"M metálica, N no metálica; vacía en pocos casos.",,M | N
+catastro_minero_atributos.csv,derecho_minero,carta,Carta nacional.,,
+catastro_minero_atributos.csv,derecho_minero,zona,Zona UTM del derecho.,,17 | 18 | 19
+catastro_minero_atributos.csv,derecho_minero,departamento,Departamento(s).,,
+catastro_minero_atributos.csv,derecho_minero,provincia,Provincia(s).,,
+catastro_minero_atributos.csv,derecho_minero,distrito,Distrito(s).,,
+catastro_minero_atributos.csv,derecho_minero,hasdatum,"Campo HASDATUM de la fuente, texto sin interpretar.",,
+catastro_minero_atributos.csv,derecho_minero,ruc,RUC asignado por nombre (aproximación).,,
+catastro_minero_atributos.csv,derecho_minero,registro_fuente,Posición del registro en el archivo de origen.,,
+catastro_minero_atributos.csv,derecho_minero,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
+catastro_minero_atributos.csv,derecho_minero,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
+empresas_mineras.csv,empresa,ruc,RUC de 11 dígitos.,,
+empresas_mineras.csv,empresa,razon_social_actual,Razón social en el padrón.,,
+empresas_mineras.csv,empresa,estado_sunat,"Estado del contribuyente (ACTIVO, BAJA DE OFICIO, etc.).",,ABOGADOS Y CONSULTORES S.A.C. | ACTIVO | ANUL.PROVI.-ACTO ILI | ANULACION - ERROR SU | BAJA DE OFICIO | BAJA DEFINITIVA | BAJA MULT.INSCR. Y O | BAJA NO ACTIV. SISEV | BAJA PROV. POR OFICI | BAJA PROVISIONAL | INGENIERIA Y ARQUITECTURA S.A.C. | INHABILITADO-VENT.UN | LEGAL PARTNER CORPORATION S.A.C. | NUM. INTERNO IDENTIF | OTROS OBLIGADOS | PENDIENTE DE INI. DE | SUSPENSION TEMPORAL
+empresas_mineras.csv,empresa,condicion_domicilio,Condición de domicilio.,,- | ACTIVO | BAJA PROV. POR OFICI | HABIDO | NO APLICABLE | NO HABIDO | NO HALLADO | NO HALLADO CERRADO | NO HALLADO DESTINATA | NO HALLADO FALLECIO | NO HALLADO NO EXISTE | NO HALLADO NRO.PUERT | NO HALLADO OTROS MOT | NO HALLADO RECHAZADO | NO HALLADO SE MUDO D | PENDIENTE | POR VERIFICAR | SUSPENSION TEMPORAL
+empresas_mineras.csv,empresa,tipo_persona,JURIDICA.,,JURIDICA
+cruce_nombre_ruc.csv,empresa_alias,ruc,RUC asignado.,,
+cruce_nombre_ruc.csv,empresa_alias,nombre,Nombre del titular como aparece en la fuente.,,
+cruce_nombre_ruc.csv,empresa_alias,fuente,Tabla de origen del nombre.,,INGEMMET catastro | MINEM extraccion | MINEM produccion
+cruce_nombre_ruc.csv,empresa_alias,nivel_cruce,"1 exacto, 2 con abreviaturas.",,1 | 2
+cruce_nombre_ruc.csv,empresa_alias,confirmado,1 si fue revisado a mano.,,0 | 1
+fuentes_y_cortes.csv,fuente_carga,id,Identificador interno de la carga.,,
+fuentes_y_cortes.csv,fuente_carga,fuente,Entidad que publica.,,BCRP | INGEMMET | MEF | MINEM | MINEM_BEM | SUNAT
+fuentes_y_cortes.csv,fuente_carga,archivo,Nombre del archivo.,,
+fuentes_y_cortes.csv,fuente_carga,descripcion,Qué contiene.,,
+fuentes_y_cortes.csv,fuente_carga,origen,Dirección de donde se bajó.,,
+fuentes_y_cortes.csv,fuente_carga,fecha_corte,Fecha de corte normalizada (AAAA-MM-DD).,,2026-09-24 | 2026-10-21 | 2026-10-22 | 2026-10-28 | 2026-11-30 | 2026-12-01
+fuentes_y_cortes.csv,fuente_carga,fecha_corte_texto,Fecha de corte como la dice la fuente.,,2025-09 (consultas del 12 al 29 de set-2025 según la hoja) | 2026-10-28 | 2026-11-30 (según el nombre interno del archivo) | 2026-12-01 (según el nombre interno del archivo) | cada hoja tiene su propia fecha de corte (ver hoja Alertas) | fecha de publicación del archivo (Last-Modified) | fecha del .txt dentro del ZIP | nota al pie del Excel | por confirmar (hojas 2005 a 2025) | por confirmar (hojas 2015 a 2025)
+fuentes_y_cortes.csv,fuente_carga,fecha_descarga,Fecha de descarga.,,2026-11-30 | 2026-12-01
+fuentes_y_cortes.csv,fuente_carga,bytes,Tamaño.,bytes,
+fuentes_y_cortes.csv,fuente_carga,hash,Huella sha256.,,
