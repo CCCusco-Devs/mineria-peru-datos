@@ -4,12 +4,16 @@
  "tablas": {
   "produccion": {
    "archivo_csv": "produccion_metalica_mensual.csv",
-   "descripcion": "Producción minera metálica mensual por titular y unidad minera, 2020 a setiembre de 2026.",
+   "descripcion": "Producción minera metálica mensual por titular y unidad minera, 2006 a setiembre de 2026.",
    "una_fila_es": "una fila por mineral, etapa, proceso, estrato, unidad minera y mes",
-   "filas": 62550,
+   "filas": 188250,
    "advertencias": [
     "Nunca sumes etapas distintas: el Boletín Estadístico Minero solo suma etapa = CONCENTRACIÓN.",
     "Las unidades dependen del mineral (columna unidad): TMF, Grs.f. (oro) y Kg.f. (plata). No mezcles minerales sin convertir.",
+    "El hierro de 2006 a 2013 viene en TLF (toneladas largas finas; 1 TLF = 1.016047 TMF) y desde 2014 en TMF. Se guardó tal cual: convierte antes de comparar años. La serie nacional anual rotula esos años como TMF pero sus cifras coinciden con las TLF (SIN CONFIRMAR cuál es la unidad real).",
+    "2006 a 2019 vienen de un Excel por mineral (archivo_interno lo indica); 2020 en adelante, de un solo Excel por año. Los nombres de etapa, proceso, estrato y departamento se unificaron al estilo de 2020+ (p. ej. REFINERÍA pasó a REFINACIÓN). Hasta 2019 el estrato se llama GRAN Y MEDIANA MINERÍA; desde 2020, RÉGIMEN GENERAL: puede ser lo mismo, pero no se fusionaron.",
+    "Se omitió el bloque informativo de 'productores artesanales' agrupados por región que traen los Excel de oro de 2015 a 2019 (no son titulares; sumarlo no cuadra con la serie nacional).",
+    "Frente a la serie nacional (concentración): 2006 a 2011 coincide exactamente en todos los minerales. El oro difiere desde 2012: +5.1% a +7.8% en 2012-2014, -2.0% a -10.1% en 2015-2018 y entre +0.2% y +3.4% en 2019-2022; la plata, +0.7% a +4.1% en 2012-2019 y -1.2% a -1.6% en 2020-2021; cobre, plomo y zinc, 1.6% o menos; hierro 2007 -1.6% y +1.6% a +4.8% en 2017-2019. Causa SIN CONFIRMAR.",
     "Los titulares sin RUC no están en el padrón con ese nombre (sobre todo personas naturales): ruc vacío no significa que no exista.",
     "Cada año viene de un archivo distinto de MINEM, con encabezados y unidades escritas distinto; se unificaron (p. ej. 'GR. FINOS', 'g FINOS' y 'Grs.f.' son la misma unidad). Los archivos de 2020, 2021 y 2022 no traen fecha de corte (fecha_corte vacía).",
     "Comparado con la serie nacional anual (Anuarios): zinc, plomo, hierro, estaño y molibdeno de 2020-2022 coinciden exactamente en concentración; cobre difiere 0.2% o menos; oro 0.2% a 3.4%; plata en 2020 y 2021 queda 1.2% a 1.6% por debajo (causa SIN CONFIRMAR).",
@@ -21,6 +25,20 @@
      "descripcion": "Año.",
      "unidad": null,
      "valores": [
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
       2020,
       2021,
       2022,
@@ -67,6 +85,7 @@
       "PLATA",
       "PLOMO",
       "SELENIO",
+      "TUNGSTENO",
       "ZINC"
      ]
     },
@@ -77,6 +96,7 @@
      "valores": [
       "Grs.f.",
       "Kg.f.",
+      "TLF",
       "TMF"
      ]
     },
@@ -105,6 +125,7 @@
      "descripcion": "Estrato del productor: régimen general, pequeño productor o artesanal.",
      "unidad": null,
      "valores": [
+      "GRAN Y MEDIANA MINERÍA",
       "PEQUEÑO PRODUCTOR MINERO",
       "PRODUCTOR MINERO ARTESANAL",
       "RÉGIMEN GENERAL"
@@ -133,7 +154,6 @@
      "descripcion": "Departamento.",
      "unidad": null,
      "valores": [
-      "APURIMAC",
       "APURÍMAC",
       "AREQUIPA",
       "AYACUCHO",
@@ -142,9 +162,9 @@
       "HUANCAVELICA",
       "HUÁNUCO",
       "ICA",
-      "JUNIN",
       "JUNÍN",
       "LA LIBERTAD",
+      "LAMBAYEQUE",
       "LIMA",
       "MADRE DE DIOS",
       "MOQUEGUA",
@@ -176,6 +196,12 @@
     {
      "nombre": "fila_excel",
      "descripcion": "Fila del Excel original de donde sale el dato (trazabilidad).",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "archivo_interno",
+     "descripcion": "Excel dentro del archivo original (en 2006-2019, uno por mineral: AAAA/MINERAL.xlsx).",
      "unidad": null,
      "valores": null
     },
@@ -266,9 +292,10 @@
    "archivo_csv": "extraccion_no_metalica_carbonifera.csv",
    "descripcion": "Extracción no metálica y carbonífera mensual por titular.",
    "una_fila_es": "una fila por tipo, producto, estrato, unidad minera y mes",
-   "filas": 9090,
+   "filas": 41166,
    "advertencias": [
     "Unidad siempre toneladas métricas.",
+    "Cubre 2020 a setiembre de 2026. En 2020 la mitad de las filas (368 de 736 de no metálica) traen una unidad_minera de relleno ('SEÑOR DE LOS MILAGROS 8') sin relación con el titular ni la ubicación; sus cifras mensuales son distintas y complementarias, así que son datos reales, pero no sirven para agrupar por unidad minera en 2020.",
     "Frente al boletín de agosto de 2025, el carbón bituminoso de enero a julio es mayor; causa SIN CONFIRMAR (probable revisión posterior)."
    ],
    "columnas": [
@@ -286,10 +313,20 @@
      "descripcion": "Hoja o archivo interno de MINEM de donde sale la fila.",
      "unidad": null,
      "valores": [
+      "Extracción carbonífera Ene - Dic 2022.xlsx",
+      "Extracción carbonífera Ene - Dic 2023.xlsx",
+      "Extracción carbonífera Ene - Dic 2024.xlsx",
       "Extracción carbonífera Ene - Dic 2025.xlsx",
       "Extracción carbonífera Ene- Set 2026.xlsx",
+      "Extracción carbonífera Enero-Diciembre 2021.xlsx",
+      "Extracción no metálica Ene - Dic 2022.xlsx",
+      "Extracción no metálica Ene - Dic 2023.xlsx",
+      "Extracción no metálica Ene - Dic 2024.xlsx",
       "Extracción no metálica Ene - Dic 2025.xlsx",
-      "Extracción no metálica Ene-Set 2026.xlsx"
+      "Extracción no metálica Ene-Set 2026.xlsx",
+      "Extracción no metálica Enero-Diciembre 2021.xlsx",
+      "Producción carbonífera Enero-Diciembre 2020.xlsx",
+      "Producción no metálica Enero-Diciembre 2020.xlsx"
      ]
     },
     {
@@ -297,6 +334,11 @@
      "descripcion": "Año.",
      "unidad": null,
      "valores": [
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
       2025,
       2026
      ]
@@ -1481,7 +1523,7 @@
    "archivo_csv": "cruce_nombre_ruc.csv",
    "descripcion": "Cómo se asignó cada RUC a cada nombre de titular.",
    "una_fila_es": "una fila por RUC, nombre y fuente",
-   "filas": 4738,
+   "filas": 4843,
    "advertencias": [
     "Solo niveles 1 (exacto) y 2 (con abreviaturas) reciben RUC. confirmado = 1 si una persona lo revisó."
    ],

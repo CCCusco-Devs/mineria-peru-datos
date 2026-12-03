@@ -344,16 +344,16 @@ function tabProduccion(panel, D) {
   const parcial = a => a === ultA && ultM < 12 ? `${a} (ene–${MES[ultM - 1]})` : a;
   const filtros = h('div', { class: 'filters' },
     campo('Mineral', selector(minerales.map(m => [m, tc(m)]), st.mineral, v => { st.mineral = v; update(); })),
-    campo('Titulares: año', segmento(anios.map(a => [a, parcial(a)]), st.anio, v => { st.anio = v; update(); })));
-  const nota = 'Solo etapa concentración, la que suma el Boletín Estadístico Minero; no sumes etapas distintas. Cada año viene de un archivo de MINEM: cifras ajustadas al 27-ene-2025 (2023), 28-oct-2025 (2024) y 28-oct-2026 (2025 y 2026); los archivos de 2020 a 2022 no traen fecha de corte.';
-  const c1 = card(panel, { title: '', sub: '', nota, descarga: descargaCsv('produccion_metalica_mensual.csv') });
+    campo('Titulares: año', selector(anios.slice().reverse().map(a => [a, parcial(a)]), st.anio, v => { st.anio = v; update(); })));
+  const nota = 'Solo etapa concentración, la que suma el Boletín Estadístico Minero; no sumes etapas distintas. Cifras ajustadas al 27-ene-2025 (2023), 28-oct-2025 (2024) y 28-oct-2026 (2025 y 2026); los archivos de 2006 a 2022 no traen fecha de corte. Hasta 2019 MINEM publica un Excel por mineral, y el hierro de 2006 a 2013 viene en toneladas largas finas (aquí convertido a TMF).';
+  const c1 = card(panel, { title: '', sub: '', nota, descarga: descargaCsv('produccion_metalica_mensual.csv', true) });
   const c3 = card(panel, { title: '', sub: '', nota: 'Serie nacional de los Anuarios Estadísticos de Minería, sin detalle por titular. Los años sin dato en la fuente aparecen como hueco. El oro y la plata van en kilos aquí, y en gramos y kilos finos en la serie mensual.', descarga: descargaCsv('produccion_metalica_nacional_anual.csv') });
   const c2 = card(panel, { title: '', sub: '', nota: 'Los titulares que son personas naturales aparecen tal como los publica MINEM.' });
   panel.prepend(filtros);
   function update() {
     const m = P.minerales[st.mineral], u = m.unidad;
     c1.setTitle(`Producción mensual de ${st.mineral.toLowerCase()}`);
-    c1.setSub(`${u} · MINEM · 2020 a ${mesLargo(P.ultimo_mes)}`);
+    c1.setSub(`${u}${m.tlf_hasta ? ` (hasta ${m.tlf_hasta}, convertido de toneladas largas finas)` : ''} · MINEM · ${mesLargo(P.fechas[0])} a ${mesLargo(P.ultimo_mes)}`);
     c1.render(() => drawLine(c1, { labels: P.fechas, series: [{ name: tc(st.mineral), color: '--s1', values: P.fechas.map((_, i) => m.valores[i]) }], fmt: v => num(v, v < 100 ? 1 : 0), aria: `Producción mensual de ${st.mineral.toLowerCase()}` }));
     c1.setTable(['Mes', u], P.fechas.map((l, i) => [mesLargo(l), num(m.valores[i] ?? 0, 1)]).reverse());
     const hm = H.minerales[st.mineral];
@@ -514,7 +514,7 @@ function tabResumen(panel, D, ir) {
     cPre.setTitle('Precio del cobre'); cPre.setSub(`¢US$ por libra · últimos 3 años · BCRP (precio de exportación)`);
     cPre.render(() => drawLine(cPre, { labels: pl, series: [{ name: 'Cobre', color: '--s1', values: pv }], fmt: v => num(v, 1), h: alt, aria: 'Precio mensual de exportación del cobre, últimos 3 años' }));
     const P = D.produccion, cu = P.minerales.COBRE;
-    cPro.setTitle('Producción de cobre'); cPro.setSub(`${cu.unidad} por mes · MINEM · 2020 a ${mesLargo(P.ultimo_mes)}`);
+    cPro.setTitle('Producción de cobre'); cPro.setSub(`${cu.unidad} por mes · MINEM · ${mesLargo(P.fechas[0])} a ${mesLargo(P.ultimo_mes)}`);
     cPro.render(() => drawLine(cPro, { labels: P.fechas, series: [{ name: 'Cobre', color: '--s1', values: cu.valores }], fmt: v => num(v), h: alt, aria: 'Producción mensual de cobre' }));
     const inv = invSeries(D, 'TODOS', 10);
     cInv.setTitle('Inversión minera por rubro'); cInv.setSub('millones de US$ por año · últimos 10 años · MINEM');

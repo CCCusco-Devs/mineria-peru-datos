@@ -1,19 +1,20 @@
 ﻿archivo_csv,tabla,columna,descripcion,unidad,valores_posibles
-produccion_metalica_mensual.csv,produccion,anio,Año.,,2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026
+produccion_metalica_mensual.csv,produccion,anio,Año.,,2006 | 2007 | 2008 | 2009 | 2010 | 2011 | 2012 | 2013 | 2014 | 2015 | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026
 produccion_metalica_mensual.csv,produccion,mes,Mes (1 a 12).,,1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
-produccion_metalica_mensual.csv,produccion,mineral,Mineral producido.,,ARSÉNICO | BISMUTO | CADMIO | COBRE | ESTAÑO | HIERRO | MAGNESIO | MANGANESO | MOLIBDENO | ORO | PLATA | PLOMO | SELENIO | ZINC
-produccion_metalica_mensual.csv,produccion,unidad,Unidad de medida de valor.,,Grs.f. | Kg.f. | TMF
+produccion_metalica_mensual.csv,produccion,mineral,Mineral producido.,,ARSÉNICO | BISMUTO | CADMIO | COBRE | ESTAÑO | HIERRO | MAGNESIO | MANGANESO | MOLIBDENO | ORO | PLATA | PLOMO | SELENIO | TUNGSTENO | ZINC
+produccion_metalica_mensual.csv,produccion,unidad,Unidad de medida de valor.,,Grs.f. | Kg.f. | TLF | TMF
 produccion_metalica_mensual.csv,produccion,etapa,"Etapa: CONCENTRACIÓN, FUNDICIÓN o REFINACIÓN.",,CONCENTRACIÓN | FUNDICIÓN | REFINACIÓN
 produccion_metalica_mensual.csv,produccion,proceso,"Proceso de producción (flotación, lixiviación, gravimetría, etc.).",,FLOTACIÓN | GRAVIMETRÍA | LIXIVIACIÓN
-produccion_metalica_mensual.csv,produccion,estrato,"Estrato del productor: régimen general, pequeño productor o artesanal.",,PEQUEÑO PRODUCTOR MINERO | PRODUCTOR MINERO ARTESANAL | RÉGIMEN GENERAL
+produccion_metalica_mensual.csv,produccion,estrato,"Estrato del productor: régimen general, pequeño productor o artesanal.",,GRAN Y MEDIANA MINERÍA | PEQUEÑO PRODUCTOR MINERO | PRODUCTOR MINERO ARTESANAL | RÉGIMEN GENERAL
 produccion_metalica_mensual.csv,produccion,ruc,"RUC asignado al titular por coincidencia de nombre con el padrón de SUNAT (niveles 1 y 2, un solo candidato activo). Aproximación, no dato oficial; ver cruce_nombre_ruc.",,
 produccion_metalica_mensual.csv,produccion,titular_fuente,Titular tal como lo escribe MINEM.,,
 produccion_metalica_mensual.csv,produccion,unidad_minera,Unidad minera tal como la escribe MINEM.,,
-produccion_metalica_mensual.csv,produccion,departamento,Departamento.,,APURIMAC | APURÍMAC | AREQUIPA | AYACUCHO | CAJAMARCA | CUSCO | HUANCAVELICA | HUÁNUCO | ICA | JUNIN | JUNÍN | LA LIBERTAD | LIMA | MADRE DE DIOS | MOQUEGUA | PASCO | PIURA | PUNO | TACNA | ÁNCASH
+produccion_metalica_mensual.csv,produccion,departamento,Departamento.,,APURÍMAC | AREQUIPA | AYACUCHO | CAJAMARCA | CUSCO | HUANCAVELICA | HUÁNUCO | ICA | JUNÍN | LA LIBERTAD | LAMBAYEQUE | LIMA | MADRE DE DIOS | MOQUEGUA | PASCO | PIURA | PUNO | TACNA | ÁNCASH
 produccion_metalica_mensual.csv,produccion,provincia,Provincia.,,
 produccion_metalica_mensual.csv,produccion,distrito,Distrito.,,
 produccion_metalica_mensual.csv,produccion,valor,Cantidad producida en el mes.,según columna unidad,
 produccion_metalica_mensual.csv,produccion,fila_excel,Fila del Excel original de donde sale el dato (trazabilidad).,,
+produccion_metalica_mensual.csv,produccion,archivo_interno,"Excel dentro del archivo original (en 2006-2019, uno por mineral: AAAA/MINERAL.xlsx).",,
 produccion_metalica_mensual.csv,produccion,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
 produccion_metalica_mensual.csv,produccion,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
 produccion_metalica_nacional_anual.csv,produccion_nacional_anual,anio,Año.,,
@@ -24,8 +25,8 @@ produccion_metalica_nacional_anual.csv,produccion_nacional_anual,fila_excel,Fila
 produccion_metalica_nacional_anual.csv,produccion_nacional_anual,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
 produccion_metalica_nacional_anual.csv,produccion_nacional_anual,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
 extraccion_no_metalica_carbonifera.csv,extraccion,tipo,NO METALICA o CARBONIFERA.,,CARBONIFERA | NO METALICA
-extraccion_no_metalica_carbonifera.csv,extraccion,archivo_interno,Hoja o archivo interno de MINEM de donde sale la fila.,,Extracción carbonífera Ene - Dic 2025.xlsx | Extracción carbonífera Ene- Set 2026.xlsx | Extracción no metálica Ene - Dic 2025.xlsx | Extracción no metálica Ene-Set 2026.xlsx
-extraccion_no_metalica_carbonifera.csv,extraccion,anio,Año.,,2025 | 2026
+extraccion_no_metalica_carbonifera.csv,extraccion,archivo_interno,Hoja o archivo interno de MINEM de donde sale la fila.,,Extracción carbonífera Ene - Dic 2022.xlsx | Extracción carbonífera Ene - Dic 2023.xlsx | Extracción carbonífera Ene - Dic 2024.xlsx | Extracción carbonífera Ene - Dic 2025.xlsx | Extracción carbonífera Ene- Set 2026.xlsx | Extracción carbonífera Enero-Diciembre 2021.xlsx | Extracción no metálica Ene - Dic 2022.xlsx | Extracción no metálica Ene - Dic 2023.xlsx | Extracción no metálica Ene - Dic 2024.xlsx | Extracción no metálica Ene - Dic 2025.xlsx | Extracción no metálica Ene-Set 2026.xlsx | Extracción no metálica Enero-Diciembre 2021.xlsx | Producción carbonífera Enero-Diciembre 2020.xlsx | Producción no metálica Enero-Diciembre 2020.xlsx
+extraccion_no_metalica_carbonifera.csv,extraccion,anio,Año.,,2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026
 extraccion_no_metalica_carbonifera.csv,extraccion,mes,Mes (1 a 12).,,1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
 extraccion_no_metalica_carbonifera.csv,extraccion,producto,Producto extraído.,,
 extraccion_no_metalica_carbonifera.csv,extraccion,estrato,Estrato del productor.,,PEQUEÑO PRODUCTOR MINERO | PRODUCTOR MINERO ARTESANAL | RÉGIMEN GENERAL

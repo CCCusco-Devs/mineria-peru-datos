@@ -21,7 +21,7 @@ LIMITE_MB = 25
 NOTAS = [
     ("Cifras que se revisan", "Las fuentes ajustan sus cifras con el tiempo. Cada archivo indica su fecha de corte cuando la fuente la trae; compara siempre con la fecha."),
     ("Producción: etapas", "La producción metálica trae ETAPA (concentración, fundición, refinación) y PROCESO como columnas. El Boletín Estadístico Minero solo suma concentración: no sumes etapas distintas."),
-    ("Producción: años y series", "La producción mensual por titular cubre 2020 a setiembre de 2026. Cada año viene de un archivo distinto de MINEM, con encabezados y unidades escritas de formas distintas (se unificaron); los de 2020 a 2022 no traen fecha de corte. La serie nacional anual 1901-2022 viene de los Anuarios Estadísticos de Minería y no tiene detalle por titular; ahí el oro y la plata van en kilos. Antes de 2020 todavía no hay detalle por titular."),
+    ("Producción: años y series", "La producción mensual por titular cubre 2006 a setiembre de 2026. Cada año viene de un archivo distinto de MINEM, con encabezados y unidades escritas de formas distintas (se unificaron); de 2006 a 2019 MINEM publica un Excel por mineral y de 2006 a 2022 los archivos no traen fecha de corte. El hierro de 2006 a 2013 está en TLF (toneladas largas finas, 1 TLF = 1.016047 TMF): conviértelo antes de compararlo con años posteriores. La serie nacional anual 1901-2022 viene de los Anuarios Estadísticos de Minería, sin detalle por titular; ahí el oro y la plata van en kilos. Antes de 2006 todavía no hay detalle por titular; el oro de 2012 en adelante no coincide del todo con la serie nacional (ver el diccionario)."),
     ("Unidades", "Se guardan como vienen: TMF, gramos finos (oro) y kilos finos (plata). La recaudación de SUNAT (A22) está en soles; el Excel original la muestra en miles porque su formato divide el valor entre mil."),
     ("Inversión", "La serie cambia de fuente en abril de 2009: hasta marzo de 2009 son declaraciones trimestrales de inversiones mayores a US$100,000. El archivo llega hasta agosto de 2026."),
     ("Exportaciones y precios (BCRP)", "Son precios de exportación, no cotizaciones LME ni LBMA. Frente al boletín de agosto de 2025, el valor total de exportaciones mineras de enero a julio de 2025 es 4.4% mayor (plomo 30%); lo probable es que sean revisiones posteriores, pero no está confirmado."),
@@ -87,7 +87,7 @@ def main():
 """
     (PORTAL / "index.html").write_text(pagina, encoding="utf-8", newline="\n")
     (PORTAL / ".nojekyll").write_text("", encoding="utf-8")
-    (PORTAL / ".gitignore").write_text("descargas/transferencias_mineras_mef.csv\ndescargas/recaudacion_sunat_a22.csv\n__pycache__/\n",
+    (PORTAL / ".gitignore").write_text("descargas/transferencias_mineras_mef.csv\ndescargas/recaudacion_sunat_a22.csv\ndescargas/produccion_metalica_mensual.csv\n__pycache__/\n",
                                        encoding="utf-8", newline="\n")
     (PORTAL / "README.md").write_text(
         f"# Estadísticas mineras del Perú: datos\n\nSeries completas en CSV a partir de fuentes públicas "
