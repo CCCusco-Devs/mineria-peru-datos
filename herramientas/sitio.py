@@ -66,9 +66,10 @@ def fila(r):
     corte = (f"{r.corte_mas_reciente}" if r.corte_mas_antiguo == r.corte_mas_reciente
              else f"{r.corte_mas_antiguo} a {r.corte_mas_reciente}") if isinstance(r.corte_mas_reciente, str) \
         else "sin fecha de corte en la fuente"
+    tam = f"{mb:.1f} MB" if mb >= 1 else f"{max(1, round(mb * 1024))} KB"
     return (f"<tr><td><div class='nombre'>{html.escape(r.archivo)}</div><div>{html.escape(r.descripcion)}</div>"
             f"<div class='fuente'>Fuente: {html.escape(r.fuente)}. Corte: {html.escape(corte)}</div></td>"
-            f"<td class='num'>{int(r.filas):,} filas</td><td class='num'>{mb:.1f} MB</td>"
+            f"<td class='num'>{int(r.filas):,} filas</td><td class='num'>{tam}</td>"
             f"<td><a class='btn' href='{html.escape(enlace)}' download>Descargar CSV</a></td></tr>")
 
 
