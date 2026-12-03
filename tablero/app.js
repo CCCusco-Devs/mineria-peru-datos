@@ -12,7 +12,7 @@ const compact = v => {
   const a = Math.abs(v);
   let t;
   if (a >= 1e9) t = (v / 1e9).toFixed(1) + ' mil M';
-  else if (a >= 1e6) t = (v / 1e6).toFixed(1) + ' M';
+  else if (a >= 1e6) t = (v / 1e6).toFixed(a < 1e7 ? 2 : 1) + ' M';
   else if (a >= 1e4) t = (v / 1e3).toFixed(0) + ' K';
   else t = num(v, a < 10 && v % 1 ? 1 : 0);
   return t.replace('.0 ', ' ');
@@ -76,7 +76,7 @@ function showTip(x, y, head, rows) {
 const hideTip = () => { tip.hidden = true; };
 
 // ---------- tarjeta de gráfico ----------
-function card(parent, { title, sub, nota, descarga, ver }) {
+function card(parent, { title, sub, nota, descarga, ver, span, alto }) {
   const box = h('div', { class: 'plot' });
   const legend = h('div', { class: 'legend', hidden: true });
   const tabla = h('div', { class: 'tabla', hidden: true });
@@ -89,14 +89,18 @@ function card(parent, { title, sub, nota, descarga, ver }) {
     btn.setAttribute('aria-expanded', String(abrir));
     btn.textContent = abrir ? 'Ocultar tabla' : 'Ver tabla';
   };
-  const pie = h('p', { class: 'note' });
-  if (nota) pie.append(nota + ' ');
-  if (descarga) pie.append('Datos completos: ', h('a', { href: descarga.url, text: descarga.nombre }), '.');
-  const sec = h('section', { class: 'card' },
+  const pie = h('details', { class: 'nota' }, h('summary', { text: 'Fuente y notas' }));
+  const cuerpoNota = h('p', { class: 'note' });
+  if (nota) cuerpoNota.append(nota + ' ');
+  if (descarga) cuerpoNota.append('Datos completos: ', h('a', { href: descarga.url, text: descarga.nombre }), '.');
+  pie.append(cuerpoNota);
+  if (!nota && !descarga) pie.hidden = true;
+  const sec = h('section', { class: 'card' + (span ? ' s' + span : '') + (alto ? ' ' + alto : '') },
     h('div', { class: 'card-head' }, titleEl, btn), h('div', { class: 'dentro' }, subEl, legend, box, pie, tabla));
   parent.append(sec);
   const c = {
-    box, fn: null,
+    box, fn: null, el: sec,
+    setNota: t => { cuerpoNota.textContent = t; pie.hidden = !t; },
     setTitle: t => { titleEl.textContent = t; },
     setSub: t => { subEl.textContent = t; },
     render(fn) { c.fn = fn; fn(); },
@@ -261,7 +265,7 @@ function drawBars(c, o) {
   const max = Math.max(...o.rows.map(r => r.value));
   const lista = h('div', { class: 'rows' });
   o.rows.forEach(r => {
-    const fila = h('div', { class: 'row' + (r.on ? ' click' : ''), tabindex: '0', ...(r.on ? { role: 'link', title: 'Ver la ficha de la empresa' } : {}) },
+    const fila = h('div', { class: 'row' + (r.on ? ' click' : '') + (r.sel ? ' sel' : ''), tabindex: '0', ...(r.on ? { role: 'button', title: r.title || 'Ver la ficha de la empresa' } : {}) },
       h('span', { class: 'n', text: r.name }),
       h('span', { class: 'bw' },
         h('span', { class: 'b', style: `width:${Math.max(r.value / max * 70, 0.5)}%;background:var(${r.color || '--ink'})` }),
@@ -271,7 +275,7 @@ function drawBars(c, o) {
     fila.addEventListener('pointerleave', hideTip);
     fila.addEventListener('focus', ver);
     fila.addEventListener('blur', hideTip);
-    if (r.on) { fila.addEventListener('click', r.on); fila.addEventListener('keydown', ev => { if (ev.key === 'Enter') r.on(); }); }
+    if (r.on) { fila.addEventListener('click', r.on); fila.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); r.on(); } }); }
     lista.append(fila);
   });
   box.append(lista);
@@ -348,274 +352,620 @@ const sunatSeries = D => ORDEN_SUNAT.map(([k, nombre, color]) => ({ name: nombre
 const empleoTotal = D => D.empleo.fechas.map((_, i) => Object.values(D.empleo.valores).reduce((a, v) => a + (v[i] || 0), 0));
 const varPct = (a, b) => `${a >= b ? '▲' : '▼'} ${Math.abs((a / b - 1) * 100).toFixed(1)}%`;
 
-// ---------- secciones ----------
-function tabPrecios(panel, D) {
-  const st = { mineral: 'COBRE', ventana: '120' };
-  const orden = ['COBRE', 'ORO', 'PLATA', 'ZINC', 'PLOMO', 'ESTAÑO', 'MOLIBDENO', 'HIERRO'].filter(m => D.precios.valores[m]);
-  const filtros = h('div', { class: 'filters' },
-    campo('Mineral', selector(orden.map(m => [m, tc(m)]), st.mineral, v => { st.mineral = v; update(); })),
-    campo('Periodo', segmento([['36', '3 años'], ['120', '10 años'], ['0', 'Todo']], st.ventana, v => { st.ventana = v; update(); })));
-  const c1 = card(panel, { title: '', sub: '', nota: 'Son precios de exportación, no cotizaciones LME ni LBMA.', descarga: descargaCsv('precios_exportacion_bcrp.csv') });
-  const c2 = card(panel, { title: '', sub: '', nota: 'Valor FOB de las exportaciones mineras tradicionales; la serie empieza en 2012.', descarga: descargaCsv('exportaciones_mineras_bcrp.csv') });
-  panel.prepend(filtros);
-  function update() {
-    const mn = st.mineral, w = +st.ventana, u = D.precios.unidad[mn];
-    const [pl, pv] = recorte(D.precios.fechas, D.precios.valores[mn], w);
-    c1.setTitle(`Precio de exportación: ${tc(mn)}`);
-    c1.setSub(`${u} · mensual · BCRP`);
-    c1.render(() => drawLine(c1, { labels: pl, series: [{ name: tc(mn), color: '--s1', values: pv }], fmt: v => num(v, v < 20 ? 2 : 1), aria: `Precio de exportación mensual del ${mn.toLowerCase()}` }));
-    c1.setTable(['Mes', u], pl.map((l, i) => [mesLargo(l), num(pv[i], 2)]).reverse());
-    const [el, ev] = recorte(D.exportaciones.fechas, D.exportaciones.valores[mn], w);
-    c2.setTitle(`Exportaciones: ${tc(mn)}`);
-    c2.setSub('millones de US$ FOB · mensual · BCRP');
-    c2.render(() => drawLine(c2, { labels: el, series: [{ name: tc(mn), color: '--s1', values: ev }], fmt: v => num(v, 1), aria: `Exportaciones mensuales de ${mn.toLowerCase()}` }));
-    c2.setTable(['Mes', 'US$ millones'], el.map((l, i) => [mesLargo(l), num(ev[i], 1)]).reverse());
-  }
-  return { update };
-}
-
-function tabProduccion(panel, D) {
-  const P = D.produccion, H = D.historica, minerales = Object.keys(P.minerales).sort((a, b) => a.localeCompare(b, 'es'));
-  const anios = Object.keys(P.minerales.COBRE.top).sort(), ultA = P.ultimo_mes.slice(0, 4), ultM = +P.ultimo_mes.slice(5);
-  const st = { mineral: 'COBRE', anio: anios.includes('2025') ? '2025' : anios[anios.length - 1] };
-  const parcial = a => a === ultA && ultM < 12 ? `${a} (ene–${MES[ultM - 1]})` : a;
-  const filtros = h('div', { class: 'filters' },
-    campo('Mineral', selector(minerales.map(m => [m, tc(m)]), st.mineral, v => { st.mineral = v; update(); })),
-    campo('Titulares: año', selector(anios.slice().reverse().map(a => [a, parcial(a)]), st.anio, v => { st.anio = v; update(); })));
-  const nota = 'Solo etapa concentración, la que suma el Boletín Estadístico Minero; no sumes etapas distintas. Cada año tiene su fecha de corte en el catálogo de descargas (los archivos de 2001 a 2022 no la traen) y las cifras recientes se revisan. Hasta 2019 MINEM publica un Excel por mineral, y el hierro de 2001 a 2013 viene en toneladas largas finas (aquí convertido a TMF). El oro de 2001-2004 y 2015-2019 incluye la estimación de productores artesanales por región, que MINEM suma al total nacional.';
-  const c1 = card(panel, { title: '', sub: '', nota, descarga: descargaCsv('produccion_metalica_mensual.csv', true) });
-  const c3 = card(panel, { title: '', sub: '', nota: 'Serie nacional de los Anuarios Estadísticos de Minería, sin detalle por titular. Los años sin dato en la fuente aparecen como hueco. El oro y la plata van en kilos aquí, y en gramos y kilos finos en la serie mensual.', descarga: descargaCsv('produccion_metalica_nacional_anual.csv') });
-  const c2 = card(panel, { title: '', sub: '', nota: 'Los titulares que son personas naturales aparecen tal como los publica MINEM.' });
-  const pintaDep = tarjetaProdDep(panel, D);
-  panel.prepend(filtros);
-  function update() {
-    const m = P.minerales[st.mineral], u = m.unidad;
-    pintaDep(st.mineral, st.anio, parcial(st.anio));
-    c1.setTitle(`Producción mensual de ${st.mineral.toLowerCase()}`);
-    c1.setSub(`${u}${m.tlf_hasta ? ` (hasta ${m.tlf_hasta}, convertido de toneladas largas finas)` : ''} · MINEM · ${mesLargo(P.fechas[0])} a ${mesLargo(P.ultimo_mes)}`);
-    c1.render(() => drawLine(c1, { labels: P.fechas, series: [{ name: tc(st.mineral), color: '--s1', values: P.fechas.map((_, i) => m.valores[i]) }], fmt: v => num(v, v < 100 ? 1 : 0), aria: `Producción mensual de ${st.mineral.toLowerCase()}` }));
-    c1.setTable(['Mes', u], P.fechas.map((l, i) => [mesLargo(l), num(m.valores[i] ?? 0, 1)]).reverse());
-    const hm = H.minerales[st.mineral];
-    c3.setTitle(`Producción nacional anual de ${st.mineral.toLowerCase()}, 1901 a 2022`);
-    c3.setSub(`${hm ? hm.unidad : ''} · MINEM, Anuarios`);
-    c3.render(() => hm ? drawLine(c3, { labels: H.anios.map(String), anual: true, series: [{ name: tc(st.mineral), color: '--s1', values: hm.valores }], fmt: v => num(v, v < 100 ? 1 : 0), aria: `Producción nacional anual de ${st.mineral.toLowerCase()}` })
-      : c3.box.replaceChildren(h('p', { class: 'vacio', text: 'La serie nacional no incluye este mineral.' })));
-    c3.setTable(['Año', hm ? hm.unidad : ''], hm ? H.anios.map((a, i) => [String(a), hm.valores[i] == null ? '—' : num(hm.valores[i], 1)]).reverse() : []);
-    const top = (m.top[st.anio] || []).map(([name, value]) => ({ name, value }));
-    c2.setTitle(`Mayores titulares de ${st.mineral.toLowerCase()} en ${parcial(st.anio)}`);
-    c2.setSub(`${u} acumuladas · top 10`);
-    c2.render(() => drawBars(c2, { rows: top, fmt: v => num(v, 0), unidad: u }));
-    c2.setTable(['Titular', u], top.map(r => [r.name, num(r.value, 1)]));
-  }
-  return { update };
-}
-
-function tabInversion(panel, D) {
-  const I = D.inversion, st = { dep: 'TODOS', ventana: '0' };
-  const deps = Object.keys(I.datos).sort((a, b) => a.localeCompare(b, 'es'));
-  const filtros = h('div', { class: 'filters' },
-    campo('Departamento', selector([['TODOS', 'Todo el Perú'], ...deps.map(d => [d, tc(d)])], st.dep, v => { st.dep = v; update(); })),
-    campo('Periodo', segmento([['10', 'Últimos 10 años'], ['0', 'Todo (desde 2000)']], st.ventana, v => { st.ventana = v; update(); })));
-  const ultimo = mesLargo(I.ultimo_mes);
-  const c = card(panel, { title: 'Inversión minera por rubro', sub: 'millones de US$ por año · MINEM',
-    nota: `El último año llega solo hasta ${ultimo}. Hasta marzo de 2009 son declaraciones trimestrales de inversiones mayores a US$100,000, no comparables de forma directa con el resto.`,
-    descarga: descargaCsv('inversion_minera.csv') });
-  panel.prepend(filtros);
-  const ultAnio = I.anios[I.anios.length - 1];
-  function update() {
-    const { anios, series } = invSeries(D, st.dep, +st.ventana);
-    c.setLegend(series.map(x => ({ name: x.name, color: x.color })), 'sq');
-    c.render(() => drawStack(c, { cats: anios, series, fmt: v => num(v, 1), catLabel: a => a === ultAnio ? a + '*' : String(a),
-      catTip: a => a === ultAnio ? `${a} (hasta ${ultimo})` : String(a), aria: 'Inversión minera anual apilada por rubro' }));
-    c.setTable(['Año', ...series.map(x => x.name), 'Total'], anios.map((a, i) => {
-      const vs = series.map(x => x.values[i]);
-      return [String(a), ...vs.map(v => num(v, 1)), num(vs.reduce((p, q) => p + q, 0), 1)];
-    }).reverse());
-  }
-  return { update };
-}
-
-function tabEmpleo(panel, D) {
-  const E = D.empleo, st = { dep: 'TODOS' };
-  const deps = Object.keys(E.valores).sort((a, b) => a.localeCompare(b, 'es'));
-  const filtros = h('div', { class: 'filters' },
-    campo('Departamento', selector([['TODOS', 'Todo el Perú'], ...deps.map(d => [d, tc(d)])], st.dep, v => { st.dep = v; update(); })));
-  const c1 = card(panel, { title: '', sub: 'trabajadores directos · mensual · MINEM (ESTAMIN)', nota: 'La serie empieza en 2020, cuando MINEM pasó a usar la Declaración Estadística Mensual; no es comparable con la serie anual 2015-2019 del boletín.', descarga: descargaCsv('empleo_minero.csv') });
-  const c2 = card(panel, { title: '', sub: '', nota: 'El departamento elegido arriba aparece resaltado.' });
-  panel.prepend(filtros);
-  const ult = E.fechas.length - 1;
-  function update() {
-    const vals = st.dep === 'TODOS' ? empleoTotal(D) : E.valores[st.dep];
-    const nombre = st.dep === 'TODOS' ? 'Todo el Perú' : tc(st.dep);
-    c1.setTitle(`Empleo minero directo: ${nombre}`);
-    c1.render(() => drawLine(c1, { labels: E.fechas, series: [{ name: nombre, color: '--s1', values: vals }], fmt: v => num(v), aria: `Empleo minero mensual: ${nombre}` }));
-    c1.setTable(['Mes', 'Trabajadores'], E.fechas.map((l, i) => [mesLargo(l), num(vals[i] ?? 0)]).reverse());
-    const rows = deps.map(d => ({ name: tc(d), value: E.valores[d][ult] || 0, color: st.dep === 'TODOS' || st.dep === d ? '--s1' : GRIS }))
-      .filter(r => r.value > 0).sort((a, b) => b.value - a.value).slice(0, 12);
-    c2.setTitle(`Empleo por departamento, ${mesLargo(E.fechas[ult])}`);
-    c2.setSub('trabajadores directos · los 12 mayores');
-    c2.render(() => drawBars(c2, { rows, fmt: v => num(v), unidad: 'trabajadores' }));
-    c2.setTable(['Departamento', 'Trabajadores'], rows.map(r => [r.name, num(r.value)]));
-  }
-  return { update };
-}
-
-function tabCanon(panel, D) {
-  const T = D.transferencias, st = { nivel: 'TODOS', dep: 'TODOS' };
-  const anios = [...new Set(T.filas.map(f => f[3]))].sort((a, b) => a - b);
-  const deps = [...new Set(T.filas.map(f => f[1]))].sort((a, b) => a.localeCompare(b, 'es'));
-  const filtros = h('div', { class: 'filters' },
-    campo('Nivel de gobierno', selector([['TODOS', 'Todos'], ['GOBIERNO LOCAL', 'Gobiernos locales'], ['GOBIERNO REGIONAL', 'Gobiernos regionales'], ['GOBIERNO NACIONAL', 'Gobierno nacional']], st.nivel, v => { st.nivel = v; update(); })),
-    campo('Departamento', selector([['TODOS', 'Todos'], ...deps.map(d => [d, tc(d)])], st.dep, v => { st.dep = v; update(); })));
-  const ultAnio = anios[anios.length - 1];
-  const c = card(panel, { title: 'Canon y regalías mineras transferidos', sub: 'millones de S/ acreditados por año · MEF',
-    nota: `Solo recursos autorizados. El último año llega hasta ${MES[T.ultimo_mes - 1]} de ${ultAnio}. La regalía contractual aparece desde 2016 y la vigencia de minas desde 2024. FOCAM y el canon gasífero no se incluyen porque son de gas.`,
-    descarga: descargaCsv('transferencias_mineras_mef.csv', true) });
-  panel.prepend(filtros);
-  function update() {
-    const { series } = canonSeries(D, st.nivel, st.dep);
-    c.setLegend(series.filter(x => x.values.some(v => v > 0)).map(x => ({ name: x.name, color: x.color })), 'sq');
-    c.render(() => drawStack(c, { cats: anios, series, fmt: v => num(v, 1), catLabel: a => a === ultAnio ? a + '*' : String(a),
-      catTip: a => a === ultAnio ? `${a} (hasta ${MES[T.ultimo_mes - 1]})` : String(a), aria: 'Canon y regalías mineras por año' }));
-    c.setTable(['Año', ...series.map(x => x.name), 'Total'], anios.map((a, i) => {
-      const vs = series.map(x => x.values[i]);
-      return [String(a), ...vs.map(v => num(v, 1)), num(vs.reduce((p, q) => p + q, 0), 1)];
-    }).reverse());
-  }
-  return { update };
-}
-
-function tabSunat(panel, D) {
-  const S = D.sunat;
-  const c = card(panel, { title: 'Recaudación de la minería metálica', sub: 'millones de S/ por año · SUNAT, tributos internos',
-    nota: 'Actividad declarada por los contribuyentes en su RUC (CIIU Rev. 3 códigos 1310 y 1320). Queda por debajo del Boletín Estadístico Minero; si se suma el código 1429 (otras minas y canteras) se acerca a menos de 1.5% de diferencia, pero MINEM no documenta qué códigos usa. Los montos están en soles; el Excel de SUNAT los muestra en miles.',
-    descarga: descargaCsv('recaudacion_sunat_a22.csv', true) });
-  function update() {
-    const series = sunatSeries(D);
-    c.setLegend(series.map(x => ({ name: x.name, color: x.color })), 'sq');
-    c.render(() => drawStack(c, { cats: S.anios, series, fmt: v => num(v, 0), catLabel: String, aria: 'Recaudación anual de la minería metálica por concepto' }));
-    c.setTable(['Año', ...series.map(x => x.name), 'Total'], S.anios.map((a, i) => {
-      const vs = series.map(x => x.values[i]);
-      return [String(a), ...vs.map(v => num(v, 0)), num(vs.reduce((p, q) => p + q, 0), 0)];
-    }).reverse());
-  }
-  return { update };
-}
-
-// ---------- mapa de cuadros por departamento ----------
-// Un cuadro por departamento, ubicado de forma aproximada (no es un mapa geográfico: no hay geometrías en los datos).
+// =====================================================================
+// Estado global de filtros, mapa del Perú y gráficos nuevos
+// =====================================================================
 const sinTildes = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '');
-const MAPA = { 'TUMBES': [0, 0], 'PIURA': [0, 1], 'CAJAMARCA': [1, 1], 'AMAZONAS': [2, 1], 'LORETO': [3, 1],
-  'LAMBAYEQUE': [0, 2], 'LA LIBERTAD': [1, 2], 'SAN MARTIN': [2, 2], 'UCAYALI': [3, 2],
-  'ANCASH': [1, 3], 'HUANUCO': [2, 3], 'PASCO': [3, 3], 'MADRE DE DIOS': [4, 3],
-  'CALLAO': [0, 4], 'LIMA': [1, 4], 'JUNIN': [2, 4], 'AYACUCHO': [3, 4], 'CUSCO': [4, 4],
-  'ICA': [1, 5], 'HUANCAVELICA': [2, 5], 'APURIMAC': [3, 5], 'PUNO': [4, 5],
-  'AREQUIPA': [2, 6], 'MOQUEGUA': [3, 6], 'TACNA': [3, 7] };
-const ABREV = { 'LA LIBERTAD': 'LAL', 'SAN MARTIN': 'SMA', 'MADRE DE DIOS': 'MDD', 'HUANCAVELICA': 'HCV', 'LAMBAYEQUE': 'LAM', 'AMAZONAS': 'AMA', 'APURIMAC': 'APU', 'AREQUIPA': 'ARE', 'AYACUCHO': 'AYA', 'CAJAMARCA': 'CAJ', 'HUANUCO': 'HUA', 'MOQUEGUA': 'MOQ' };
-const NOMBRE_DEP = k => tc(sinTildes(k.toUpperCase())).replace('Ancash', 'Áncash').replace('Apurimac', 'Apurímac').replace('Huanuco', 'Huánuco').replace('Junin', 'Junín').replace('San Martin', 'San Martín');
-function drawMapa(box, o) {
+const claveDep = d => { const k = sinTildes(String(d).toUpperCase()); return k === 'PROVINCIA CONSTITUCIONAL DEL CALLAO' ? 'CALLAO' : k; };
+const NOMBRE_DEP = k => tc(sinTildes(String(k).toUpperCase())).replace('Ancash', 'Áncash').replace('Apurimac', 'Apurímac').replace('Huanuco', 'Huánuco').replace('Junin', 'Junín').replace('San Martin', 'San Martín');
+// filtros compartidos por todas las secciones; cada sección usa los que le corresponden
+const G = { mineral: 'COBRE', producto: null, anio: null, dep: 'TODOS', ventana: '10' };
+let GEO = null;   // límites departamentales (peru.json)
+
+const kpi = (l, v, pie, a, b, serie) => h('div', { class: 'tile fijo' },
+  h('span', { class: 'cima' }, h('span', {}, h('span', { class: 'l', text: l }), h('span', { class: 'v', text: v })), serie ? spark(serie) : null),
+  h('span', { class: 'pie-t' }, h('span', { text: pie }), (a != null && b) ? h('b', { class: 'pill' + (a >= b ? '' : ' baja'), text: varPct(a, b) }) : null));
+const miniKpi = (l, v, pie) => kpi(l, v, pie || '');
+const tablaDep = (v, dec, unidad) => {
+  const tot = Object.values(v).reduce((a, x) => a + x, 0);
+  return { cols: ['Departamento', unidad, '% del total'], filas: Object.entries(v).sort((a, b) => b[1] - a[1]).map(([d, x]) => [NOMBRE_DEP(d), num(x, dec), (x / tot * 100).toFixed(1) + '%']) };
+};
+function acto(panel, n, titulo, lead) {
+  panel.append(h('div', { class: 'acto' }, h('span', { class: 'acto-n', text: n }), h('div', {}, h('h2', { text: titulo }), lead ? h('p', { text: lead }) : null)));
+  const g = h('div', { class: 'bento' }); panel.append(g); return g;
+}
+const mediaMovil = (v, n = 12) => v.map((_, i) => {
+  if (i < n - 1) return null;
+  const w = v.slice(i - n + 1, i + 1);
+  return w.some(x => x == null) ? null : w.reduce((a, x) => a + x, 0) / n;
+});
+
+// ---------- mapa del Perú (coroplético, clicable) ----------
+function drawMapaPeru(box, o) {
   box.replaceChildren();
   const vals = {};
-  Object.entries(o.valores).forEach(([d, v]) => { const k = sinTildes(d.toUpperCase()); if (MAPA[k] && v > 0) vals[k] = (vals[k] || 0) + v; });
-  const max = Math.max(0, ...Object.values(vals));
+  Object.entries(o.valores || {}).forEach(([d, v]) => { const k = claveDep(d); if (GEO.deps[k] && v > 0) vals[k] = (vals[k] || 0) + v; });
+  const max = Math.max(0, ...Object.values(vals)), total = Object.values(vals).reduce((a, v) => a + v, 0);
   if (!(max > 0)) { box.append(h('p', { class: 'vacio', text: 'Sin datos por departamento para esta selección.' })); return; }
-  const total = Object.values(vals).reduce((a, v) => a + v, 0);
-  const T = 62, G = 5, cols = 5, filas = 8, W = cols * T + (cols - 1) * G, Hh = filas * T + (filas - 1) * G;
-  const svg = s('svg', { viewBox: `0 0 ${W} ${Hh}`, role: 'img', 'aria-label': o.aria, class: 'mapa' });
-  Object.entries(MAPA).forEach(([k, [cx, cy]]) => {
-    const v = vals[k] || 0, f = v ? Math.sqrt(v / max) : 0, pc = Math.round(14 + f * 86);
-    const x = cx * (T + G), y = cy * (T + G), g = s('g', { tabindex: '0', class: 'cuadro' }, svg);
-    const r = s('rect', { x, y, width: T, height: T, rx: 9, class: v ? 'dep' : 'dep vacio' }, g);
-    if (v) r.style.fill = `color-mix(in srgb, var(--s1) ${pc}%, var(--surface))`;
-    const claro = pc > 52;
-    const t1 = s('text', { x: x + T / 2, y: y + T / 2 - 2, 'text-anchor': 'middle', class: 'dep-n' }, g);
-    t1.textContent = ABREV[k] || k.slice(0, 3);
-    const t2 = s('text', { x: x + T / 2, y: y + T / 2 + 14, 'text-anchor': 'middle', class: 'dep-v' }, g);
-    t2.textContent = v ? compact(v) : '—';
-    [t1, t2].forEach(t => { t.style.fill = claro ? '#fff' : 'var(--ink)'; });
-    const nombre = NOMBRE_DEP(k);
+  const sel = o.sel && o.sel !== 'TODOS' ? claveDep(o.sel) : null;
+  const svg = s('svg', { viewBox: `0 0 ${GEO.w} ${GEO.h}`, role: 'group', 'aria-label': o.aria, class: 'mapa-peru' });
+  const claves = Object.keys(GEO.deps).sort((a, b) => (a === sel) - (b === sel));
+  const pintaFondo = v => `color-mix(in srgb, var(--s1) ${Math.round(12 + Math.sqrt(v / max) * 88)}%, var(--surface))`;
+  claves.forEach(k => {
+    const v = vals[k] || 0, nombre = NOMBRE_DEP(k);
+    const g = s('g', { class: 'dep-g' + (sel === k ? ' sel' : '') + (sel && sel !== k ? ' atenuado' : ''), tabindex: '0', role: 'button', 'aria-pressed': String(sel === k),
+      'aria-label': `${nombre}: ${v ? o.fmt(v) + ' ' + (o.unidad || '') : 'sin dato'}. Clic para filtrar por este departamento` }, svg);
+    const p = s('path', { d: GEO.deps[k].d, class: 'dep' + (v ? '' : ' vacio'), 'fill-rule': 'evenodd' }, g);
+    if (v) p.style.fill = pintaFondo(v);
+    if (k === 'CALLAO') { const [cx, cy] = GEO.deps[k].c; const m = s('circle', { cx, cy, r: 7, class: 'dep' + (v ? '' : ' vacio') }, g); if (v) m.style.fill = pintaFondo(v); }
     const ver = (px, py) => showTip(px, py, nombre, [{ name: v ? `${(v / total * 100).toFixed(1)}% del total` : 'sin dato', value: v ? o.fmt(v) : '—' }]);
     g.addEventListener('pointermove', ev => ver(ev.clientX, ev.clientY));
     g.addEventListener('pointerleave', hideTip);
     g.addEventListener('focus', () => { const b = g.getBoundingClientRect(); ver(b.left + b.width / 2, b.top); });
     g.addEventListener('blur', hideTip);
+    if (o.onSel) {
+      const alt = () => { hideTip(); o.onSel(sel === k ? 'TODOS' : k); };
+      g.addEventListener('click', alt);
+      g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); alt(); } });
+    }
   });
-  const leyenda = h('div', { class: 'mapa-ley' }, h('span', { text: 'menos' }), h('i', {}), h('span', { text: 'más' }));
-  box.append(h('div', { class: 'mapa-caja' }, svg, leyenda));
+  // nombres de los mayores departamentos, con halo para que se lean sobre cualquier color
+  Object.entries(vals).filter(([k]) => k !== 'CALLAO').sort((a, b) => b[1] - a[1]).slice(0, o.etiquetas ?? 5).forEach(([k]) => {
+    const [cx, cy] = GEO.deps[k].c, t = s('text', { x: cx, y: cy, 'text-anchor': 'middle', class: 'dep-et' }, svg);
+    t.textContent = NOMBRE_DEP(k);
+  });
+  const ley = h('div', { class: 'mapa-ley' }, h('span', { text: '0' }), h('i', {}), h('span', { text: o.fmt(max) }), h('span', { class: 'sd' }, h('i', { class: 'sin' }), 'sin dato'));
+  box.append(h('div', { class: 'mapa-caja' }, svg, ley));
 }
-// mapa de cuadros + ranking de los 10 mayores departamentos, uno junto al otro
+function rankingDep(box, o) {
+  const rows = Object.entries(o.valores || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, o.n || 8)
+    .map(([name, value]) => ({ name: NOMBRE_DEP(name), value, color: o.sel && claveDep(o.sel) === claveDep(name) ? '--ink' : '--s1', sel: o.sel && claveDep(o.sel) === claveDep(name),
+      ...(o.onSel ? { on: () => o.onSel(o.sel && claveDep(o.sel) === claveDep(name) ? 'TODOS' : claveDep(name)), title: 'Filtrar todo el tablero por este departamento' } : {}) }));
+  drawBars({ box }, { rows, fmt: o.fmt, unidad: o.unidad });
+}
+// tarjeta de mapa + ranking. vertical: mapa arriba y ranking debajo (columnas angostas); si no, lado a lado
+function tarjetaMapa(parent, o) {
+  const c = card(parent, { title: '', sub: '', nota: o.nota, descarga: o.descarga, span: o.span, alto: o.alto });
+  return {
+    c,
+    pintar(p) {
+      c.setTitle(p.titulo); c.setSub(p.sub);
+      if (p.nota) c.setNota(p.nota);
+      c.render(() => {
+        const mapa = h('div', { class: 'mapa-col' }), rank = h('div', { class: 'rank-col' });
+        c.box.replaceChildren(h('div', { class: 'mapa-wrap' + (o.vertical ? ' vert' : '') }, mapa, rank));
+        drawMapaPeru(mapa, p); rank.append(h('p', { class: 'sub', text: p.rankTitulo || 'Mayores departamentos' })); const q = h('div'); rank.append(q); rankingDep(q, { ...p, n: o.vertical ? 6 : 9 });
+      });
+      const t = tablaDep(p.valores, p.dec ?? 0, p.unidad || ''); c.setTable(t.cols, t.filas);
+    },
+  };
+}
+// compatibilidad con la ficha de empresa (mapa sin selección)
 function mapaYRanking(c, o) {
   const mapa = h('div', { class: 'mapa-col' }), rank = h('div', { class: 'rank-col' });
-  c.box.replaceChildren(h('div', { class: 'mapa-wrap' }, mapa, rank));
-  drawMapa(mapa, o);
-  const rows = Object.entries(o.valores).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([name, value]) => ({ name: NOMBRE_DEP(name), value, color: '--s1' }));
-  rank.append(h('p', { class: 'sub', text: 'Mayores departamentos' }));
-  const q = h('div'); rank.append(q);
-  drawBars({ box: q }, { rows, fmt: o.fmt, unidad: o.unidad });
+  c.box.replaceChildren(h('div', { class: 'mapa-wrap vert' }, mapa, rank));
+  drawMapaPeru(mapa, o); rank.append(h('p', { class: 'sub', text: 'Mayores departamentos' })); const q = h('div'); rank.append(q); rankingDep(q, { ...o, n: 6 });
 }
-const miniKpi = (l, v, pie) => h('div', { class: 'tile fijo' },
-  h('span', { class: 'cima' }, h('span', {}, h('span', { class: 'l', text: l }), h('span', { class: 'v', text: v }))),
-  pie ? h('span', { class: 'pie-t' }, h('span', { text: pie })) : null);
-const tablaDep = (v, dec, unidad) => {
-  const tot = Object.values(v).reduce((a, x) => a + x, 0);
-  return { cols: ['Departamento', unidad, '% del total'], filas: Object.entries(v).sort((a, b) => b[1] - a[1]).map(([d, x]) => [NOMBRE_DEP(d), num(x, dec), (x / tot * 100).toFixed(1) + '%']) };
-};
 
-// ---------- producción por departamento (tarjeta de la pestaña Producción) ----------
-function tarjetaProdDep(panel, D) {
-  const c = card(panel, { title: '', sub: '', nota: 'Cada cifra se asigna al departamento que MINEM indica para la unidad minera. No incluye el oro artesanal de 2001-2004 y 2015-2019, que MINEM publica por región (Madre de Dios, Puno, sur medio, costa norte) y no por departamento. La posición de cada cuadro es aproximada, no un mapa geográfico.' });
-  return (mineral, anio, parcial) => {
-    const v = (D.prod_dep[mineral] || {})[anio] || {}, u = D.produccion.minerales[mineral].unidad;
-    c.setTitle(`Producción de ${mineral.toLowerCase()} por departamento, ${parcial}`);
-    c.setSub(`${u} acumuladas en el año · MINEM, etapa concentración`);
-    c.render(() => mapaYRanking(c, { valores: v, fmt: x => num(x, 0), unidad: u, aria: `Producción de ${mineral.toLowerCase()} por departamento en ${anio}` }));
-    const t = tablaDep(v, 1, u); c.setTable(t.cols, t.filas);
+// ---------- mapa de calor mes × año (estacionalidad) ----------
+function drawHeat(c, o) {
+  const box = c.box; box.replaceChildren();
+  const W = Math.floor(box.clientWidth); if (W < 120) return;
+  const filas = o.filas.filter(f => f.valores.some(v => v != null));
+  if (!filas.length) { box.append(h('p', { class: 'vacio', text: 'Sin datos para esta selección.' })); return; }
+  const ml = 44, mt = 20, cw = (W - ml) / 12, ch = Math.min(24, Math.max(15, cw * 0.62)), H = mt + filas.length * ch + 2;
+  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': o.aria, class: 'chart' }, box);
+  MES.forEach((m, j) => { s('text', { x: ml + cw * j + cw / 2, y: 12, 'text-anchor': 'middle', class: 'tick' }, svg).textContent = cw < 34 ? m[0].toUpperCase() : m; });
+  filas.forEach((f, i) => {
+    s('text', { x: ml - 8, y: mt + i * ch + ch / 2 + 4, 'text-anchor': 'end', class: 'tick' }, svg).textContent = f.etq;
+    const vv = f.valores.filter(v => v != null), media = vv.reduce((a, v) => a + v, 0) / vv.length;
+    f.valores.forEach((v, j) => {
+      const r = s('rect', { x: ml + cw * j + 1, y: mt + i * ch + 1, width: cw - 2, height: ch - 2, rx: 3, class: v == null ? 'celda-vacia' : 'celda' }, svg);
+      if (v == null) return;
+      const t = Math.max(0, Math.min(1, (v / media - 0.6) / 0.8));
+      r.style.fill = `color-mix(in srgb, var(--s1) ${Math.round(10 + t * 90)}%, var(--surface))`;
+      const ver = (px, py) => showTip(px, py, `${MES[j]} ${f.etq}`, [{ name: o.unidad, value: o.fmt(v) }, { name: 'del promedio mensual del año', value: (v / media * 100).toFixed(0) + '%' }]);
+      r.addEventListener('pointermove', ev => ver(ev.clientX, ev.clientY));
+      r.addEventListener('pointerleave', hideTip);
+    });
+  });
+  box.append(h('div', { class: 'mapa-ley calor-ley' }, h('span', { text: 'bajo el promedio del año' }), h('i', {}), h('span', { text: 'sobre el promedio' })));
+}
+
+// ---------- dispersión conectada: producción anual frente al precio ----------
+function drawScatter(c, o) {
+  const box = c.box; box.replaceChildren();
+  const W = Math.floor(box.clientWidth); if (W < 120) return;
+  const pts = o.puntos; if (pts.length < 3) { box.append(h('p', { class: 'vacio', text: 'No hay precio para este mineral.' })); return; }
+  const H = o.h || 300, m = { l: 56, r: 16, t: 18, b: 46 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  const tx = niceTicks(Math.min(...xs), Math.max(...xs), 4), ty = niceTicks(0, Math.max(...ys), 4);
+  const x0 = tx[0], x1 = tx[tx.length - 1], y1 = ty[ty.length - 1], fx = ejeFmt(x1), fy = ejeFmt(y1);
+  const X = v => m.l + (v - x0) / (x1 - x0) * pw, Y = v => m.t + ph - v / y1 * ph;
+  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': o.aria, class: 'chart' }, box);
+  ty.forEach(t => { s('line', { x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t), class: t === 0 ? 'axis' : 'grid' }, svg); s('text', { x: m.l - 8, y: Y(t) + 4, 'text-anchor': 'end', class: 'tick' }, svg).textContent = fy(t); });
+  tx.forEach(t => s('text', { x: X(t), y: H - 26, 'text-anchor': 'middle', class: 'tick' }, svg).textContent = fx(t));
+  s('text', { x: m.l + pw / 2, y: H - 6, 'text-anchor': 'middle', class: 'eje-t' }, svg).textContent = o.xTitulo;
+  s('text', { x: m.l, y: 10, class: 'eje-t' }, svg).textContent = o.yTitulo;
+  s('path', { d: pts.map((p, i) => (i ? 'L' : 'M') + X(p.x).toFixed(1) + ' ' + Y(p.y).toFixed(1)).join(''), class: 'ln', style: 'stroke:var(--axis);stroke-width:1.2' }, svg);
+  const maxY = Math.max(...ys);
+  pts.forEach((p, i) => {
+    const ult = i === pts.length - 1, op = 0.3 + 0.7 * i / (pts.length - 1);
+    const k = s('circle', { cx: X(p.x), cy: Y(p.y), r: ult ? 6 : 4.5, class: 'dot', style: `fill:var(--s1);fill-opacity:${op}` }, svg);
+    const etiquetar = i === 0 || ult || p.y === maxY || +p.etq % 5 === 0;
+    if (etiquetar) s('text', { x: X(p.x) + (X(p.x) > W - 70 ? -9 : 9), y: Y(p.y) + 4, 'text-anchor': X(p.x) > W - 70 ? 'end' : 'start', class: 'lab-p' }, svg).textContent = p.etq;
+    const hit = s('circle', { cx: X(p.x), cy: Y(p.y), r: 11, fill: 'transparent' }, svg);
+    const ver = (px, py) => showTip(px, py, p.etq, [{ name: o.xNombre, value: o.xFmt(p.x) }, { name: o.yNombre, value: o.yFmt(p.y) }]);
+    hit.addEventListener('pointermove', ev => ver(ev.clientX, ev.clientY));
+    hit.addEventListener('pointerleave', hideTip);
+    void k;
+  });
+}
+
+// ---------- medidor semicircular ----------
+function drawGauge(c, o) {
+  const box = c.box; box.replaceChildren();
+  const Wd = 260, Hd = 150, cx = Wd / 2, cy = 124, R = 96, w = 16, a = f => Math.PI * (1 - f);
+  const pt = (f, r) => [cx + r * Math.cos(a(f)), cy - r * Math.sin(a(f))];
+  const arco = (f0, f1) => { const [x0, y0] = pt(f0, R), [x1, y1] = pt(f1, R); return `M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}`; };
+  const svg = s('svg', { viewBox: `0 0 ${Wd} ${Hd}`, width: Wd, height: Hd, role: 'img', 'aria-label': o.aria, class: 'gauge' });
+  s('path', { d: arco(0, 1), class: 'g-pista', 'stroke-width': w }, svg);
+  const f = Math.max(0.004, Math.min(1, o.valor));
+  s('path', { d: arco(0, f), class: 'g-valor', 'stroke-width': w }, svg);
+  const [mx0, my0] = pt(o.marca, R - w / 2 - 4), [mx1, my1] = pt(o.marca, R + w / 2 + 6);
+  s('line', { x1: mx0, y1: my0, x2: mx1, y2: my1, class: 'g-marca' }, svg);
+  s('text', { x: cx, y: cy - 14, 'text-anchor': 'middle', class: 'g-num' }, svg).textContent = o.texto;
+  s('text', { x: cx, y: cy + 6, 'text-anchor': 'middle', class: 'cen-l' }, svg).textContent = o.etq;
+  box.append(h('div', { class: 'gauge-caja' }, svg, h('p', { class: 'sub', text: o.pie })));
+}
+
+// ---------- series derivadas de datos.json ----------
+const ultimoPeriodo = D => ({ ultA: D.produccion.ultimo_mes.slice(0, 4), ultM: +D.produccion.ultimo_mes.slice(5) });
+const prodAnio = (D, m, a) => { const P = D.produccion, v = P.minerales[m].valores; let t = 0; P.fechas.forEach((l, i) => { if (l.startsWith(a + '-') && v[i] != null) t += v[i]; }); return t; };
+const prodYtd = (D, m, a, hasta) => sumaPeriodo(D.produccion.fechas, D.produccion.minerales[m].valores, +a, hasta);
+function precioAnual(D, m) {
+  const v = D.precios.valores[m]; if (!v) return null;
+  const sum = {}, n = {};
+  D.precios.fechas.forEach((l, i) => { const y = l.slice(0, 4); if (v[i] != null) { sum[y] = (sum[y] || 0) + v[i]; n[y] = (n[y] || 0) + 1; } });
+  return Object.fromEntries(Object.keys(sum).map(y => [y, sum[y] / n[y]]));
+}
+function sumaPeriodo(fechas, vals, anio, hasta) {
+  return fechas.reduce((a, l, i) => { const [y, m] = l.split('-').map(Number); return y === anio && m <= hasta && vals[i] != null ? a + vals[i] : a; }, 0);
+}
+function spark(vals) {
+  const v = vals.filter(x => x != null).slice(-22);
+  const W = 88, Hh = 34, bw = 2.4, paso = W / v.length, lo = Math.min(...v), hi = Math.max(...v), r = hi - lo || 1;
+  const svg = s('svg', { viewBox: `0 0 ${W} ${Hh}`, width: W, height: Hh, 'aria-hidden': 'true', class: 'spark' });
+  v.forEach((x, i) => {
+    const alto = 6 + (x - lo) / r * (Hh - 8), ult = i >= v.length - 2;
+    s('rect', { x: (i * paso + (paso - bw) / 2).toFixed(1), y: Hh - alto, width: bw, height: alto, rx: 1.2, style: `fill:var(${ult ? '--ink' : '--axis'})` }, svg);
+  });
+  return svg;
+}
+const ventanaMeses = () => +G.ventana * 12;
+const ventanaAnios = () => +G.ventana;
+const etqAnioParcial = (a, ultA, ultM) => String(a) === ultA && ultM < 12 ? `${a} (ene–${MES[ultM - 1]})` : String(a);
+
+// =====================================================================
+// Gráficos reutilizables: cada uno lee los filtros globales (G)
+// =====================================================================
+const NOTA_PROD = 'Solo etapa concentración, la que suma el Boletín Estadístico Minero; no se suman etapas distintas. Cada año tiene su fecha de corte en el catálogo de descargas (los archivos de 2001 a 2022 no la traen) y las cifras recientes se revisan. Hasta 2019 MINEM publica un Excel por mineral; el hierro de 2001 a 2013 viene en toneladas largas finas (aquí convertido a TMF). El oro de 2001-2004 y 2015-2019 incluye la estimación de productores artesanales por región que MINEM suma al total nacional, y esa parte no tiene departamento.';
+const depClave = (obj) => Object.entries(obj || {}).filter(([k]) => claveDep(k) === G.dep).reduce((a, [, v]) => a + v, 0);
+
+function pTendencia(c, D, m) {
+  const P = D.produccion, mm = P.minerales[m], u = mm.unidad, todo = P.fechas.map((_, i) => mm.valores[i] ?? null), ma = mediaMovil(todo);
+  const n = ventanaMeses(), ini = n && P.fechas.length > n ? P.fechas.length - n : 0, lab = P.fechas.slice(ini);
+  c.setTitle(`Producción mensual de ${m.toLowerCase()}`);
+  c.setSub(`${u}${mm.tlf_hasta ? ` (hasta ${mm.tlf_hasta}, convertido de toneladas largas finas)` : ''} · MINEM · ${mesLargo(lab[0])} a ${mesLargo(P.ultimo_mes)}`);
+  c.setNota(NOTA_PROD);
+  c.setLegend([{ name: 'Mensual', color: GRIS }, { name: 'Media móvil de 12 meses', color: '--ink' }], 'line');
+  c.render(() => drawLine(c, { labels: lab, series: [{ name: 'Mensual', color: GRIS, values: todo.slice(ini) }, { name: 'Media móvil 12 meses', color: '--ink', values: ma.slice(ini) }], fmt: v => num(v, v < 100 ? 1 : 0), aria: `Producción mensual de ${m.toLowerCase()} con media móvil de 12 meses` }));
+  c.setTable(['Mes', u], lab.map((l, i) => [mesLargo(l), num(todo[ini + i] ?? 0, 1)]).reverse());
+}
+function pHeat(c, D, m) {
+  const P = D.produccion, mm = P.minerales[m], anios = Object.keys(mm.top).sort().slice(-12);
+  const filas = anios.map(a => ({ etq: a, valores: MES.map((_, j) => { const i = P.fechas.indexOf(`${a}-${String(j + 1).padStart(2, '0')}`); return i < 0 ? null : (mm.valores[i] ?? null); }) }));
+  c.setTitle(`Estacionalidad de ${m.toLowerCase()}: mes por mes`);
+  c.setSub('cada fila es un año; más oscuro = mes sobre el promedio de su año · MINEM');
+  c.setNota('Cada celda se compara con el promedio mensual de su propio año, por eso se ve el patrón de paradas, lluvias o mantenimiento y no el crecimiento de largo plazo. Pasa el cursor para ver el valor.');
+  c.render(() => drawHeat(c, { filas, fmt: v => num(v, v < 100 ? 1 : 0), unidad: mm.unidad, aria: `Producción mensual de ${m.toLowerCase()} por año, comparada con el promedio del año` }));
+  c.setTable(['Año', ...MES], filas.map(f => [f.etq, ...f.valores.map(v => v == null ? '—' : num(v, 0))]).reverse());
+}
+function pPrecio(c, D, m) {
+  const pr = D.precios, v = pr.valores[m];
+  if (!v) { c.setTitle(`Precio: ${tc(m)}`); c.setSub(''); c.render(() => c.box.replaceChildren(h('p', { class: 'vacio', text: 'BCRP no publica un precio de exportación para este mineral.' }))); return; }
+  const n = ventanaMeses(), ini = n && pr.fechas.length > n ? pr.fechas.length - n : 0, lab = pr.fechas.slice(ini), u = pr.unidad[m], ma = mediaMovil(v);
+  c.setTitle(`Precio de exportación: ${tc(m)}`);
+  c.setSub(`${u} · mensual · BCRP`);
+  c.setNota('Son precios de exportación, no cotizaciones LME ni LBMA.');
+  c.setLegend([{ name: 'Mensual', color: GRIS }, { name: 'Media móvil de 12 meses', color: '--ink' }], 'line');
+  c.render(() => drawLine(c, { labels: lab, series: [{ name: 'Mensual', color: GRIS, values: v.slice(ini) }, { name: 'Media móvil 12 meses', color: '--ink', values: ma.slice(ini) }], fmt: x => num(x, x < 20 ? 2 : 1), aria: `Precio de exportación mensual del ${m.toLowerCase()}` }));
+  c.setTable(['Mes', u], lab.map((l, i) => [mesLargo(l), num(v[ini + i], 2)]).reverse());
+}
+function pExport(c, D, m) {
+  const ex = D.exportaciones, v = ex.valores[m];
+  c.setTitle(`Exportaciones: ${tc(m)}`); c.setSub('millones de US$ FOB · mensual · BCRP');
+  c.setNota('Valor FOB de las exportaciones mineras tradicionales; la serie empieza en 2012.');
+  if (!v) { c.render(() => c.box.replaceChildren(h('p', { class: 'vacio', text: 'BCRP no publica exportaciones separadas de este mineral.' }))); return; }
+  const n = ventanaMeses(), ini = n && ex.fechas.length > n ? ex.fechas.length - n : 0, lab = ex.fechas.slice(ini);
+  c.setLegend([{ name: 'Mensual', color: GRIS }, { name: 'Media móvil de 12 meses', color: '--ink' }], 'line');
+  c.render(() => drawLine(c, { labels: lab, series: [{ name: 'Mensual', color: GRIS, values: v.slice(ini) }, { name: 'Media móvil 12 meses', color: '--ink', values: mediaMovil(v).slice(ini) }], fmt: x => num(x, 1), aria: `Exportaciones mensuales de ${m.toLowerCase()}` }));
+  c.setTable(['Mes', 'US$ millones'], lab.map((l, i) => [mesLargo(l), num(v[ini + i], 1)]).reverse());
+}
+function pExpDonut(c, D) {
+  const ex = D.exportaciones, a = +G.anio, ult = ex.fechas[ex.fechas.length - 1], hasta = String(a) === ult.slice(0, 4) ? +ult.slice(5) : 12;
+  const por = Object.keys(ex.valores).filter(k => k !== 'TOTAL MINEROS' && k !== 'RESTO DE MINEROS').map(k => [k, sumaPeriodo(ex.fechas, ex.valores[k], a, hasta)]).filter(x => x[1] > 0).sort((x, y) => y[1] - x[1]);
+  const grandes = por.slice(0, 5), resto = por.slice(5).reduce((q, x) => q + x[1], 0) + sumaPeriodo(ex.fechas, ex.valores['RESTO DE MINEROS'], a, hasta);
+  const rows = [...grandes.map(([k, v], i) => ({ name: tc(k), value: v, color: '--s' + (i + 1) })), { name: 'Resto', value: resto, color: GRIS }];
+  c.setTitle(`Exportaciones por mineral, ${a}`); c.setSub(`US$ FOB · ene–${MES[hasta - 1]} · BCRP`);
+  c.setNota('Serie desde 2012.');
+  c.render(() => a < 2012 ? c.box.replaceChildren(h('p', { class: 'vacio', text: 'Las exportaciones por mineral empiezan en 2012.' })) : drawDonut(c, { rows, fmt: v => 'US$ ' + compact(v * 1e6), centro: compact(rows.reduce((q, r) => q + r.value, 0) * 1e6), centroEtq: 'US$ exportados', aria: 'Reparto de las exportaciones mineras por mineral' }));
+  c.setTable(['Mineral', 'US$ millones'], rows.map(r => [r.name, num(r.value, 1)]));
+}
+function pScatter(c, D, m) {
+  const pa = precioAnual(D, m), mm = D.produccion.minerales[m], { ultA, ultM } = ultimoPeriodo(D), lastFull = ultM < 12 ? +ultA - 1 : +ultA;
+  const puntos = pa ? Object.keys(mm.top).sort().filter(a => +a <= lastFull && pa[a] != null).map(a => ({ etq: a, x: pa[a], y: prodAnio(D, m, a) })) : [];
+  c.setTitle(`${tc(m)}: ¿se produce más cuando sube el precio?`);
+  c.setSub(`un punto por año, de ${puntos.length ? puntos[0].etq : '—'} a ${puntos.length ? puntos[puntos.length - 1].etq : '—'} · la línea une los años en orden`);
+  c.setNota('Precio: promedio anual del precio de exportación (BCRP). Producción: suma anual de la etapa concentración (MINEM). El año en curso no se incluye porque está incompleto. Una correlación no prueba causa: la producción minera responde al precio con años de retraso (proyectos, ampliaciones).');
+  const u = D.precios.unidad[m] || '';
+  c.render(() => drawScatter(c, { puntos, xTitulo: `precio promedio anual (${u})`, yTitulo: `producción anual (${mm.unidad})`, xNombre: 'Precio', yNombre: 'Producción', xFmt: v => num(v, v < 20 ? 2 : 0), yFmt: v => num(v, 0), aria: `Producción anual de ${m.toLowerCase()} frente al precio promedio anual` }));
+  c.setTable(['Año', `Precio (${u})`, `Producción (${mm.unidad})`], puntos.map(p => [p.etq, num(p.x, 2), num(p.y, 0)]).reverse());
+}
+function pInversion(c, D) {
+  const I = D.inversion, ultimo = mesLargo(I.ultimo_mes), ultAnio = I.anios[I.anios.length - 1];
+  const { anios, series } = invSeries(D, G.dep === 'TODOS' ? 'TODOS' : Object.keys(I.datos).find(k => claveDep(k) === G.dep) || 'TODOS', ventanaAnios());
+  c.setTitle(`Inversión minera por rubro${G.dep === 'TODOS' ? '' : ': ' + NOMBRE_DEP(G.dep)}`);
+  c.setSub('millones de US$ por año · MINEM');
+  c.setNota(`El último año llega solo hasta ${ultimo}. Hasta marzo de 2009 son declaraciones trimestrales de inversiones mayores a US$100,000, no comparables de forma directa con el resto.`);
+  c.setLegend(series.map(x => ({ name: x.name, color: x.color })), 'sq');
+  c.render(() => drawStack(c, { cats: anios, series, fmt: v => num(v, 1), catLabel: a => a === ultAnio ? a + '*' : String(a), catTip: a => a === ultAnio ? `${a} (hasta ${ultimo})` : String(a), aria: 'Inversión minera anual apilada por rubro' }));
+  c.setTable(['Año', ...series.map(x => x.name), 'Total'], anios.map((a, i) => { const vs = series.map(x => x.values[i]); return [String(a), ...vs.map(v => num(v, 1)), num(vs.reduce((p, q) => p + q, 0), 1)]; }).reverse());
+}
+function pEmpleo(c, D) {
+  const E = D.empleo, k = G.dep === 'TODOS' ? null : Object.keys(E.valores).find(x => claveDep(x) === G.dep);
+  const vals = k ? E.valores[k] : empleoTotal(D), nombre = k ? NOMBRE_DEP(G.dep) : 'Todo el Perú';
+  c.setTitle(`Empleo minero directo: ${nombre}`); c.setSub('trabajadores · mensual · MINEM (ESTAMIN)');
+  c.setNota('La serie empieza en 2020, cuando MINEM pasó a usar la Declaración Estadística Mensual; no es comparable con la serie anual 2015-2019 del boletín.');
+  c.setLegend([], 'line');
+  c.render(() => drawLine(c, { labels: E.fechas, series: [{ name: nombre, color: '--s1', values: vals }], fmt: v => num(v), aria: `Empleo minero mensual: ${nombre}` }));
+  c.setTable(['Mes', 'Trabajadores'], E.fechas.map((l, i) => [mesLargo(l), num(vals[i] ?? 0)]).reverse());
+}
+function pCanon(c, D, nivel) {
+  const T = D.transferencias, ultAnio = canonSeries(D, 'TODOS', 'TODOS').anios.slice(-1)[0];
+  const depRaw = G.dep === 'TODOS' ? 'TODOS' : (T.filas.find(f => claveDep(f[1]) === G.dep) || [0, 'TODOS'])[1];
+  const { anios, series } = canonSeries(D, nivel, depRaw), ini = ventanaAnios() && anios.length > ventanaAnios() ? anios.length - ventanaAnios() : 0;
+  const ss = series.map(x => ({ ...x, values: x.values.slice(ini) })), an = anios.slice(ini), mUlt = MES[T.ultimo_mes - 1];
+  c.setTitle(`Canon y regalías mineras${G.dep === 'TODOS' ? '' : ': ' + NOMBRE_DEP(G.dep)}`); c.setSub('millones de S/ acreditados por año · MEF');
+  c.setNota(`Solo recursos autorizados. El último año llega hasta ${mUlt} de ${ultAnio}. La regalía contractual aparece desde 2016 y la vigencia de minas desde 2024. FOCAM y el canon gasífero no se incluyen porque son de gas.`);
+  c.setLegend(ss.filter(x => x.values.some(v => v > 0)).map(x => ({ name: x.name, color: x.color })), 'sq');
+  c.render(() => drawStack(c, { cats: an, series: ss, fmt: v => num(v, 1), catLabel: a => a === ultAnio ? a + '*' : String(a), catTip: a => a === ultAnio ? `${a} (hasta ${mUlt})` : String(a), aria: 'Canon y regalías mineras por año' }));
+  c.setTable(['Año', ...ss.map(x => x.name), 'Total'], an.map((a, i) => { const vs = ss.map(x => x.values[i]); return [String(a), ...vs.map(v => num(v, 1)), num(vs.reduce((p, q) => p + q, 0), 1)]; }).reverse());
+}
+function pSunat(c, D) {
+  const S = D.sunat, series = sunatSeries(D);
+  c.setTitle('Recaudación de la minería metálica'); c.setSub('millones de S/ por año · SUNAT, tributos internos');
+  c.setNota('Actividad declarada por los contribuyentes en su RUC (CIIU Rev. 3 códigos 1310 y 1320). Queda por debajo del Boletín Estadístico Minero; si se suma el código 1429 (otras minas y canteras) se acerca a menos de 1.5% de diferencia, pero MINEM no documenta qué códigos usa. Los montos están en soles; el Excel de SUNAT los muestra en miles. Es nacional: SUNAT no publica este cuadro por departamento.');
+  c.setLegend(series.map(x => ({ name: x.name, color: x.color })), 'sq');
+  c.render(() => drawStack(c, { cats: S.anios, series, fmt: v => num(v, 0), catLabel: String, aria: 'Recaudación anual de la minería metálica por concepto' }));
+  c.setTable(['Año', ...series.map(x => x.name), 'Total'], S.anios.map((a, i) => { const vs = series.map(x => x.values[i]); return [String(a), ...vs.map(v => num(v, 0)), num(vs.reduce((p, q) => p + q, 0), 0)]; }).reverse());
+}
+// producción por departamento a lo largo de los años: los 6 mayores y "Otros"
+function pDepAnios(c, D, m) {
+  const pd = D.prod_dep[m] || {}, anios = Object.keys(pd).sort(), n = ventanaAnios(), an = n && anios.length > n ? anios.slice(-n) : anios;
+  const tot = {}; an.forEach(a => Object.entries(pd[a]).forEach(([d, v]) => { const k = claveDep(d); tot[k] = (tot[k] || 0) + v; }));
+  const top = Object.entries(tot).sort((x, y) => y[1] - x[1]).slice(0, 6).map(x => x[0]);
+  const series = top.map((k, i) => ({ name: NOMBRE_DEP(k), color: '--s' + (i + 1), values: an.map(a => Object.entries(pd[a]).filter(([d]) => claveDep(d) === k).reduce((q, [, v]) => q + v, 0)) }));
+  series.push({ name: 'Otros', color: GRIS, values: an.map((a, i) => Object.values(pd[a]).reduce((q, v) => q + v, 0) - series.reduce((q, se) => q + se.values[i], 0)) });
+  const u = D.produccion.minerales[m].unidad, { ultA, ultM } = ultimoPeriodo(D);
+  c.setTitle(`${tc(m)}: quién produjo cada año`); c.setSub(`${u} por año y departamento · los 6 mayores · MINEM`);
+  c.setNota('Cada cifra se asigna al departamento que MINEM indica para la unidad minera. Sin el oro artesanal de 2001-2004 y 2015-2019, que MINEM publica por región y no por departamento. El último año es parcial.');
+  c.setLegend(series.map(x => ({ name: x.name, color: x.color })), 'sq');
+  c.render(() => drawStack(c, { cats: an, series, fmt: v => num(v, 0), catLabel: a => a === ultA ? a + '*' : a, catTip: a => etqAnioParcial(a, ultA, ultM), aria: `Producción anual de ${m.toLowerCase()} por departamento` }));
+  c.setTable(['Año', ...series.map(x => x.name)], an.map((a, i) => [a, ...series.map(x => num(x.values[i], 0))]).reverse());
+}
+
+// ---------- señales para vigilar: todo se calcula de los datos ----------
+function alertasDe(D) {
+  const m = G.mineral, a = G.anio, { ultA, ultM } = ultimoPeriodo(D), mm = D.produccion.minerales[m], u = mm.unidad, mn = tc(m).toLowerCase();
+  const hasta = a === ultA ? ultM : 12, A = [];
+  const tot = prodAnio(D, m, a), top = mm.top[a] || [];
+  if (top.length >= 3 && tot > 0) {
+    const sh = top.slice(0, 3).reduce((q, x) => q + x[1], 0) / tot * 100;
+    A.push({ nivel: sh > 60 ? 'alta' : sh > 40 ? 'media' : 'ok', t: 'Concentración de titulares', x: `Los 3 mayores titulares de ${mn} (${top.slice(0, 3).map(x => tc(x[0].toLowerCase()).replace(/ S\.?A\.?A?\.?$| S\.?A\.?C\.?$/i, '')).join(', ')}) aportan ${sh.toFixed(0)}% de la producción de ${a}.` });
+  }
+  const y1 = prodYtd(D, m, a, hasta), y0 = prodYtd(D, m, +a - 1, hasta);
+  if (y0 > 0 && y1 > 0) { const d = (y1 / y0 - 1) * 100; A.push({ nivel: d < -8 ? 'alta' : d < -3 ? 'media' : 'ok', t: 'Producción frente al año anterior', x: `${tc(m)} ene–${MES[hasta - 1]} ${a}: ${d >= 0 ? '+' : ''}${d.toFixed(1)}% frente al mismo periodo de ${+a - 1} (${compact(y1)} ${u}).` }); }
+  const fa = D.produccion.fechas, iM = fa.indexOf(`${a}-${String(hasta).padStart(2, '0')}`), iP = fa.indexOf(`${+a - 1}-${String(hasta).padStart(2, '0')}`);
+  if (iM >= 0 && iP >= 0 && mm.valores[iP] > 0) { const d = (mm.valores[iM] / mm.valores[iP] - 1) * 100; A.push({ nivel: d < -15 ? 'alta' : d < -5 ? 'media' : 'ok', t: 'Último mes', x: `${mesLargo(fa[iM])}: ${d >= 0 ? '+' : ''}${d.toFixed(1)}% frente a ${mesLargo(fa[iP])}.` }); }
+  const pd = (D.prod_dep[m] || {})[a] || {}, tp = Object.values(pd).reduce((q, v) => q + v, 0), mayor = Object.entries(pd).sort((x, y) => y[1] - x[1])[0];
+  if (mayor && tp > 0) { const sh = mayor[1] / tp * 100; A.push({ nivel: sh > 55 ? 'alta' : sh > 40 ? 'media' : 'ok', t: 'Concentración geográfica', x: `${NOMBRE_DEP(mayor[0])} concentra ${sh.toFixed(0)}% de la producción de ${mn} en ${a}.` }); }
+  const T = D.transferencias, anioC = canonSeries(D, 'TODOS', 'TODOS').anios.filter(y => y < +ultA || T.ultimo_mes === 12).slice(-1)[0], porDep = {};
+  T.filas.filter(f => f[3] === anioC && ['090', '208', '733', '196'].includes(f[2])).forEach(f => { const k = claveDep(f[1]); porDep[k] = (porDep[k] || 0) + f[4]; });
+  const tc_ = Object.values(porDep).reduce((q, v) => q + v, 0), mc = Object.entries(porDep).sort((x, y) => y[1] - x[1])[0];
+  if (mc && tc_ > 0) { const sh = mc[1] / tc_ * 100; A.push({ nivel: sh > 35 ? 'alta' : sh > 20 ? 'media' : 'ok', t: 'Dependencia fiscal', x: `${NOMBRE_DEP(mc[0])} recibe ${sh.toFixed(0)}% del canon y las regalías de ${anioC}; si su producción cae, sus presupuestos locales lo sienten primero.` }); }
+  const preliminar = a === ultA;
+  A.push({ nivel: preliminar ? 'media' : 'ok', t: 'Calidad del dato', x: preliminar ? `Las cifras de ${a} son preliminares (corte MINEM ${D.cortes.MINEM}) y se revisan; MINEM ha corregido años viejos, por ejemplo la plata de 2018-2019 subió cerca de 4% en el Anuario 2022.` : `Las cifras de ${a} ya pasaron por revisiones de MINEM; los Anuarios de 2022 en adelante publican una serie nacional revisada que puede diferir de los archivos por titular.` });
+  return A.sort((p, q) => ({ alta: 0, media: 1, ok: 2 }[p.nivel] - { alta: 0, media: 1, ok: 2 }[q.nivel]));
+}
+const ICONO_ALERTA = { alta: 'M12 3 2 21h20zM12 10v5M12 18v.01', media: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 8v5M12 16v.01', ok: 'M5 13l4 4L19 7' };
+const ETQ_ALERTA = { alta: 'Atención', media: 'Vigilar', ok: 'Normal' };
+function pintaAlertas(box, A) {
+  box.replaceChildren(...A.map(a => {
+    const v = s('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' }); s('path', { d: ICONO_ALERTA[a.nivel] }, v);
+    return h('div', { class: 'alerta ' + a.nivel }, h('span', { class: 'al-i' }, v), h('div', {}, h('div', { class: 'al-t' }, h('b', { text: a.t }), h('span', { class: 'al-e', text: ETQ_ALERTA[a.nivel] })), h('p', { text: a.x })));
+  }));
+}
+
+// =====================================================================
+// Indicadores (tarjetas con cambio) que leen los filtros globales
+// =====================================================================
+const pad2 = n => String(n).padStart(2, '0');
+const nomDep = () => G.dep === 'TODOS' ? 'Todo el Perú' : NOMBRE_DEP(G.dep);
+function hastaDe(D, a) { const { ultA, ultM } = ultimoPeriodo(D); return String(a) === ultA ? ultM : 12; }
+
+function tProd(D) {
+  const m = G.mineral, a = G.anio, hasta = hastaDe(D, a), P = D.produccion, mm = P.minerales[m], u = mm.unidad, mn = tc(m).toLowerCase(), { ultA } = ultimoPeriodo(D);
+  if (G.dep === 'TODOS') {
+    const y1 = prodYtd(D, m, a, hasta), y0 = prodYtd(D, m, +a - 1, hasta), iFin = P.fechas.indexOf(`${a}-${pad2(hasta)}`);
+    return kpi(`Producción de ${mn}, ${hasta === 12 ? a : `ene–${MES[hasta - 1]} ${a}`}`, `${compact(y1)} ${u}`, `frente a ${hasta === 12 ? +a - 1 : `ene–${MES[hasta - 1]} ${+a - 1}`}`, y1, y0, mm.valores.slice(Math.max(0, iFin - 23), iFin + 1));
+  }
+  const pd = D.prod_dep[m] || {}, v1 = depClave(pd[a]), v0 = depClave(pd[+a - 1]), t1 = Object.values(pd[a] || {}).reduce((q, v) => q + v, 0);
+  return kpi(`${tc(m)} en ${nomDep()}, ${a === ultA && hasta < 12 ? `ene–${MES[hasta - 1]} ${a}` : a}`, v1 ? `${compact(v1)} ${u}` : 'Sin producción', t1 ? `${(v1 / t1 * 100).toFixed(1)}% de la producción nacional` : '', a === ultA && hasta < 12 ? null : v1, v0);
+}
+function tPrecio(D) {
+  const m = G.mineral, a = G.anio, pr = D.precios, v = pr.valores[m], hasta = hastaDe(D, a);
+  if (!v) return kpi(`Precio de ${tc(m).toLowerCase()}`, 'Sin dato', 'BCRP no publica este precio');
+  let i = pr.fechas.indexOf(`${a}-${pad2(hasta)}`); if (i < 0) i = pr.fechas.reduce((q, l, j) => l <= `${a}-${pad2(hasta)}` ? j : q, -1);
+  if (i < 0) return kpi(`Precio de ${tc(m).toLowerCase()}`, 'Sin dato', '');
+  const u = pr.unidad[m];
+  return kpi(`Precio de ${tc(m).toLowerCase()}, ${mesLargo(pr.fechas[i])}`, `${u.startsWith('¢') ? '¢' : 'US$ '}${num(v[i], v[i] < 20 ? 2 : 0)}`, `${u.replace('¢US$', 'US¢')} · frente a ${i >= 12 ? mesLargo(pr.fechas[i - 12]) : '—'}`, i >= 12 ? v[i] : null, v[i - 12], v.slice(Math.max(0, i - 23), i + 1));
+}
+function tExport(D) {
+  const m = G.mineral, a = +G.anio, ex = D.exportaciones, v = ex.valores[m];
+  if (!v || a < 2012) return kpi(`Exportaciones de ${tc(m).toLowerCase()}`, 'Sin dato', a < 2012 ? 'La serie empieza en 2012' : 'BCRP no las separa');
+  const ult = ex.fechas[ex.fechas.length - 1], hasta = String(a) === ult.slice(0, 4) ? +ult.slice(5) : 12, e1 = sumaPeriodo(ex.fechas, v, a, hasta), e0 = sumaPeriodo(ex.fechas, v, a - 1, hasta);
+  return kpi(`Exportaciones de ${tc(m).toLowerCase()}, ${hasta === 12 ? a : `ene–${MES[hasta - 1]} ${a}`}`, 'US$ ' + compact(e1 * 1e6), `frente a ${hasta === 12 ? a - 1 : `ene–${MES[hasta - 1]} ${a - 1}`}`, a - 1 >= 2012 ? e1 : null, e0);
+}
+const depInvKey = D => G.dep === 'TODOS' ? 'TODOS' : (Object.keys(D.inversion.datos).find(k => claveDep(k) === G.dep) || 'TODOS');
+function invTotal(D, a) { const s_ = invSeries(D, depInvKey(D), 0), i = s_.anios.indexOf(+a); return i < 0 ? null : s_.series.reduce((q, x) => q + x.values[i], 0) * 1e6; }
+function tInv(D) {
+  const I = D.inversion, a = +G.anio, parcial = a === I.anios[I.anios.length - 1], v1 = invTotal(D, a), v0 = invTotal(D, a - 1);
+  if (v1 == null) return kpi('Inversión minera', 'Sin dato', '');
+  const nacional = G.dep === 'TODOS';
+  if (parcial && nacional) return kpi(`Inversión minera, ene–${MES[+I.ultimo_mes.slice(5) - 1]} ${a}`, 'US$ ' + compact(I.ytd_agosto[a]), `${nomDep()} · frente a ${a - 1}`, I.ytd_agosto[a], I.ytd_agosto[a - 1]);
+  return kpi(`Inversión minera, ${parcial ? `ene–${MES[+I.ultimo_mes.slice(5) - 1]} ${a}` : a}`, 'US$ ' + compact(v1), nomDep() + (parcial ? ' · año en curso' : ''), parcial ? null : v1, v0);
+}
+function tEmpleo(D) {
+  const E = D.empleo, a = G.anio, k = G.dep === 'TODOS' ? null : Object.keys(E.valores).find(x => claveDep(x) === G.dep);
+  const v = k ? E.valores[k] : empleoTotal(D); let i = -1; E.fechas.forEach((l, j) => { if (l.startsWith(a + '-')) i = j; });
+  if (i < 0) return kpi('Empleo minero directo', 'Sin dato', 'La serie empieza en 2020');
+  return kpi(`Empleo minero directo, ${mesLargo(E.fechas[i])}`, num(v[i]), `${nomDep()} · frente a ${i >= 12 ? mesLargo(E.fechas[i - 12]) : '—'}`, i >= 12 ? v[i] : null, v[i - 12], v.slice(Math.max(0, i - 23), i + 1));
+}
+function canonTotalAnio(D, a, nivel = 'TODOS') {
+  const T = D.transferencias, depRaw = G.dep === 'TODOS' ? 'TODOS' : (T.filas.find(f => claveDep(f[1]) === G.dep) || [0, 'TODOS'])[1], cs = canonSeries(D, nivel, depRaw), i = cs.anios.indexOf(+a);
+  return i < 0 ? null : cs.series.reduce((q, x) => q + x.values[i], 0) * 1e6;
+}
+function tCanon(D) {
+  const T = D.transferencias, a = +G.anio, ultC = canonSeries(D, 'TODOS', 'TODOS').anios.slice(-1)[0], parcial = a === ultC && T.ultimo_mes < 12, v1 = canonTotalAnio(D, a), v0 = canonTotalAnio(D, a - 1);
+  if (v1 == null) return kpi('Canon y regalías', 'Sin dato', '');
+  return kpi(`Canon y regalías, ${parcial ? `ene–${MES[T.ultimo_mes - 1]} ${a}` : a}`, 'S/ ' + compact(v1), nomDep() + (parcial ? ' · año en curso' : ''), parcial ? null : v1, v0);
+}
+
+// =====================================================================
+// Secciones
+// =====================================================================
+const aniosProd = D => Object.keys(D.produccion.minerales.COBRE.top).sort().reverse();
+const MAPA_NOTA_PROD = 'Cada cifra va al departamento que MINEM indica para la unidad minera. No incluye el oro artesanal de 2001-2004 y 2015-2019, que MINEM publica por región. Límites: Natural Earth (dominio público), mapa de referencia a escala pequeña. Clic en un departamento para filtrar todo el tablero.';
+
+function secPanorama(panel, D, ctx) {
+  const { ultA, ultM } = ultimoPeriodo(D);
+  const g1 = acto(panel, '1', 'Panorama', 'Las cifras clave del mineral y del territorio que elegiste arriba.');
+  const frase = h('p', { class: 'titular s12' }), kp = h('div', { class: 'kpis seis s12' }); g1.append(frase, kp);
+  const g2 = acto(panel, '2', 'Dónde y cómo', 'Dónde se produce, cómo evoluciona mes a mes y qué mueve al sector.');
+  const mapa = tarjetaMapa(g2, { span: 5, alto: 'fila2', vertical: true, nota: MAPA_NOTA_PROD });
+  const cT = card(g2, { title: '', sub: '', span: 7, descarga: descargaCsv('produccion_metalica_mensual.csv', true) }), cH = card(g2, { title: '', sub: '', span: 7 });
+  const cP = card(g2, { title: '', sub: '', span: 6, descarga: descargaCsv('precios_exportacion_bcrp.csv') }), cD = card(g2, { title: '', sub: '', span: 6, descarga: descargaCsv('exportaciones_mineras_bcrp.csv') });
+  const cI = card(g2, { title: '', sub: '', span: 6, descarga: descargaCsv('inversion_minera.csv') }), cE = card(g2, { title: '', sub: '', span: 6, descarga: descargaCsv('empleo_minero.csv') });
+  const cC = card(g2, { title: '', sub: '', span: 6, descarga: descargaCsv('transferencias_mineras_mef.csv', true) }), cS = card(g2, { title: '', sub: '', span: 6, descarga: descargaCsv('recaudacion_sunat_a22.csv', true) });
+  const g3 = acto(panel, '3', 'Señales para vigilar', 'Alertas calculadas con los mismos datos: concentración, ritmo, dependencia y calidad de la cifra.');
+  const al = h('div', { class: 'alertas s12' }); g3.append(al);
+  return {
+    usa: ['mineral', 'anio', 'dep', 'ventana'], anios: () => aniosProd(D), etqAnio: a => etqAnioParcial(a, ultA, ultM),
+    update() {
+      const m = G.mineral, a = G.anio, mm = D.produccion.minerales[m], u = mm.unidad, hasta = hastaDe(D, a);
+      kp.replaceChildren(tProd(D), tPrecio(D), tExport(D), tInv(D), tEmpleo(D), tCanon(D));
+      const y1 = prodYtd(D, m, a, hasta), y0 = prodYtd(D, m, +a - 1, hasta), pd = (D.prod_dep[m] || {})[a] || {}, tp = Object.values(pd).reduce((q, v) => q + v, 0), my = Object.entries(pd).sort((x, y) => y[1] - x[1])[0];
+      frase.textContent = `${tc(m)}, ${hasta === 12 ? a : `ene–${MES[hasta - 1]} ${a}`}: ${compact(y1)} ${u}${y0 ? `, ${y1 >= y0 ? '+' : '−'}${Math.abs((y1 / y0 - 1) * 100).toFixed(1)}% frente al mismo periodo de ${+a - 1}` : ''}.${my && tp ? ` ${NOMBRE_DEP(my[0])} aporta ${(my[1] / tp * 100).toFixed(0)}% de la producción.` : ''}${G.dep === 'TODOS' ? '' : ` Los indicadores de inversión, empleo y canon corresponden a ${nomDep()}.`}`;
+      mapa.pintar({ titulo: `Producción de ${tc(m).toLowerCase()} por departamento, ${etqAnioParcial(a, ultA, ultM)}`, sub: `${u} acumuladas en el año · MINEM, etapa concentración`, valores: pd, fmt: v => num(v, 0), unidad: u, sel: G.dep, onSel: ctx.setDep, aria: `Producción de ${m.toLowerCase()} por departamento en ${a}` });
+      pTendencia(cT, D, m); pHeat(cH, D, m); pPrecio(cP, D, m); pExpDonut(cD, D); pInversion(cI, D); pEmpleo(cE, D); pCanon(cC, D, 'TODOS'); pSunat(cS, D);
+      pintaAlertas(al, alertasDe(D));
+    },
   };
 }
 
-// ---------- extracción no metálica y carbonífera ----------
-function tabExtraccion(panel, D) {
-  const E = D.extraccion, claves = Object.keys(E.productos);
-  const totalDe = k => E.productos[k].valores.reduce((a, x) => a + (x || 0), 0);
-  const orden = claves.slice().sort((a, b) => totalDe(b) - totalDe(a));
-  const anios = E.anios.map(String), ultA = E.ultimo_mes.slice(0, 4), ultM = +E.ultimo_mes.slice(5);
-  const st = { prod: orden[0], anio: anios.includes('2025') ? '2025' : anios[anios.length - 1] };
-  const parcial = a => a === ultA && ultM < 12 ? `${a} (ene–${MES[ultM - 1]})` : a;
-  const filtros = h('div', { class: 'filters' },
-    campo('Producto', selector(orden.map(k => [k, sc(E.productos[k].nombre)]), st.prod, v => { st.prod = v; update(); })),
-    campo('Año', selector(anios.slice().reverse().map(a => [a, parcial(a)]), st.anio, v => { st.anio = v; update(); })));
-  const nota = 'Toneladas métricas (TM) según MINEM; los productos que 2020 escribe sin tilde se unieron con los demás años. En 2020 la mitad de las filas de no metálica traen una unidad minera de relleno sin relación con el titular, por eso aquí no se agrupa por unidad minera. Las cifras recientes se revisan; cada archivo anual trae su fecha de corte en el catálogo de descargas.';
-  const c1 = card(panel, { title: '', sub: '', nota, descarga: descargaCsv('extraccion_no_metalica_carbonifera.csv') });
-  const g = h('div', { class: 'grid2' }); panel.append(g);
-  const c2 = card(g, { title: '', sub: '', nota: 'El producto elegido arriba aparece resaltado.' });
-  const c4 = card(g, { title: '', sub: '', nota: 'Los titulares que son personas naturales aparecen tal como los publica MINEM.' });
-  const c3 = card(panel, { title: '', sub: '', nota: 'La posición de cada cuadro es aproximada, no un mapa geográfico.' });
-  panel.prepend(filtros);
-  function update() {
-    const pr = E.productos[st.prod], nom = sc(pr.nombre), tipoTxt = pr.tipo === 'CARBONIFERA' ? 'carbonífera' : 'no metálica';
-    c1.setTitle(`Extracción mensual de ${nom.toLowerCase()}`);
-    c1.setSub(`TM · ${tipoTxt} · MINEM · ${mesLargo(E.fechas[0])} a ${mesLargo(E.ultimo_mes)}`);
-    c1.render(() => drawLine(c1, { labels: E.fechas, series: [{ name: nom, color: '--s1', values: pr.valores }], fmt: v => num(v, 0), aria: `Extracción mensual de ${nom.toLowerCase()}` }));
-    c1.setTable(['Mes', 'TM'], E.fechas.map((l, i) => [mesLargo(l), num(pr.valores[i] ?? 0, 0)]).reverse());
-    const delAnio = k => E.fechas.reduce((a, l, i) => l.startsWith(st.anio + '-') ? a + (E.productos[k].valores[i] || 0) : a, 0);
-    const filas = claves.map(k => ({ k, name: sc(E.productos[k].nombre), value: delAnio(k) })).filter(r => r.value > 0).sort((a, b) => b.value - a.value).slice(0, 12)
-      .map(r => ({ name: r.name, value: r.value, color: r.k === st.prod ? '--s1' : GRIS }));
-    c2.setTitle(`Productos más extraídos en ${parcial(st.anio)}`);
-    c2.setSub('TM acumuladas · top 12 de no metálica y carbón');
-    c2.render(() => drawBars(c2, { rows: filas, fmt: v => num(v, 0), unidad: 'TM' }));
-    c2.setTable(['Producto', 'TM'], filas.map(r => [r.name, num(r.value, 0)]));
-    const top = (pr.top[st.anio] || []).map(([name, value]) => ({ name, value, color: '--s1' }));
-    c4.setTitle(`Mayores titulares de ${nom.toLowerCase()} en ${parcial(st.anio)}`);
-    c4.setSub('TM acumuladas · top 10');
-    c4.render(() => drawBars(c4, { rows: top, fmt: v => num(v, 0), unidad: 'TM' }));
-    c4.setTable(['Titular', 'TM'], top.map(r => [r.name, num(r.value, 0)]));
-    const v = pr.dep[st.anio] || {};
-    c3.setTitle(`${nom} por departamento, ${parcial(st.anio)}`);
-    c3.setSub('TM acumuladas en el año · MINEM');
-    c3.render(() => mapaYRanking(c3, { valores: v, fmt: x => num(x, 0), unidad: 'TM', aria: `Extracción de ${nom.toLowerCase()} por departamento` }));
-    const t = tablaDep(v, 0, 'TM'); c3.setTable(t.cols, t.filas);
+function secMercado(panel, D, ctx) {
+  const { ultA, ultM } = ultimoPeriodo(D);
+  const g1 = acto(panel, '1', 'Mercado', 'Precio internacional y exportaciones del mineral elegido.');
+  const kp = h('div', { class: 'kpis s12' }); g1.append(kp);
+  const g2 = acto(panel, '2', 'Evolución y relación con la producción');
+  const cP = card(g2, { title: '', sub: '', span: 6, descarga: descargaCsv('precios_exportacion_bcrp.csv') }), cE = card(g2, { title: '', sub: '', span: 6, descarga: descargaCsv('exportaciones_mineras_bcrp.csv') });
+  const cS = card(g2, { title: '', sub: '', span: 7 }), cD = card(g2, { title: '', sub: '', span: 5 });
+  return {
+    usa: ['mineral', 'anio', 'ventana'], anios: () => aniosProd(D).filter(a => +a >= 2001), etqAnio: a => etqAnioParcial(a, ultA, ultM),
+    update() {
+      const m = G.mineral, pr = D.precios.valores[m], a = G.anio, hasta = hastaDe(D, a);
+      let mx = null, mn = null;
+      if (pr) { const i1 = pr.length - 1, ventana = pr.slice(-12); mx = Math.max(...ventana); mn = Math.min(...ventana); void i1; }
+      kp.replaceChildren(tPrecio(D), tExport(D), tProd(D));
+      pPrecio(cP, D, m); pExport(cE, D, m); pScatter(cS, D, m); pExpDonut(cD, D);
+      void mx; void mn; void hasta;
+    },
+  };
+}
+
+function secProduccion(panel, D, ctx) {
+  const { ultA, ultM } = ultimoPeriodo(D);
+  const g1 = acto(panel, '1', 'Resumen del año', 'Cuánto se produjo, a qué ritmo y qué tan concentrado está.');
+  const kp = h('div', { class: 'kpis tres s8' }), cG = card(g1, { title: 'Ritmo del año', sub: '', span: 4 }); g1.prepend(kp);
+  const g2 = acto(panel, '2', 'Dónde y cuándo', 'Territorio, tendencia y estacionalidad.');
+  const mapa = tarjetaMapa(g2, { span: 5, alto: 'fila2', vertical: true, nota: MAPA_NOTA_PROD });
+  const cT = card(g2, { title: '', sub: '', span: 7, descarga: descargaCsv('produccion_metalica_mensual.csv', true) }), cH = card(g2, { title: '', sub: '', span: 7 });
+  const g3 = acto(panel, '3', 'Quiénes y por qué', 'Titulares, evolución territorial, relación con el precio y la serie larga.');
+  const cTop = card(g3, { title: '', sub: '', span: 6, nota: 'Los titulares que son personas naturales aparecen tal como los publica MINEM.' }), cDA = card(g3, { title: '', sub: '', span: 6 });
+  const cSc = card(g3, { title: '', sub: '', span: 6 }), cHi = card(g3, { title: '', sub: '', span: 6, descarga: descargaCsv('produccion_metalica_nacional_anual.csv') });
+  return {
+    usa: ['mineral', 'anio', 'dep', 'ventana'], anios: () => aniosProd(D), etqAnio: a => etqAnioParcial(a, ultA, ultM),
+    update() {
+      const m = G.mineral, a = G.anio, mm = D.produccion.minerales[m], u = mm.unidad, hasta = hastaDe(D, a), P = D.produccion;
+      const tot = prodAnio(D, m, a), top = mm.top[a] || [], sh3 = tot > 0 && top.length >= 3 ? top.slice(0, 3).reduce((q, x) => q + x[1], 0) / tot * 100 : null;
+      const fa = P.fechas, iM = fa.indexOf(`${a}-${pad2(hasta)}`), iP = fa.indexOf(`${+a - 1}-${pad2(hasta)}`);
+      const pd = (D.prod_dep[m] || {})[a] || {}, tp = Object.values(pd).reduce((q, v) => q + v, 0), mayor = Object.entries(pd).sort((x, y) => y[1] - x[1])[0], vd = depClave(pd);
+      kp.replaceChildren(tProd(D),
+        kpi(iM >= 0 ? `Último mes: ${mesLargo(fa[iM])}` : 'Último mes', iM >= 0 ? `${compact(mm.valores[iM] ?? 0)} ${u}` : 'Sin dato', iP >= 0 ? `frente a ${mesLargo(fa[iP])}` : '', iM >= 0 && iP >= 0 ? mm.valores[iM] : null, mm.valores[iP]),
+        G.dep === 'TODOS'
+          ? kpi('Concentración: 3 mayores titulares', sh3 == null ? 'Sin dato' : sh3.toFixed(0) + '%', 'de la producción del año', null, null)
+          : kpi(`Peso de ${nomDep()}`, tp ? (vd / tp * 100).toFixed(1) + '%' : '—', mayor ? `mayor departamento: ${NOMBRE_DEP(mayor[0])}` : '', null, null));
+      // medidor: lo producido en el año frente al año anterior completo; la marca indica lo esperado según los meses transcurridos
+      const prev = prodAnio(D, m, String(+a - 1)), y1 = prodYtd(D, m, a, hasta), completo = hasta === 12;
+      const ratio = prev > 0 ? y1 / prev : 0, marca = hasta / 12;
+      cG.setTitle('Ritmo del año'); cG.setSub(completo ? `${a} frente a ${+a - 1}` : `lo producido ene–${MES[hasta - 1]} ${a} frente a todo ${+a - 1}`);
+      cG.setNota(completo ? 'El medidor compara el año completo con el año anterior; la marca está en 100%.' : 'La marca negra señala lo que se esperaría si el ritmo fuera igual al del año anterior: la fracción del año transcurrida. Si la barra pasa la marca, el año va más rápido.');
+      cG.render(() => prev > 0 ? drawGauge(cG, { valor: ratio / 1.2, marca: Math.min(marca, 1) / 1.2, texto: (ratio * 100).toFixed(0) + '%', etq: completo ? `del total de ${+a - 1}` : `de todo ${+a - 1}`, pie: completo ? 'El año completo frente al anterior.' : `Marca: ${(marca * 100).toFixed(0)}% del año transcurrido (${hasta} de 12 meses).`, aria: `Producción de ${a} equivale a ${(ratio * 100).toFixed(0)}% del total de ${+a - 1}` }) : cG.box.replaceChildren(h('p', { class: 'vacio', text: 'No hay año anterior para comparar.' })));
+      mapa.pintar({ titulo: `Producción de ${tc(m).toLowerCase()} por departamento, ${etqAnioParcial(a, ultA, ultM)}`, sub: `${u} acumuladas en el año · MINEM, etapa concentración`, valores: pd, fmt: v => num(v, 0), unidad: u, sel: G.dep, onSel: ctx.setDep, aria: `Producción de ${m.toLowerCase()} por departamento en ${a}` });
+      pTendencia(cT, D, m); pHeat(cH, D, m);
+      cTop.setTitle(`Mayores titulares de ${tc(m).toLowerCase()}, ${etqAnioParcial(a, ultA, ultM)}`); cTop.setSub(`${u} acumuladas · top 10 · MINEM`);
+      const rows = top.map(([name, value]) => ({ name, value, color: '--s1' }));
+      cTop.render(() => drawBars(cTop, { rows, fmt: v => num(v, 0), unidad: u })); cTop.setTable(['Titular', u], top.map(([n, v]) => [n, num(v, 1)]));
+      pDepAnios(cDA, D, m); pScatter(cSc, D, m);
+      const hm = D.historica.minerales[m];
+      cHi.setTitle(`Producción nacional anual de ${tc(m).toLowerCase()}, 1901 a 2022`); cHi.setSub(`${hm ? hm.unidad : ''} · MINEM, Anuarios`);
+      cHi.setNota('Serie nacional de los Anuarios Estadísticos de Minería, sin detalle por titular. Los años sin dato en la fuente aparecen como hueco. El oro y la plata van en kilos aquí, y en gramos y kilos finos en la serie mensual.');
+      cHi.render(() => hm ? drawLine(cHi, { labels: D.historica.anios.map(String), anual: true, series: [{ name: tc(m), color: '--s1', values: hm.valores }], fmt: v => num(v, v < 100 ? 1 : 0), aria: `Producción nacional anual de ${m.toLowerCase()}` }) : cHi.box.replaceChildren(h('p', { class: 'vacio', text: 'La serie nacional no incluye este mineral.' })));
+      cHi.setTable(['Año', hm ? hm.unidad : ''], hm ? D.historica.anios.map((an, i) => [String(an), hm.valores[i] == null ? '—' : num(hm.valores[i], 1)]).reverse() : []);
+    },
+  };
+}
+
+function secExtraccion(panel, D, ctx) {
+  const E = D.extraccion, claves = Object.keys(E.productos), anios = E.anios.map(String), ultA = E.ultimo_mes.slice(0, 4), ultM = +E.ultimo_mes.slice(5);
+  const totalDe = k => E.productos[k].valores.reduce((a, x) => a + (x || 0), 0), orden = claves.slice().sort((a, b) => totalDe(b) - totalDe(a));
+  if (!G.producto) G.producto = orden[0];
+  const delAnio = (k, a) => E.fechas.reduce((q, l, i) => l.startsWith(a + '-') ? q + (E.productos[k].valores[i] || 0) : q, 0);
+  const g1 = acto(panel, '1', 'Resumen', 'Extracción no metálica y carbonífera: cuánto, de qué y dónde.');
+  const kp = h('div', { class: 'kpis tres s12' }); g1.append(kp);
+  const g2 = acto(panel, '2', 'Dónde y cuándo');
+  const mapa = tarjetaMapa(g2, { span: 5, alto: 'fila2', vertical: true, nota: 'Cada cifra va al departamento que MINEM indica para el titular. Clic en un departamento para filtrar todo el tablero. Límites: Natural Earth (dominio público).' });
+  const cT = card(g2, { title: '', sub: '', span: 7, descarga: descargaCsv('extraccion_no_metalica_carbonifera.csv') }), cH = card(g2, { title: '', sub: '', span: 7 });
+  const g3 = acto(panel, '3', 'Qué y quiénes');
+  const c2 = card(g3, { title: '', sub: '', span: 6, nota: 'El producto elegido arriba aparece resaltado.' }), c4 = card(g3, { title: '', sub: '', span: 6, nota: 'Los titulares que son personas naturales aparecen tal como los publica MINEM.' });
+  return {
+    usa: ['producto', 'anio', 'dep'], anios: () => anios.slice().reverse(), etqAnio: a => etqAnioParcial(a, ultA, ultM),
+    update() {
+      const k = G.producto, pr = E.productos[k], a = G.anio, nom = sc(pr.nombre), tipoTxt = pr.tipo === 'CARBONIFERA' ? 'carbonífera' : 'no metálica', hasta = String(a) === ultA ? ultM : 12;
+      const ytd = (kk, an) => E.fechas.reduce((q, l, i) => { const [y, mm_] = l.split('-').map(Number); return y === an && mm_ <= hasta ? q + (E.productos[kk].valores[i] || 0) : q; }, 0);
+      const v1 = ytd(k, +a), v0 = ytd(k, +a - 1), totA = claves.reduce((q, kk) => q + ytd(kk, +a), 0), dd = pr.dep[a] || {};
+      kp.replaceChildren(
+        kpi(`${nom}, ${hasta === 12 ? a : `ene–${MES[hasta - 1]} ${a}`}`, `${compact(v1)} TM`, (+a - 1 >= 2020 ? `frente a ${hasta === 12 ? +a - 1 : `ene–${MES[hasta - 1]} ${+a - 1}`}` : 'primer año de la serie') + (hasta < 12 ? ' · año en curso, puede estar incompleto' : ''), +a - 1 >= 2020 ? v1 : null, v0),
+        kpi('Peso en la extracción total', totA ? (v1 / totA * 100).toFixed(1) + '%' : '—', `del total no metálico y carbón (${compact(totA)} TM)`),
+        G.dep === 'TODOS' ? kpi('Departamentos con extracción', num(Object.values(dd).filter(v => v > 0).length), 'donde se extrajo este producto') : kpi(`Peso de ${nomDep()}`, (() => { const t = Object.values(dd).reduce((q, v) => q + v, 0), v = depClave(dd); return t ? (v / t * 100).toFixed(1) + '%' : '—'; })(), 'de la extracción de este producto'));
+      mapa.pintar({ titulo: `${nom} por departamento, ${etqAnioParcial(a, ultA, ultM)}`, sub: 'TM acumuladas en el año · MINEM', valores: dd, fmt: x => num(x, 0), unidad: 'TM', sel: G.dep, onSel: ctx.setDep, aria: `Extracción de ${nom.toLowerCase()} por departamento` });
+      const ma = mediaMovil(pr.valores.map(x => x ?? null));
+      cT.setTitle(`Extracción mensual de ${nom.toLowerCase()}`); cT.setSub(`TM · ${tipoTxt} · MINEM · ${mesLargo(E.fechas[0])} a ${mesLargo(E.ultimo_mes)}`);
+      cT.setNota('Toneladas métricas (TM) según MINEM; los productos que 2020 escribe sin tilde se unieron con los demás años. En 2020 la mitad de las filas de no metálica traen una unidad minera de relleno sin relación con el titular, por eso aquí no se agrupa por unidad minera. Las cifras recientes se revisan y los últimos meses pueden estar incompletos mientras llegan las declaraciones (SIN CONFIRMAR con MINEM): no leas una caída reciente como real sin esperar la siguiente revisión.');
+      cT.setLegend([{ name: 'Mensual', color: GRIS }, { name: 'Media móvil de 12 meses', color: '--ink' }], 'line');
+      cT.render(() => drawLine(cT, { labels: E.fechas, series: [{ name: 'Mensual', color: GRIS, values: pr.valores }, { name: 'Media móvil 12 meses', color: '--ink', values: ma }], fmt: v => num(v, 0), aria: `Extracción mensual de ${nom.toLowerCase()}` }));
+      cT.setTable(['Mes', 'TM'], E.fechas.map((l, i) => [mesLargo(l), num(pr.valores[i] ?? 0, 0)]).reverse());
+      const filas = anios.map(an => ({ etq: an, valores: MES.map((_, j) => { const i = E.fechas.indexOf(`${an}-${pad2(j + 1)}`); return i < 0 ? null : (pr.valores[i] ?? null); }) }));
+      cH.setTitle(`Estacionalidad de ${nom.toLowerCase()}: mes por mes`); cH.setSub('cada fila es un año; más oscuro = mes sobre el promedio de su año · MINEM');
+      cH.setNota('Cada celda se compara con el promedio mensual de su propio año.');
+      cH.render(() => drawHeat(cH, { filas, fmt: v => num(v, 0), unidad: 'TM', aria: `Extracción mensual de ${nom.toLowerCase()} por año` }));
+      cH.setTable(['Año', ...MES], filas.map(f => [f.etq, ...f.valores.map(v => v == null ? '—' : num(v, 0))]).reverse());
+      const rows = claves.map(kk => ({ kk, name: sc(E.productos[kk].nombre), value: ytd(kk, +a) })).filter(r => r.value > 0).sort((x, y) => y.value - x.value).slice(0, 12)
+        .map(r => ({ name: r.name, value: r.value, color: r.kk === k ? '--s1' : GRIS, on: () => { G.producto = r.kk; ctx.cambiado(); }, title: 'Elegir este producto' }));
+      c2.setTitle(`Productos más extraídos en ${etqAnioParcial(a, ultA, ultM)}`); c2.setSub('TM acumuladas · top 12 de no metálica y carbón · clic para elegir');
+      c2.render(() => drawBars(c2, { rows, fmt: v => num(v, 0), unidad: 'TM' })); c2.setTable(['Producto', 'TM'], rows.map(r => [r.name, num(r.value, 0)]));
+      const top = (pr.top[a] || []).map(([name, value]) => ({ name, value, color: '--s1' }));
+      c4.setTitle(`Mayores titulares de ${nom.toLowerCase()} en ${etqAnioParcial(a, ultA, ultM)}`); c4.setSub('TM acumuladas · top 10');
+      c4.render(() => drawBars(c4, { rows: top, fmt: v => num(v, 0), unidad: 'TM' })); c4.setTable(['Titular', 'TM'], top.map(r => [r.name, num(r.value, 0)]));
+    },
+  };
+}
+
+function secActividad(panel, D, ctx) {
+  const I = D.inversion, ultI = I.anios[I.anios.length - 1], E = D.empleo, st = { mapa: 'inv' };
+  const g1 = acto(panel, '1', 'Resumen', 'Inversión y empleo mineros en el territorio elegido.');
+  const kp = h('div', { class: 'kpis tres s12' }); g1.append(kp);
+  const g2 = acto(panel, '2', 'Dónde y cuánto');
+  const mapa = tarjetaMapa(g2, { span: 5, alto: 'fila2', vertical: true, nota: 'Clic en un departamento para filtrar todo el tablero. Límites: Natural Earth (dominio público), mapa de referencia.' });
+  const cI = card(g2, { title: '', sub: '', span: 7, descarga: descargaCsv('inversion_minera.csv') }), cE = card(g2, { title: '', sub: '', span: 7, descarga: descargaCsv('empleo_minero.csv') });
+  const g3 = acto(panel, '3', 'Composición y territorio');
+  const cD = card(g3, { title: '', sub: '', span: 6 }), cDep = card(g3, { title: '', sub: '', span: 6 });
+  const selMapa = segmento([['inv', 'Inversión'], ['emp', 'Empleo']], st.mapa, v => { st.mapa = v; pintaMapa(); });
+  const local = h('div', { class: 'filters local' }, campo('Mapa y ranking', selMapa)); panel.prepend(local);
+  function pintaMapa() {
+    const a = +G.anio, vals = {};
+    if (st.mapa === 'inv') {
+      Object.keys(I.datos).forEach(d => { const i = I.anios.indexOf(a); if (i >= 0) vals[d] = Object.values(I.datos[d]).reduce((q, arr) => q + (arr[i] || 0), 0) / 1e6; });
+      mapa.pintar({ titulo: `Inversión minera por departamento, ${a === ultI ? `${a} (hasta ${mesLargo(I.ultimo_mes)})` : a}`, sub: 'millones de US$ · MINEM', valores: vals, fmt: v => 'US$ ' + num(v, 1) + ' M', unidad: '', sel: G.dep, onSel: ctx.setDep, aria: 'Inversión minera por departamento' });
+    } else {
+      let i = -1; E.fechas.forEach((l, j) => { if (l.startsWith(a + '-')) i = j; });
+      if (i >= 0) Object.keys(E.valores).forEach(d => { vals[d] = E.valores[d][i] || 0; });
+      mapa.pintar({ titulo: i >= 0 ? `Empleo minero directo por departamento, ${mesLargo(E.fechas[i])}` : 'Empleo minero por departamento', sub: 'trabajadores directos · MINEM (ESTAMIN)', valores: vals, fmt: v => num(v), unidad: 'trabajadores', sel: G.dep, onSel: ctx.setDep, aria: 'Empleo minero por departamento' });
+    }
   }
-  return { update };
+  return {
+    usa: ['anio', 'dep', 'ventana'], anios: () => I.anios.slice().reverse().map(String), etqAnio: a => +a === ultI ? `${a} (hasta ${MES[+I.ultimo_mes.slice(5) - 1]})` : String(a),
+    update() {
+      const a = +G.anio, k = depInvKey(D);
+      kp.replaceChildren(tInv(D), tEmpleo(D), (() => {
+        const sx = invSeries(D, k, 0), i = sx.anios.indexOf(a), tot = i < 0 ? 0 : sx.series.reduce((q, x) => q + x.values[i], 0), ex = i < 0 ? 0 : (sx.series.find(x => x.name === 'Exploración') || { values: [] }).values[i] || 0;
+        return kpi('Exploración en la inversión', tot ? (ex / tot * 100).toFixed(1) + '%' : '—', `US$ ${compact(ex * 1e6)} de US$ ${compact(tot * 1e6)} · ${nomDep()}`);
+      })());
+      pintaMapa(); pInversion(cI, D); pEmpleo(cE, D);
+      const sx = invSeries(D, k, 0), i = sx.anios.indexOf(a), rows = sx.series.map(x => ({ name: x.name, value: i < 0 ? 0 : x.values[i], color: x.color })).filter(r => r.value > 0);
+      cD.setTitle(`En qué se invierte, ${a === ultI ? a + '*' : a}`); cD.setSub(`millones de US$ · ${nomDep()} · MINEM`);
+      cD.render(() => drawDonut(cD, { rows, fmt: v => 'US$ ' + num(v, 1) + ' M', centro: compact(rows.reduce((q, r) => q + r.value, 0) * 1e6), centroEtq: 'US$ invertidos', aria: 'Inversión minera por rubro' })); cD.setTable(['Rubro', 'US$ millones'], rows.map(r => [r.name, num(r.value, 1)]));
+      const n = ventanaAnios(), an = n && I.anios.length > n ? I.anios.slice(-n) : I.anios, tot = {};
+      an.forEach(y => { const j = I.anios.indexOf(y); Object.keys(I.datos).forEach(d => { const kk = claveDep(d); tot[kk] = (tot[kk] || 0) + Object.values(I.datos[d]).reduce((q, arr) => q + (arr[j] || 0), 0); }); });
+      const top = Object.entries(tot).sort((x, y) => y[1] - x[1]).slice(0, 6).map(x => x[0]);
+      const series = top.map((kk, q) => ({ name: NOMBRE_DEP(kk), color: '--s' + (q + 1), values: an.map(y => { const j = I.anios.indexOf(y); return Object.keys(I.datos).filter(d => claveDep(d) === kk).reduce((z, d) => z + Object.values(I.datos[d]).reduce((w, arr) => w + (arr[j] || 0), 0), 0) / 1e6; }) }));
+      series.push({ name: 'Otros', color: GRIS, values: an.map((y, q) => { const j = I.anios.indexOf(y); return Object.keys(I.datos).reduce((z, d) => z + Object.values(I.datos[d]).reduce((w, arr) => w + (arr[j] || 0), 0), 0) / 1e6 - series.reduce((z, se) => z + se.values[q], 0); }) });
+      cDep.setTitle('Inversión por departamento a lo largo de los años'); cDep.setSub('millones de US$ por año · los 6 mayores · MINEM');
+      cDep.setLegend(series.map(x => ({ name: x.name, color: x.color })), 'sq');
+      cDep.render(() => drawStack(cDep, { cats: an.map(String), series, fmt: v => num(v, 0), catLabel: y => +y === ultI ? y + '*' : y, aria: 'Inversión minera anual por departamento' }));
+      cDep.setTable(['Año', ...series.map(x => x.name)], an.map((y, q) => [String(y), ...series.map(x => num(x.values[q], 0))]).reverse());
+    },
+  };
+}
+
+function secFiscal(panel, D, ctx) {
+  const T = D.transferencias, anios = canonSeries(D, 'TODOS', 'TODOS').anios, ultC = anios[anios.length - 1], st = { nivel: 'TODOS' };
+  const g1 = acto(panel, '1', 'Resumen', 'Canon, regalías y recaudación que deja la minería metálica.');
+  const kp = h('div', { class: 'kpis tres s12' }); g1.append(kp);
+  const g2 = acto(panel, '2', 'Dónde y cómo');
+  const mapa = tarjetaMapa(g2, { span: 5, alto: 'fila2', vertical: true, nota: 'Transferencias del MEF a gobiernos locales, regionales y nacional por departamento. Clic en un departamento para filtrar. Límites: Natural Earth (dominio público).' });
+  const cC = card(g2, { title: '', sub: '', span: 7, descarga: descargaCsv('transferencias_mineras_mef.csv', true) }), cR = card(g2, { title: '', sub: '', span: 7 });
+  const cS = card(panel, { title: '', sub: '', descarga: descargaCsv('recaudacion_sunat_a22.csv', true) });
+  const selNivel = selector([['TODOS', 'Todos'], ['GOBIERNO LOCAL', 'Gobiernos locales'], ['GOBIERNO REGIONAL', 'Gobiernos regionales'], ['GOBIERNO NACIONAL', 'Gobierno nacional']], st.nivel, v => { st.nivel = v; ctx.cambiado(); });
+  panel.prepend(h('div', { class: 'filters local' }, campo('Nivel de gobierno', selNivel)));
+  return {
+    usa: ['anio', 'dep', 'ventana'], anios: () => anios.slice().reverse().map(String), etqAnio: a => +a === ultC && T.ultimo_mes < 12 ? `${a} (ene–${MES[T.ultimo_mes - 1]})` : String(a),
+    update() {
+      const a = +G.anio, S = D.sunat, iS = S.anios.indexOf(a), tot = i => S.anios.length ? Object.values(S.conceptos).reduce((q, o) => q + (o[String(S.anios[i])] || 0), 0) : 0;
+      const porRec = cod => { const dr = G.dep === 'TODOS' ? null : G.dep; return T.filas.filter(f => f[2] === cod && f[3] === a && (st.nivel === 'TODOS' || f[0] === st.nivel) && (!dr || claveDep(f[1]) === dr)).reduce((q, f) => q + f[4], 0); };
+      kp.replaceChildren(tCanon(D),
+        kpi(`Canon minero, ${a}`, 'S/ ' + compact(porRec('090')), `${nomDep()} · ${st.nivel === 'TODOS' ? 'todos los niveles' : sc(st.nivel.replace('GOBIERNO ', 'gobierno '))}`),
+        iS >= 0 ? kpi(`Recaudación de la minería metálica, ${a}`, 'S/ ' + compact(tot(iS)), 'SUNAT · nacional', iS > 0 ? tot(iS) : null, iS > 0 ? tot(iS - 1) : null) : kpi('Recaudación de la minería metálica', 'Sin dato', 'SUNAT publica 2015 a 2025'));
+      const vals = {}; T.filas.filter(f => f[3] === a && ['090', '208', '733', '196', '009'].includes(f[2]) && (st.nivel === 'TODOS' || f[0] === st.nivel)).forEach(f => { const k = claveDep(f[1]); vals[k] = (vals[k] || 0) + f[4] / 1e6; });
+      mapa.pintar({ titulo: `Canon y regalías por departamento, ${a === ultC && T.ultimo_mes < 12 ? `${a} (hasta ${MES[T.ultimo_mes - 1]})` : a}`, sub: 'millones de S/ acreditados · MEF', valores: vals, fmt: v => 'S/ ' + num(v, 1) + ' M', unidad: '', sel: G.dep, onSel: ctx.setDep, aria: 'Canon y regalías por departamento' });
+      pCanon(cC, D, st.nivel);
+      const rows = ORDEN_CANON.map(([cod, nombre, color]) => ({ name: nombre, value: porRec(cod) / 1e6, color })).filter(r => r.value > 0);
+      cR.setTitle(`De qué recurso viene, ${a}`); cR.setSub(`millones de S/ · ${nomDep()} · MEF`);
+      cR.render(() => drawDonut(cR, { rows, fmt: v => 'S/ ' + num(v, 1) + ' M', centro: compact(rows.reduce((q, r) => q + r.value, 0) * 1e6), centroEtq: 'S/ acreditados', aria: 'Canon y regalías por recurso' })); cR.setTable(['Recurso', 'S/ millones'], rows.map(r => [r.name, num(r.value, 1)]));
+      pSunat(cS, D);
+    },
+  };
 }
 
 // ---------- catastro minero ----------
@@ -627,57 +977,55 @@ function filasEstado(orden) {
   if (resto > 0) rows.push({ name: 'Otros', value: resto, color: GRIS });
   return rows;
 }
-function tabCatastro(panel, D, ir) {
+function secCatastro(panel, D, ctx) {
   const C = D.catastro, st = { sus: 'TODOS', med: 'n' };
-  const filtros = h('div', { class: 'filters' },
-    campo('Sustancia', segmento([['TODOS', 'Todas'], ['M', 'Metálica'], ['N', 'No metálica']], st.sus, v => { st.sus = v; update(); })),
-    campo('Medida', segmento([['n', 'Derechos'], ['h', 'Hectáreas']], st.med, v => { st.med = v; update(); })));
-  const kp = h('div', { class: 'kpis' });
+  const filtros = h('div', { class: 'filters local' },
+    campo('Sustancia', segmento([['TODOS', 'Todas'], ['M', 'Metálica'], ['N', 'No metálica']], st.sus, v => { st.sus = v; ctx.cambiado(); })),
+    campo('Medida', segmento([['n', 'Derechos'], ['h', 'Hectáreas']], st.med, v => { st.med = v; ctx.cambiado(); })));
+  panel.append(filtros);
+  const g1 = acto(panel, '1', 'Resumen', 'Concesiones y derechos mineros del catastro de INGEMMET.');
+  const kp = h('div', { class: 'kpis tres s12' }); g1.append(kp);
+  const g2 = acto(panel, '2', 'Dónde y en qué estado');
+  const mapa = tarjetaMapa(g2, { span: 5, alto: 'fila2', vertical: true, descarga: descargaCsv('catastro_minero_atributos.csv'), nota: 'Catastro de INGEMMET (Geocatmin, zonas 17, 18 y 19): solo atributos de cada derecho, sin geometría. Las hectáreas salen del campo HASDATUM, que se interpreta como hectáreas (la suma de los derechos titulados da el 12% del territorio del Perú, un orden de magnitud razonable; INGEMMET no lo documenta en la descarga: SIN CONFIRMAR). Los derechos que figuran en más de un departamento ("A / B") se agrupan aparte. Clic en un departamento para filtrar. Límites del mapa: Natural Earth (dominio público).' });
+  const c2 = card(g2, { title: '', sub: '', span: 7, nota: 'Los estados de INGEMMET se agruparon en pocas categorías; el detalle está en la tabla.' }), c3 = card(g2, { title: '', sub: '', span: 7, nota: 'Solo fechas de denuncio entre 1950 y 2026; el catastro trae fechas imposibles (la más antigua dice 1771) que no se grafican.' });
+  const g3 = acto(panel, '3', 'Quiénes');
+  const c4 = card(g3, { title: '', sub: '', span: 12, nota: 'Los titulares que son personas naturales aparecen tal como los publica INGEMMET. Clic en una empresa con RUC abre su ficha. El Ministerio de Transportes y Comunicaciones figura con más de mil derechos; por su naturaleza probablemente son canteras para obras viales, no una operación minera (SIN CONFIRMAR con INGEMMET).' });
   const pickS = o => st.sus === 'TODOS' ? Object.values(o).reduce((a, [n, hh]) => [a[0] + n, a[1] + hh], [0, 0]) : (o[st.sus] || [0, 0]);
   const unidad = () => st.med === 'n' ? 'derechos' : 'hectáreas';
-  const nota = 'Catastro de INGEMMET (Geocatmin, zonas 17, 18 y 19): solo atributos de cada derecho, sin geometría. Las hectáreas salen del campo HASDATUM, que se interpreta como hectáreas (la suma de los derechos titulados da el 12% del territorio del Perú, un orden de magnitud razonable; INGEMMET no lo documenta en la descarga: SIN CONFIRMAR). Los derechos que figuran en más de un departamento ("A / B") se agrupan aparte.';
-  const c1 = card(panel, { title: '', sub: '', nota, descarga: descargaCsv('catastro_minero_atributos.csv') });
-  const g1 = h('div', { class: 'grid2' }); panel.append(g1);
-  const c2 = card(g1, { title: '', sub: '', nota: 'Los estados de INGEMMET se agruparon en pocas categorías; el detalle está en la tabla.' });
-  const c3 = card(g1, { title: '', sub: '', nota: 'Solo fechas de denuncio entre 1950 y 2026; el catastro trae fechas imposibles (la más antigua dice 1771) que no se grafican.' });
-  const c4 = card(panel, { title: '', sub: '', nota: 'Los titulares que son personas naturales aparecen tal como los publica INGEMMET. Clic en una empresa con RUC abre su ficha.' });
-  panel.prepend(kp); panel.prepend(filtros);
-  function update() {
-    const i = st.med === 'n' ? 0 : 1, fmt = v => st.med === 'n' ? num(v, 0) : compact(v);
-    const total = Object.values(C.dep).reduce((a, o) => { const [n, hh] = pickS(o); return [a[0] + n, a[1] + hh]; }, [0, 0]);
-    const tit = C.estados.filter(([c_, s_]) => c_ === 'Titulado' && (st.sus === 'TODOS' || s_ === st.sus)).reduce((a, [, , n, hh]) => [a[0] + n, a[1] + hh], [0, 0]);
-    kp.replaceChildren(
-      miniKpi('Derechos registrados', num(total[0]), `corte ${Object.values(C.cortes).sort().pop()}`),
-      miniKpi('Hectáreas (HASDATUM)', compact(total[1]) + ' ha', `${(total[1] / 128.5e6 * 100).toFixed(1)}% de la superficie del Perú`),
-      miniKpi('Titulados', num(tit[0]), `${(tit[0] / total[0] * 100).toFixed(0)}% de los derechos · ${compact(tit[1])} ha`));
-    const vd = {}; let varios = 0;
-    Object.entries(C.dep).forEach(([d, o]) => { const v = pickS(o)[i]; if (d === 'VARIOS' || d === 'SIN DATO') varios += v; else vd[d] = v; });
-    c1.setTitle('Derechos mineros por departamento');
-    c1.setSub(`${unidad()} · INGEMMET${varios ? ` · ${fmt(varios)} en varios departamentos o sin dato no aparecen en el mapa` : ''}`);
-    c1.render(() => mapaYRanking(c1, { valores: vd, fmt, unidad: unidad(), aria: `Derechos mineros por departamento (${unidad()})` }));
-    c1.setTable(['Departamento', 'Derechos', 'Hectáreas'], Object.entries(C.dep).map(([d, o]) => [d === 'VARIOS' ? 'Varios departamentos' : d === 'SIN DATO' ? 'Sin dato' : NOMBRE_DEP(d), ...pickS(o)]).sort((a, b) => b[1] - a[1]).map(r => [r[0], num(r[1]), num(r[2])]));
-    const porEstado = {};
-    C.estados.forEach(([c_, s_, n, hh]) => { if (st.sus === 'TODOS' || s_ === st.sus) porEstado[c_] = (porEstado[c_] || 0) + (i ? hh : n); });
-    const orden = Object.entries(porEstado).sort((a, b) => b[1] - a[1]);
-    c2.setTitle('Estado de los derechos');
-    c2.setSub(`${unidad()} · INGEMMET`);
-    c2.render(() => drawDonut(c2, { rows: filasEstado(orden), fmt, centro: fmt(orden.reduce((a, [, v]) => a + v, 0)), centroEtq: unidad(), aria: 'Estado de los derechos mineros' }));
-    c2.setTable(['Estado (INGEMMET)', 'Derechos', 'Hectáreas'], C.estados_detalle.map(([e, n, hh]) => [e, num(n), num(hh)]));
-    const an = Object.keys(C.anio).filter(a => +a >= 1950).sort(), M_ = a => C.anio[a].M || 0, N_ = a => C.anio[a].N || 0;
-    c3.setTitle('Derechos denunciados por año');
-    c3.setSub('cantidad según la fecha de denuncio · metálicos y no metálicos');
-    c3.setLegend([{ name: 'Metálica', color: '--s1' }, { name: 'No metálica', color: '--s2' }], 'sq');
-    c3.render(() => drawStack(c3, { cats: an, series: [{ name: 'Metálica', color: '--s1', values: an.map(M_) }, { name: 'No metálica', color: '--s2', values: an.map(N_) }], fmt: v => num(v, 0), catLabel: a => `'${a.slice(2)}`, catTip: a => a, aria: 'Derechos denunciados por año' }));
-    c3.setTable(['Año', 'Metálica', 'No metálica'], an.map(a => [a, num(M_(a)), num(N_(a))]).reverse());
-    const lista = C.top[st.sus][st.med === 'n' ? 'n' : 'ha'];
-    const top = lista.map(([name, n, hh, ruc]) => ({ name, value: st.med === 'n' ? n : hh, color: '--s1', ...(ruc ? { on: () => ir('empresas', ruc) } : {}) }));
-    c4.setTitle(`Mayores titulares de derechos mineros, por ${st.med === 'n' ? 'cantidad' : 'hectáreas'}`);
-    c4.setSub(`${unidad()} · top ${lista.length}`);
-    c4.render(() => drawBars(c4, { rows: top, fmt, unidad: unidad() }));
-    c4.setTable(['Titular', 'Derechos', 'Hectáreas', 'RUC'], lista.map(([name, n, hh, ruc]) => [name, num(n), num(hh), ruc || '—']));
-  }
-  return { update };
+  return {
+    usa: ['dep'], anios: null,
+    update() {
+      const i = st.med === 'n' ? 0 : 1, fmt = v => st.med === 'n' ? num(v, 0) : compact(v);
+      const total = Object.values(C.dep).reduce((a, o) => { const [n, hh] = pickS(o); return [a[0] + n, a[1] + hh]; }, [0, 0]);
+      const kDep = Object.keys(C.dep).find(d => claveDep(d) === G.dep), propio = kDep ? pickS(C.dep[kDep]) : null;
+      const tit = C.estados.filter(([c_, s_]) => c_ === 'Titulado' && (st.sus === 'TODOS' || s_ === st.sus)).reduce((a, [, , n, hh]) => [a[0] + n, a[1] + hh], [0, 0]);
+      kp.replaceChildren(
+        kpi(G.dep === 'TODOS' ? 'Derechos registrados' : `Derechos en ${nomDep()}`, num(propio ? propio[0] : total[0]), propio ? `${(propio[0] / total[0] * 100).toFixed(1)}% del total del país` : `corte ${Object.values(C.cortes).sort().pop()}`),
+        kpi('Hectáreas (HASDATUM)', compact(propio ? propio[1] : total[1]) + ' ha', propio ? `${(propio[1] / total[1] * 100).toFixed(1)}% de las hectáreas del país` : `${(total[1] / 128.5e6 * 100).toFixed(1)}% de la superficie del Perú`),
+        kpi('Titulados (todo el país)', num(tit[0]), `${(tit[0] / total[0] * 100).toFixed(0)}% de los derechos · ${compact(tit[1])} ha`));
+      const vd = {}; let varios = 0;
+      Object.entries(C.dep).forEach(([d, o]) => { const v = pickS(o)[i]; if (d === 'VARIOS' || d === 'SIN DATO' || d === 'MAR') varios += v; else vd[d] = v; });
+      mapa.pintar({ titulo: 'Derechos mineros por departamento', sub: `${unidad()} · INGEMMET${varios ? ` · ${fmt(varios)} en varios departamentos, en el mar o sin dato no aparecen en el mapa` : ''}`, valores: vd, fmt, unidad: unidad(), sel: G.dep, onSel: ctx.setDep, aria: `Derechos mineros por departamento (${unidad()})` });
+      const porEstado = {};
+      C.estados.forEach(([c_, s_, n, hh]) => { if (st.sus === 'TODOS' || s_ === st.sus) porEstado[c_] = (porEstado[c_] || 0) + (i ? hh : n); });
+      const orden = Object.entries(porEstado).sort((a, b) => b[1] - a[1]);
+      c2.setTitle('Estado de los derechos'); c2.setSub(`${unidad()} · INGEMMET`);
+      c2.render(() => drawDonut(c2, { rows: filasEstado(orden), fmt, centro: fmt(orden.reduce((a, [, v]) => a + v, 0)), centroEtq: unidad(), aria: 'Estado de los derechos mineros' }));
+      c2.setTable(['Estado (INGEMMET)', 'Derechos', 'Hectáreas'], C.estados_detalle.map(([e, n, hh]) => [e, num(n), num(hh)]));
+      const an = Object.keys(C.anio).filter(a => +a >= 1950).sort(), M_ = a => C.anio[a].M || 0, N_ = a => C.anio[a].N || 0;
+      c3.setTitle('Derechos denunciados por año'); c3.setSub('cantidad según la fecha de denuncio · metálicos y no metálicos');
+      c3.setLegend([{ name: 'Metálica', color: '--s1' }, { name: 'No metálica', color: '--s2' }], 'sq');
+      c3.render(() => drawStack(c3, { cats: an, series: [{ name: 'Metálica', color: '--s1', values: an.map(M_) }, { name: 'No metálica', color: '--s2', values: an.map(N_) }], fmt: v => num(v, 0), catLabel: a => `'${a.slice(2)}`, catTip: a => a, aria: 'Derechos denunciados por año' }));
+      c3.setTable(['Año', 'Metálica', 'No metálica'], an.map(a => [a, num(M_(a)), num(N_(a))]).reverse());
+      const lista = C.top[st.sus][st.med === 'n' ? 'n' : 'ha'];
+      const top = lista.map(([name, n, hh, ruc]) => ({ name, value: st.med === 'n' ? n : hh, color: '--s1', ...(ruc ? { on: () => ctx.ir('empresas', ruc) } : {}) }));
+      c4.setTitle(`Mayores titulares de derechos mineros, por ${st.med === 'n' ? 'cantidad' : 'hectáreas'}`); c4.setSub(`${unidad()} · top ${lista.length} del país`);
+      c4.render(() => drawBars(c4, { rows: top, fmt, unidad: unidad() }));
+      c4.setTable(['Titular', 'Derechos', 'Hectáreas', 'RUC'], lista.map(([name, n, hh, ruc]) => [name, num(n), num(hh), ruc || '—']));
+    },
+  };
 }
+
 
 // ---------- ficha de empresa ----------
 function tabEmpresas(panel, D) {
@@ -778,151 +1126,128 @@ function tabEmpresas(panel, D) {
   return { update, abrirRuc };
 }
 
-// ---------- cifras principales ----------
-function sumaPeriodo(fechas, vals, anio, hasta) {
-  return fechas.reduce((a, l, i) => { const [y, m] = l.split('-').map(Number); return y === anio && m <= hasta && vals[i] != null ? a + vals[i] : a; }, 0);
-}
-function spark(vals) {
-  const v = vals.filter(x => x != null).slice(-22);
-  const W = 88, Hh = 34, bw = 2.4, paso = W / v.length, lo = Math.min(...v), hi = Math.max(...v), r = hi - lo || 1;
-  const svg = s('svg', { viewBox: `0 0 ${W} ${Hh}`, width: W, height: Hh, 'aria-hidden': 'true', class: 'spark' });
-  v.forEach((x, i) => {
-    const alto = 6 + (x - lo) / r * (Hh - 8), ult = i >= v.length - 2;
-    s('rect', { x: (i * paso + (paso - bw) / 2).toFixed(1), y: Hh - alto, width: bw, height: alto, rx: 1.2, style: `fill:var(${ult ? '--ink' : '--axis'})` }, svg);
-  });
-  return svg;
-}
-function kpis(D, el, ir) {
-  const exp = D.exportaciones, ult = exp.fechas[exp.fechas.length - 1], aU = +ult.split('-')[0], mU = +ult.split('-')[1];
-  const et = exp.valores['TOTAL MINEROS'];
-  const e1 = sumaPeriodo(exp.fechas, et, aU, mU), e0 = sumaPeriodo(exp.fechas, et, aU - 1, mU);
-  const I = D.inversion, iA = I.ultimo_mes.split('-')[0], i1 = I.ytd_agosto[iA], i0 = I.ytd_agosto[String(+iA - 1)];
-  const Em = D.empleo, eu = Em.fechas.length - 1, et2 = empleoTotal(D), w1 = et2[eu], w0 = et2[eu - 12];
-  const pc = D.precios.valores.COBRE, pu = pc.length - 1;
-  const P = D.produccion, cu = P.minerales.COBRE, pa = +P.ultimo_mes.slice(0, 4), pm = +P.ultimo_mes.slice(5);
-  const c1 = sumaPeriodo(P.fechas, cu.valores, pa, pm), c0 = sumaPeriodo(P.fechas, cu.valores, pa - 1, pm);
-  const T = D.transferencias, cs = canonSeries(D, 'TODOS', 'TODOS'), tot = i => cs.series.reduce((a, x) => a + x.values[i], 0);
-  const ca = cs.anios.length - 1 - (T.ultimo_mes < 12 ? 1 : 0), canon1 = tot(ca), canon0 = tot(ca - 1);
-  const t = (id, l, v, a, b, ref, serie) => h('button', { class: 'tile', type: 'button', onclick: () => ir(id), 'aria-label': `${l}: ${v}. Ver detalle` },
-    h('span', { class: 'cima' }, h('span', {}, h('span', { class: 'l', text: l }), h('span', { class: 'v', text: v })), serie ? spark(serie) : null),
-    h('span', { class: 'pie-t' }, h('span', { text: ref }), h('b', { class: 'pill' + (a >= b ? '' : ' baja'), text: varPct(a, b) })));
-  const ult24 = a => a.slice(-25);
-  const inv = invSeries(D, 'TODOS', 0), invTot = inv.anios.map((_, i) => inv.series.reduce((q, x) => q + x.values[i], 0));  // el último año es parcial: no entra al minigráfico
-  el.replaceChildren(
-    t('precios', `Precio del cobre, ${mesLargo(D.precios.fechas[pu])}`, `¢US$ ${num(pc[pu], 1)}/lb`, pc[pu], pc[pu - 12], `frente a ${mesLargo(D.precios.fechas[pu - 12])}`, ult24(pc)),
-    t('produccion', `Producción de cobre ene–${MES[pm - 1]} ${pa}`, num(c1 / 1e3, 0) + ' mil TMF', c1, c0, `frente al mismo periodo de ${pa - 1}`, ult24(cu.valores.map(v => v))),
-    t('precios', `Exportaciones mineras ene–${MES[mU - 1]} ${aU}`, 'US$ ' + compact(e1 * 1e6), e1, e0, `frente al mismo periodo de ${aU - 1}`, ult24(et)),
-    t('inversion', `Inversión minera ene–${MES[+I.ultimo_mes.split('-')[1] - 1]} ${iA}`, 'US$ ' + compact(i1), i1, i0, `frente a ${+iA - 1}`, invTot.slice(-12, -1)),
-    t('empleo', `Empleo minero directo, ${mesLargo(Em.fechas[eu])}`, num(w1), w1, w0, `frente a ${mesLargo(Em.fechas[eu - 12])}`, ult24(et2)),
-    t('canon', `Canon y regalías ${cs.anios[ca]}`, 'S/ ' + compact(canon1 * 1e6), canon1, canon0, `frente a ${cs.anios[ca - 1]}`, cs.anios.slice(0, ca + 1).map((_, i) => tot(i)).slice(-12)));
-}
 
-// ---------- resumen: todo lo principal en una pantalla ----------
-function tabResumen(panel, D, ir) {
-  const grupo = nombre => { const g = h('div', { class: 'grid2' }); panel.append(h('h2', { class: 'grupo', text: nombre }), g); return g; };
-  const gMer = grupo('Mercado'), gPro = grupo('Producción'), gAct = grupo('Actividad'), gFis = grupo('Ingresos para el Estado');
-  const mk = (g, id) => card(g, { title: '', sub: '', ver: () => ir(id) });
-  const cPre = mk(gMer, 'precios'), cExp = mk(gMer, 'precios'), cPro = mk(gPro, 'produccion'), cTop = mk(gPro, 'produccion'),
-    cInv = mk(gAct, 'inversion'), cEmp = mk(gAct, 'empleo'), cCan = mk(gFis, 'canon'), cSun = mk(gFis, 'sunat');
-  const alt = 220;
-  function update() {
-    const [pl, pv] = recorte(D.precios.fechas, D.precios.valores.COBRE, 36);
-    cPre.setTitle('Precio del cobre'); cPre.setSub(`¢US$ por libra · últimos 3 años · BCRP (precio de exportación)`);
-    cPre.render(() => drawLine(cPre, { labels: pl, series: [{ name: 'Cobre', color: '--s1', values: pv }], fmt: v => num(v, 1), h: alt, aria: 'Precio mensual de exportación del cobre, últimos 3 años' }));
-    const P = D.produccion, cu = P.minerales.COBRE;
-    cPro.setTitle('Producción de cobre'); cPro.setSub(`${cu.unidad} por mes · MINEM · ${mesLargo(P.fechas[0])} a ${mesLargo(P.ultimo_mes)}`);
-    cPro.render(() => drawLine(cPro, { labels: P.fechas, series: [{ name: 'Cobre', color: '--s1', values: cu.valores }], fmt: v => num(v), h: alt, aria: 'Producción mensual de cobre' }));
-    const ex = D.exportaciones, eu = ex.fechas[ex.fechas.length - 1], ea = +eu.split('-')[0], em = +eu.split('-')[1];
-    const porM = Object.keys(ex.valores).filter(k => k !== 'TOTAL MINEROS' && k !== 'RESTO DE MINEROS').map(k => [k, sumaPeriodo(ex.fechas, ex.valores[k], ea, em)]).sort((a, b) => b[1] - a[1]);
-    const grandes = porM.slice(0, 5), resto = porM.slice(5).reduce((a, x) => a + x[1], 0) + sumaPeriodo(ex.fechas, ex.valores['RESTO DE MINEROS'], ea, em);
-    const filasExp = [...grandes.map(([k, v], i) => ({ name: tc(k), value: v, color: '--s' + (i + 1) })), { name: 'Resto', value: resto, color: GRIS }];
-    cExp.setTitle('Exportaciones por mineral'); cExp.setSub(`US$ FOB · ene–${MES[em - 1]} ${ea} · BCRP`);
-    cExp.render(() => drawDonut(cExp, { rows: filasExp, fmt: v => 'US$ ' + compact(v * 1e6), centro: compact(filasExp.reduce((a, r) => a + r.value, 0) * 1e6), centroEtq: 'US$ exportados', aria: 'Reparto de las exportaciones mineras por mineral' }));
-    const Pq = D.produccion, anioT = Pq.ultimo_mes.slice(0, 4), topC = (Pq.minerales.COBRE.top[anioT] || []).slice(0, 7).map(([name, value]) => ({ name, value }));
-    cTop.setTitle(`Mayores titulares de cobre, ${anioT}`); cTop.setSub(`${Pq.minerales.COBRE.unidad} · ene–${MES[+Pq.ultimo_mes.slice(5) - 1]} · MINEM · top 7`);
-    cTop.render(() => drawBars(cTop, { rows: topC, fmt: v => num(v, 0), unidad: Pq.minerales.COBRE.unidad }));
-    const inv = invSeries(D, 'TODOS', 10);
-    cInv.setTitle('Inversión minera por rubro'); cInv.setSub('millones de US$ por año · últimos 10 años · MINEM');
-    cInv.setLegend(inv.series.map(x => ({ name: x.name, color: x.color })), 'sq');
-    const ultI = D.inversion.anios[D.inversion.anios.length - 1];
-    cInv.render(() => drawStack(cInv, { cats: inv.anios, series: inv.series, fmt: v => num(v, 1), catLabel: a => a === ultI ? a + '*' : String(a), catTip: a => a === ultI ? `${a} (hasta ${mesLargo(D.inversion.ultimo_mes)})` : String(a), h: alt + 20, aria: 'Inversión minera anual por rubro' }));
-    const ev = empleoTotal(D);
-    cEmp.setTitle('Empleo minero directo'); cEmp.setSub('trabajadores · mensual · MINEM (ESTAMIN)');
-    cEmp.render(() => drawLine(cEmp, { labels: D.empleo.fechas, series: [{ name: 'Todo el Perú', color: '--s1', values: ev }], fmt: v => num(v), h: alt, aria: 'Empleo minero directo mensual' }));
-    const cs = canonSeries(D, 'TODOS', 'TODOS'), ultC = cs.anios[cs.anios.length - 1], mC = MES[D.transferencias.ultimo_mes - 1];
-    cCan.setTitle('Canon y regalías transferidos'); cCan.setSub('millones de S/ por año · MEF');
-    cCan.setLegend(cs.series.filter(x => x.values.some(v => v > 0)).map(x => ({ name: x.name, color: x.color })), 'sq');
-    cCan.render(() => drawStack(cCan, { cats: cs.anios, series: cs.series, fmt: v => num(v, 1), catLabel: a => a === ultC ? a + '*' : String(a), catTip: a => a === ultC ? `${a} (hasta ${mC})` : String(a), h: alt + 20, aria: 'Canon y regalías mineras por año' }));
-    const ss = sunatSeries(D);
-    cSun.setTitle('Recaudación de la minería metálica'); cSun.setSub('millones de S/ por año · SUNAT');
-    cSun.setLegend(ss.map(x => ({ name: x.name, color: x.color })), 'sq');
-    cSun.render(() => drawStack(cSun, { cats: D.sunat.anios, series: ss, fmt: v => num(v, 0), catLabel: String, h: alt + 20, aria: 'Recaudación anual de la minería metálica' }));
-  }
-  return { update };
-}
-
-// ---------- arranque ----------
+// =====================================================================
+// Barra de filtros globales y arranque
+// =====================================================================
 const ICONOS = {
   resumen: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
-  precios: 'M3 17l6-6 4 4 8-8M15 7h6v6',
+  mercado: 'M3 17l6-6 4 4 8-8M15 7h6v6',
   produccion: 'M12 3 3 8l9 5 9-5-9-5zM3 13l9 5 9-5',
-  inversion: 'M5 20V10M12 20V4M19 20v-7',
-  empleo: 'M16 20v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M20 20v-2a3 3 0 0 0-2-2.8M16 4.2a3 3 0 0 1 0 5.6',
-  canon: 'M3 21h18M5 21V10M9 21V10M15 21V10M19 21V10M3 10l9-6 9 6',
-  sunat: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
+  actividad: 'M5 20V10M12 20V4M19 20v-7',
+  fiscal: 'M3 21h18M5 21V10M9 21V10M15 21V10M19 21V10M3 10l9-6 9 6',
   extraccion: 'M3 20h18M5 20l5-9 3 5 2-3 4 7',
   catastro: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14',
   empresas: 'M4 21V5l8-2v18M12 9h8v12M7 9h2M7 13h2M7 17h2M15 13h2M15 17h2',
   descargas: 'M12 3v12M7 10l5 5 5-5M5 21h14',
-  catalogo: 'M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4zM4 16a4 4 0 0 1 4-4h12',
 };
 const icono = k => { const v = s('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' }); s('path', { d: ICONOS[k] }, v); return v; };
+const MIN_ORDEN = ['COBRE', 'ORO', 'ZINC', 'PLATA', 'PLOMO', 'ESTAÑO', 'MOLIBDENO', 'HIERRO'];
+const ALIAS_HASH = { precios: 'mercado', inversion: 'actividad', empleo: 'actividad', canon: 'fiscal', sunat: 'fiscal' };
+
+function crearBarra(D, ctx) {
+  const minerales = [...MIN_ORDEN.filter(m => D.produccion.minerales[m]), ...Object.keys(D.produccion.minerales).filter(m => !MIN_ORDEN.includes(m)).sort((a, b) => a.localeCompare(b, 'es'))];
+  const E = D.extraccion, total = k => E.productos[k].valores.reduce((a, x) => a + (x || 0), 0), productos = Object.keys(E.productos).sort((a, b) => total(b) - total(a));
+  const deps = Object.keys(GEO.deps).sort((a, b) => NOMBRE_DEP(a).localeCompare(NOMBRE_DEP(b), 'es'));
+  const selM = selector(minerales.map(m => [m, tc(m)]), G.mineral, v => { G.mineral = v; ctx.cambiado(); });
+  const selP = selector(productos.map(k => [k, sc(E.productos[k].nombre)]), G.producto || productos[0], v => { G.producto = v; ctx.cambiado(); });
+  const selA = h('select', { 'aria-label': 'Año' }); selA.onchange = () => { G.anio = selA.value; ctx.cambiado(); };
+  const selD = selector([['TODOS', 'Todo el Perú'], ...deps.map(k => [k, NOMBRE_DEP(k)])], G.dep, v => ctx.setDep(v));
+  const opsV = [['3', '3 años'], ['10', '10 años'], ['0', 'Todo']], seg = segmento(opsV, G.ventana, v => { G.ventana = v; ctx.cambiado(); });
+  const fM = campo('Mineral', selM), fP = campo('Producto', selP), fA = campo('Año', selA), fD = campo('Departamento', selD), fV = campo('Periodo de las series', seg);
+  const reset = h('button', { type: 'button', class: 'ghost', text: 'Restablecer', onclick: () => { G.mineral = 'COBRE'; G.dep = 'TODOS'; G.ventana = '10'; G.producto = productos[0]; G.anio = null; ctx.cambiado(true); } });
+  const el = h('div', { class: 'filtros-bar', role: 'region', 'aria-label': 'Filtros globales' }, fM, fP, fA, fD, fV, h('div', { class: 'f-reset' }, reset));
+  const uso = (f, si) => { f.hidden = !si; };
+  let sec = null;
+  const sync = () => { selM.value = G.mineral; selP.value = G.producto || productos[0]; selD.value = G.dep; if (G.anio) selA.value = G.anio; [...seg.children].forEach((b, i) => b.setAttribute('aria-pressed', String(opsV[i][0] === G.ventana))); reset.hidden = false; };
+  return {
+    el, productos,
+    configurar(s_) {
+      sec = s_; const usa = s_.usa || [], usaProd = usa.includes('producto');
+      uso(fM, usa.includes('mineral')); uso(fP, usaProd); el.hidden = !usa.length; uso(fA, usa.includes('anio') && !!s_.anios); uso(fD, usa.includes('dep')); uso(fV, usa.includes('ventana'));
+      if (s_.anios) {
+        const lista = s_.anios();
+        if (!lista.includes(String(G.anio))) G.anio = G.anio ? lista.reduce((p, q) => Math.abs(+q - +G.anio) < Math.abs(+p - +G.anio) ? q : p) : lista[0];
+        selA.replaceChildren(...lista.map(a => h('option', { value: a, text: s_.etqAnio ? s_.etqAnio(a) : a })));
+      }
+      sync();
+    },
+    sync,
+  };
+}
+
+const ordenSecciones = [
+  ['resumen', 'Panorama', secPanorama], ['mercado', 'Mercado', secMercado], ['produccion', 'Producción', secProduccion], ['extraccion', 'Extracción', secExtraccion],
+  ['actividad', 'Inversión y empleo', secActividad], ['fiscal', 'Canon y recaudación', secFiscal], ['catastro', 'Catastro', secCatastro],
+  ['empresas', 'Empresas', (panel, D) => ({ ...tabEmpresas(panel, D), usa: [] })],
+];
 
 (async function () {
   let D;
-  try { D = await (await fetch('datos.json', { cache: 'no-cache' })).json(); }
-  catch (e) { document.getElementById('sub').textContent = 'No se pudieron cargar los datos.'; return; }
-  document.getElementById('sub').textContent = `Datos al ${D.generado} · MINEM, BCRP, MEF y SUNAT`;
+  try {
+    [D, GEO] = await Promise.all([fetch('datos.json', { cache: 'no-cache' }).then(r => r.json()), fetch('peru.json').then(r => r.json())]);
+  } catch (e) { document.getElementById('sub').textContent = 'No se pudieron cargar los datos.'; return; }
+  document.getElementById('sub').textContent = `Datos al ${D.generado} · MINEM, BCRP, MEF, SUNAT e INGEMMET`;
   const bTema = document.getElementById('tema'), raiz = document.documentElement;
   const pintaTema = () => { bTema.textContent = raiz.dataset.tema === 'claro' ? 'Tema oscuro' : 'Tema claro'; document.querySelector('meta[name=theme-color]').content = raiz.dataset.tema === 'claro' ? '#e7e6e3' : '#0a0a0b'; };
-  bTema.onclick = () => { raiz.dataset.tema = raiz.dataset.tema === 'claro' ? 'oscuro' : 'claro'; try { localStorage.setItem('tema2', raiz.dataset.tema); } catch (e) {} pintaTema(); };
+  bTema.onclick = () => { raiz.dataset.tema = raiz.dataset.tema === 'claro' ? 'oscuro' : 'claro'; try { localStorage.setItem('tema2', raiz.dataset.tema); } catch (e) {} pintaTema(); vivas[actual] && vivas[actual].update(); };
   pintaTema();
-  const btnDatos = document.getElementById('btn-datos');
-  btnDatos.append(icono('descargas'), 'Descargar datos');
+  const ajustaBarra = () => raiz.style.setProperty('--alto-barra', document.querySelector('.barra').offsetHeight + 'px');
+  ajustaBarra(); addEventListener('resize', ajustaBarra);
+  document.getElementById('btn-datos').append(icono('descargas'), 'Descargar datos');
   document.getElementById('m-tablero').append(icono('resumen'), 'Tablero');
   document.getElementById('m-descargas').append(icono('descargas'), 'Descargas y notas');
-  const secciones = [
-    ['resumen', 'Resumen', tabResumen], ['precios', 'Precios y exportaciones', tabPrecios], ['produccion', 'Producción', tabProduccion],
-    ['extraccion', 'Extracción', tabExtraccion], ['catastro', 'Catastro', tabCatastro], ['empresas', 'Empresas', tabEmpresas],
-    ['inversion', 'Inversión', tabInversion], ['empleo', 'Empleo', tabEmpleo],
-    ['canon', 'Canon y regalías', tabCanon], ['sunat', 'Recaudación', tabSunat],
-  ];
+
   const tabs = document.getElementById('tabs'), paneles = document.getElementById('paneles'), vivas = {};
+  let actual = 'resumen';
+  const guardarHash = () => {
+    const p = new URLSearchParams();
+    if (G.mineral !== 'COBRE') p.set('m', G.mineral);
+    if (G.producto && G.producto !== barra.productos[0]) p.set('p', G.producto);
+    if (G.anio) p.set('a', G.anio);
+    if (G.dep !== 'TODOS') p.set('d', G.dep);
+    if (G.ventana !== '10') p.set('v', G.ventana);
+    history.replaceState(null, '', '#' + actual + (p.toString() ? '?' + p : ''));
+  };
+  const ctx = {
+    ir: (id, arg) => { mostrar(id); if (arg && vivas[id].abrirRuc) vivas[id].abrirRuc(arg); window.scrollTo({ top: 0 }); },
+    setDep: k => { G.dep = k; ctx.cambiado(); },
+    cambiado: (reconfigurar) => { if (reconfigurar) barra.configurar(vivas[actual]); barra.sync(); guardarHash(); vivas[actual].update(); },
+  };
+  // estado inicial desde el enlace (#seccion?m=ORO&a=2024&d=CUSCO)
+  const [idH, qH] = location.hash.slice(1).split('?'), pq = new URLSearchParams(qH || '');
+  if (pq.get('m') && D.produccion.minerales[pq.get('m')]) G.mineral = pq.get('m');
+  if (pq.get('a')) G.anio = pq.get('a');
+  if (pq.get('d') && GEO.deps[pq.get('d')]) G.dep = pq.get('d');
+  if (['3', '10', '0'].includes(pq.get('v'))) G.ventana = pq.get('v');
+  if (pq.get('p') && D.extraccion.productos[pq.get('p')]) G.producto = pq.get('p');
+  if (!G.producto) G.producto = Object.keys(D.extraccion.productos).sort((a, b) => D.extraccion.productos[b].valores.reduce((q, x) => q + (x || 0), 0) - D.extraccion.productos[a].valores.reduce((q, x) => q + (x || 0), 0))[0];
+  const barra = crearBarra(D, ctx);
+  document.getElementById('filtros').append(barra.el);
+
   const mostrar = id => {
-    hideTip();
-    secciones.forEach(([k]) => {
+    hideTip(); actual = id;
+    ordenSecciones.forEach(([k]) => {
       const sel = k === id;
       document.getElementById('t-' + k).setAttribute('aria-selected', String(sel));
       document.getElementById('p-' + k).hidden = !sel;
     });
-    const etq = secciones.find(([k]) => k === id)[1];
+    const etq = ordenSecciones.find(([k]) => k === id)[1];
     document.getElementById('titulo').textContent = id === 'resumen' ? 'Panorama de la minería' : etq;
     document.title = `${etq} · Minería del Perú`;
+    barra.configurar(vivas[id]);
     vivas[id].update();
-    history.replaceState(null, '', '#' + id);
-    document.getElementById('kpis').hidden = id !== 'resumen';
+    guardarHash();
   };
-  const ir = (id, arg) => { mostrar(id); if (arg && vivas[id].abrirRuc) vivas[id].abrirRuc(arg); window.scrollTo({ top: 0 }); };
-  kpis(D, document.getElementById('kpis'), ir);
-  secciones.forEach(([id, etq, fn]) => {
-    tabs.append(h('button', { role: 'tab', id: 't-' + id, 'aria-selected': 'false', 'aria-controls': 'p-' + id, onclick: () => mostrar(id) }, icono(id), etq));
+  ordenSecciones.forEach(([id, etq, fn]) => {
+    tabs.append(h('button', { role: 'tab', id: 't-' + id, 'aria-selected': 'false', 'aria-controls': 'p-' + id, onclick: () => { mostrar(id); } }, icono(id), etq));
     const panel = h('section', { id: 'p-' + id, role: 'tabpanel', hidden: true });
     paneles.append(panel);
-    vivas[id] = fn(panel, D, ir);
+    vivas[id] = fn(panel, D, ctx);
   });
-  const inicio = location.hash.slice(1);
-  mostrar(secciones.some(([k]) => k === inicio) ? inicio : 'resumen');
+  const ini = ALIAS_HASH[idH] || idH;
+  mostrar(ordenSecciones.some(([k]) => k === ini) ? ini : 'resumen');
   document.getElementById('pie').append(
-    'Elaboración propia a partir de fuentes públicas; no es una publicación oficial. Fuentes: MINEM, BCRP, MEF, SUNAT. Cada serie con su fecha de corte está en el ', h('a', { href: '../descargas/catalogo.csv', text: 'catálogo' }),
+    'Elaboración propia a partir de fuentes públicas; no es una publicación oficial. Fuentes: MINEM, BCRP, MEF, SUNAT, INGEMMET. Límites departamentales: Natural Earth (dominio público), mapa de referencia. Cada serie con su fecha de corte está en el ', h('a', { href: '../descargas/catalogo.csv', text: 'catálogo' }),
     '. ', h('a', { href: '../', text: 'Volver a las descargas' }), '.');
 })();
