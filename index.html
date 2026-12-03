@@ -3,7 +3,7 @@
 <title>Descargas y notas · Minería del Perú</title>
 <meta name="description" content="Series de producción, inversión, empleo, exportaciones, recaudación, transferencias y catastro minero del Perú en CSV completos.">
 <script>try{document.documentElement.dataset.tema=localStorage.getItem('tema2')||'claro'}catch(e){}</script>
-<link rel="stylesheet" href="estilo.css?v=202612031257">
+<link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" href="logo.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="estilo.css?v=202612031729">
 <style>
 .lead{margin:0 0 10px;color:var(--ink2)}
 .aviso{margin:0;padding:11px 14px;background:var(--raised);border:1px solid var(--line);border-radius:12px;font-size:.84rem;color:var(--ink2)}
@@ -44,7 +44,7 @@ details.nota p{margin:8px 0 2px;color:var(--ink2);font-size:.84rem}
 </style></head><body>
 <div class="app">
 <header class="barra">
-<a class="equipo" href="./"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 20 9 6l4 7 3-4 6 11z"/></svg></span><div><small>Estadísticas públicas</small><strong>Minería del Perú</strong></div></a>
+<a class="equipo" href="./"><span class="logo" aria-hidden="true"><img src="logo.png" alt="" width="28" height="28"></span><div><small>Estadísticas públicas</small><strong>Minería del Perú</strong></div></a>
 <nav class="menu" aria-label="Páginas"><a href="tablero/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Tablero</a><a href="./" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Descargas y notas</a></nav>
 <button class="chip" id="tema" type="button" aria-label="Cambiar entre tema claro y oscuro">Tema</button>
 </header>
@@ -104,5 +104,5 @@ details.nota p{margin:8px 0 2px;color:var(--ink2);font-size:.84rem}
 <script>(function(){var r=document.documentElement,b=document.getElementById('tema');
 function p(){b.textContent=r.dataset.tema==='claro'?'Tema oscuro':'Tema claro'}
 b.onclick=function(){r.dataset.tema=r.dataset.tema==='claro'?'oscuro':'claro';try{localStorage.setItem('tema2',r.dataset.tema)}catch(e){}p()};p()})()</script>
-<script src="descargar.js?v=202612031257"></script>
+<script src="descargar.js?v=202612031729"></script>
 </body></html>

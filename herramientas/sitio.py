@@ -83,7 +83,7 @@ GRUPOS = [
 
 ICONO_TABLERO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>'
 ICONO_DESCARGA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>'
-LOGO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 20 9 6l4 7 3-4 6 11z"/></svg>'
+LOGO = '<img src="logo.png" alt="" width="28" height="28">'
 SCRIPT_TEMA = """<script>(function(){var r=document.documentElement,b=document.getElementById('tema');
 function p(){b.textContent=r.dataset.tema==='claro'?'Tema oscuro':'Tema claro'}
 b.onclick=function(){r.dataset.tema=r.dataset.tema==='claro'?'oscuro':'claro';try{localStorage.setItem('tema2',r.dataset.tema)}catch(e){}p()};p()})()</script>"""
@@ -134,7 +134,7 @@ def main():
 <title>Descargas y notas · Minería del Perú</title>
 <meta name="description" content="Series de producción, inversión, empleo, exportaciones, recaudación, transferencias y catastro minero del Perú en CSV completos.">
 <script>try{{document.documentElement.dataset.tema=localStorage.getItem('tema2')||'claro'}}catch(e){{}}</script>
-<link rel="stylesheet" href="estilo.css?v={datetime.now():%Y%m%d%H%M}">
+<link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" href="logo.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="estilo.css?v={datetime.now():%Y%m%d%H%M}">
 <style>{CSS}</style></head><body>
 <div class="app">
 <header class="barra">

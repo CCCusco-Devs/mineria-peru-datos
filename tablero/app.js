@@ -1185,7 +1185,7 @@ const ordenSecciones = [
 (async function () {
   let D;
   const falla = txt => { const e = document.getElementById('sub'); e.textContent = txt; e.style.color = 'var(--bad)'; };
-  addEventListener('error', ev => falla(`Error en el panel: ${ev.message}. Prueba recargar con Ctrl+F5.`));
+  addEventListener('error', ev => /ResizeObserver/.test(ev.message || '') ? null : falla(`Error en el panel: ${ev.message}. Prueba recargar con Ctrl+F5.`));
   addEventListener('unhandledrejection', ev => falla(`Error en el panel: ${ev.reason && ev.reason.message || ev.reason}. Prueba recargar con Ctrl+F5.`));
   if (location.protocol === 'file:') { falla('Abriste el archivo desde el disco: el navegador bloquea la carga de datos. Usa la dirección https://cccusco-devs.github.io/mineria-peru-datos/tablero/ o ejecuta "python -m http.server" en la carpeta portal.'); return; }
   try {
