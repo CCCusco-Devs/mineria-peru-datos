@@ -1645,7 +1645,7 @@
    "archivo_csv": "cruce_nombre_ruc.csv",
    "descripcion": "Cómo se asignó cada RUC a cada nombre de titular.",
    "una_fila_es": "una fila por RUC, nombre y fuente",
-   "filas": 4853,
+   "filas": 4946,
    "advertencias": [
     "Solo niveles 1 (exacto) y 2 (con abreviaturas) reciben RUC. confirmado = 1 si una persona lo revisó."
    ],
@@ -1678,7 +1678,8 @@
      "unidad": null,
      "valores": [
       1,
-      2
+      2,
+      3
      ]
     },
     {

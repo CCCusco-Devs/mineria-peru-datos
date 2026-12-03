@@ -144,7 +144,7 @@ empresas_mineras.csv,empresa,tipo_persona,JURIDICA.,,JURIDICA
 cruce_nombre_ruc.csv,empresa_alias,ruc,RUC asignado.,,
 cruce_nombre_ruc.csv,empresa_alias,nombre,Nombre del titular como aparece en la fuente.,,
 cruce_nombre_ruc.csv,empresa_alias,fuente,Tabla de origen del nombre.,,INGEMMET catastro | MINEM extraccion | MINEM produccion
-cruce_nombre_ruc.csv,empresa_alias,nivel_cruce,"1 exacto, 2 con abreviaturas.",,1 | 2
+cruce_nombre_ruc.csv,empresa_alias,nivel_cruce,"1 exacto, 2 con abreviaturas.",,1 | 2 | 3
 cruce_nombre_ruc.csv,empresa_alias,confirmado,1 si fue revisado a mano.,,0 | 1
 fuentes_y_cortes.csv,fuente_carga,id,Identificador interno de la carga.,,
 fuentes_y_cortes.csv,fuente_carga,fuente,Entidad que publica.,,BCRP | INGEMMET | MEF | MINEM | MINEM_BEM | SUNAT
