@@ -87,6 +87,31 @@ select:hover{border-color:var(--axis)}
 .sub-menu button:hover{color:var(--ink);background:var(--hover)}
 .sub-menu button[aria-selected=true]{color:var(--ink);background:var(--raised);border-color:var(--line);font-weight:600}
 @media (max-width:760px){.sub-menu{padding:8px 12px}}
+.tile.fijo{cursor:default}
+.tile.fijo:hover{border-color:var(--line);box-shadow:none}
+.mapa-wrap{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:28px;align-items:start}
+.mapa-caja{display:flex;flex-direction:column;gap:10px;max-width:320px}
+.mapa{width:100%;height:auto;display:block}
+.mapa .cuadro{outline:none;cursor:default}
+.mapa .dep{stroke:var(--line);stroke-width:1}
+.mapa .dep.vacio{fill:var(--surface);stroke-dasharray:3 3}
+.mapa .cuadro:hover .dep,.mapa .cuadro:focus-visible .dep{stroke:var(--ink);stroke-width:2}
+.mapa .dep-n{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.04em;pointer-events:none}
+.mapa .dep-v{font-family:var(--mono);font-size:11px;pointer-events:none}
+.mapa-ley{display:flex;align-items:center;gap:8px;font-size:.72rem;color:var(--ink2)}
+.mapa-ley i{flex:1;max-width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--s1) 14%,var(--surface)),var(--s1))}
+.rank-col .sub{margin:0 0 6px}
+.row.click{cursor:pointer}
+.busca{width:min(520px,80vw);min-width:260px;padding:10px 12px;font:inherit;color:var(--ink);background:var(--raised);border:1px solid var(--line);border-radius:10px}
+.busca:focus-visible{outline:2px solid var(--s1);outline-offset:1px}
+.resultados{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin:0}
+.res{display:flex;flex-direction:column;gap:3px;text-align:left;padding:10px 12px;font:inherit;color:var(--ink);background:var(--raised);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.res:hover,.res:focus-visible{border-color:var(--axis);outline:none}
+.res b{font-size:.86rem;font-weight:600;overflow-wrap:anywhere}
+.res span{font-family:var(--mono);font-size:.7rem;color:var(--ink2)}
+.ficha{display:flex;flex-direction:column;gap:14px}
+.ficha-n{margin:0 0 6px;font-size:1.35rem;letter-spacing:-.01em}
+@media (max-width:720px){.mapa-wrap{grid-template-columns:1fr}.mapa-caja{max-width:none;align-items:center}.mapa{max-width:320px}}
 </style>
 </head>
 <body>
@@ -112,6 +137,6 @@ select:hover{border-color:var(--axis)}
     <footer id="pie"></footer>
   </section>
 </div>
-<script src="app.js?v=1796314549"></script>
+<script src="app.js?v=1796329719"></script>
 </body>
 </html>
