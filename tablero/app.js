@@ -601,15 +601,14 @@ const icono = k => { const v = s('svg', { viewBox: '0 0 24 24', fill: 'none', st
   try { D = await (await fetch('datos.json')).json(); }
   catch (e) { document.getElementById('sub').textContent = 'No se pudieron cargar los datos.'; return; }
   document.getElementById('sub').textContent = `Datos al ${D.generado} · MINEM, BCRP, MEF y SUNAT`;
-  document.getElementById('fecha').querySelector('span').textContent = `Datos al ${D.generado}`;
   const bTema = document.getElementById('tema'), raiz = document.documentElement;
   const pintaTema = () => { bTema.textContent = raiz.dataset.tema === 'claro' ? 'Tema oscuro' : 'Tema claro'; document.querySelector('meta[name=theme-color]').content = raiz.dataset.tema === 'claro' ? '#e7e6e3' : '#0a0a0b'; };
   bTema.onclick = () => { raiz.dataset.tema = raiz.dataset.tema === 'claro' ? 'oscuro' : 'claro'; try { localStorage.setItem('tema2', raiz.dataset.tema); } catch (e) {} pintaTema(); };
   pintaTema();
   const btnDatos = document.getElementById('btn-datos');
   btnDatos.append(icono('descargas'), 'Descargar datos');
-  const enl = document.getElementById('enlaces');
-  [['descargas', 'Descargas (CSV)', '../'], ['catalogo', 'Catálogo y cortes', '../descargas/catalogo.csv']].forEach(([k, t, u]) => enl.append(h('a', { href: u }, icono(k), t)));
+  document.getElementById('m-tablero').append(icono('resumen'), 'Tablero');
+  document.getElementById('m-descargas').append(icono('descargas'), 'Descargas y notas');
   const secciones = [
     ['resumen', 'Resumen', tabResumen], ['precios', 'Precios y exportaciones', tabPrecios], ['produccion', 'Producción', tabProduccion],
     ['inversion', 'Inversión', tabInversion], ['empleo', 'Empleo', tabEmpleo],
@@ -625,7 +624,6 @@ const icono = k => { const v = s('svg', { viewBox: '0 0 24 24', fill: 'none', st
     });
     const etq = secciones.find(([k]) => k === id)[1];
     document.getElementById('titulo').textContent = id === 'resumen' ? 'Panorama de la minería' : etq;
-    document.getElementById('mig').textContent = etq;
     document.title = `${etq} · Minería del Perú`;
     vivas[id].update();
     history.replaceState(null, '', '#' + id);

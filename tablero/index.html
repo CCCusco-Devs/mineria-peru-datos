@@ -7,61 +7,8 @@
 <meta name="description" content="Tablero con precios, exportaciones, producción, inversión, empleo, canon y recaudación de la minería peruana.">
 <meta name="theme-color" content="#e7e6e3">
 <script>try{document.documentElement.dataset.tema=localStorage.getItem('tema2')||'claro'}catch(e){}</script>
+<link rel="stylesheet" href="../estilo.css">
 <style>
-:root{
-  color-scheme:light;
-  --page:#e7e6e3;--surface:#ffffff;--raised:#f4f3f1;--side:#f7f6f4;--ink:#151515;--ink2:#716f6a;--grid:#ebe9e5;--axis:#cfccc5;
-  --line:#e4e2dd;--ring:rgba(21,21,21,.07);--hover:rgba(21,21,21,.045);--good:#0e8a4b;--bad:#c8372d;--gray-bar:#c9c6bf;--link:#1757ac;
-  --negro:#1b1b1b;--sobre-negro:#ffffff;--sombra:0 1px 2px rgba(21,21,21,.05),0 8px 30px rgba(21,21,21,.06);
-  --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;
-  --mono:ui-monospace,"JetBrains Mono","SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
-}
-[data-tema=oscuro]{
-  color-scheme:dark;
-  --page:#0a0a0b;--surface:#1a1a1d;--raised:#121214;--side:#101012;--ink:#f1f1f3;--ink2:#9a9aa3;--grid:#27272c;--axis:#3d3d45;
-  --line:#26262b;--ring:rgba(255,255,255,.08);--hover:rgba(255,255,255,.06);--good:#4ade80;--bad:#f87171;--gray-bar:#4a4a55;--link:#8ab8f5;
-  --negro:#f1f1f3;--sobre-negro:#111;--sombra:0 1px 0 rgba(255,255,255,.03) inset;
-  --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;
-}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;padding:22px;background:var(--page);color:var(--ink);font:14px/1.5 "Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:var(--link)}
-button{font-family:inherit}
-.app{display:grid;grid-template-columns:252px minmax(0,1fr);max-width:1560px;margin:0 auto;min-height:calc(100vh - 44px);background:linear-gradient(to right,var(--side) 252px,var(--surface) 252px);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sombra)}
-/* lateral */
-.lado{position:sticky;top:22px;align-self:start;height:calc(100vh - 44px);display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:18px 0 0 18px;overflow-y:auto}
-.equipo{display:flex;align-items:center;gap:10px;padding:10px;margin-bottom:8px;background:var(--raised);border:1px solid var(--line);border-radius:12px}
-.logo{flex:none;width:34px;height:34px;border-radius:9px;background:var(--negro);color:var(--sobre-negro);display:grid;place-items:center}
-.logo svg{width:19px;height:19px}
-.equipo small{display:block;color:var(--ink2);font-size:.7rem;line-height:1.1}
-.equipo strong{display:block;font-size:.92rem;font-weight:650;line-height:1.25}
-.etq{margin:12px 8px 4px;color:var(--ink2);font-size:.72rem;font-weight:500}
-nav[role=tablist]{display:flex;flex-direction:column;gap:2px}
-.enlaces{display:flex;flex-direction:column;gap:2px}
-.lado nav button,.lado nav a{display:flex;align-items:center;gap:10px;width:100%;background:none;border:1px solid transparent;border-radius:9px;color:var(--ink2);padding:8px 10px;font:inherit;font-size:.88rem;text-align:left;text-decoration:none;cursor:pointer;white-space:nowrap}
-.lado nav svg{width:17px;height:17px;flex:none}
-.lado nav button:hover,.lado nav a:hover{color:var(--ink);background:var(--hover)}
-.lado nav button[aria-selected=true]{color:var(--ink);background:var(--surface);border-color:var(--line);box-shadow:0 1px 2px rgba(21,21,21,.06);font-weight:600}
-.pie-lado{margin-top:auto;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;color:var(--ink2);font-size:.76rem}
-.pie-lado b{display:block;color:var(--ink);font-size:.8rem;font-weight:600}
-.pie-lado i{width:7px;height:7px;border-radius:50%;background:var(--good);display:inline-block;margin-right:6px}
-/* principal */
-.principal{min-width:0;display:flex;flex-direction:column;background:var(--surface);border-left:1px solid var(--line);border-radius:0 18px 18px 0}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 24px;border-bottom:1px solid var(--line);color:var(--ink2);font-size:.82rem}
-.top b{color:var(--ink);font-weight:600}
-.top .sep{margin:0 6px;opacity:.6}
-.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:6px 12px;font:inherit;font-size:.8rem;cursor:pointer;white-space:nowrap}
-.chip:hover{background:var(--hover)}
-.cab{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:22px 24px 8px}
-.cab h2{margin:0;font-size:1.7rem;font-weight:600;letter-spacing:-.025em;line-height:1.15}
-.cab p{margin:4px 0 0;color:var(--ink2);font-size:.84rem}
-.btn-negro{display:inline-flex;align-items:center;gap:8px;background:var(--negro);color:var(--sobre-negro);border:0;border-radius:10px;padding:9px 16px;font:inherit;font-size:.86rem;font-weight:500;text-decoration:none;box-shadow:0 1px 2px rgba(0,0,0,.2)}
-.btn-negro:hover{opacity:.88}
-.btn-negro svg{width:16px;height:16px}
-.cuerpo{padding:14px 24px 28px;display:flex;flex-direction:column;gap:14px}
-button:focus-visible,a:focus-visible,.tile:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
 /* indicadores */
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0}
 .tile{display:flex;flex-direction:column;align-items:stretch;text-align:left;width:100%;padding:0;font:inherit;color:inherit;cursor:pointer;background:var(--raised);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:border-color .15s,box-shadow .15s}
@@ -83,16 +30,6 @@ select:hover{border-color:var(--axis)}
 .seg button{background:none;color:var(--ink2);border:0;border-radius:999px;padding:5px 14px;font:inherit;font-size:.84rem;letter-spacing:0;text-transform:none;cursor:pointer}
 .seg button:hover{color:var(--ink)}
 .seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(21,21,21,.12)}
-/* tarjetas: bandeja gris con panel blanco dentro */
-.card{background:var(--raised);border:1px solid var(--line);border-radius:16px;padding:4px;margin:0;min-width:0;display:flex;flex-direction:column}
-.card-head{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:9px 10px 9px 14px}
-.card h3{margin:0;font-family:var(--mono);font-size:.72rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
-.dentro{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px 18px}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-@media (max-width:1100px){.grid2{grid-template-columns:minmax(0,1fr)}}
-.sub{margin:0 0 12px;color:var(--ink2);font-size:.8rem}
-.ghost{background:var(--surface);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:4px 11px;font:inherit;font-size:.76rem;cursor:pointer;white-space:nowrap}
-.ghost:hover{background:var(--hover)}
 .grupo{margin:8px 2px 0;color:var(--ink2);font-family:var(--mono);font-size:.7rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 10px;font-size:.78rem;color:var(--ink2)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
@@ -143,41 +80,27 @@ select:hover{border-color:var(--axis)}
 .tip-r .key{display:inline-block;width:12px;height:3px;border-radius:2px;flex:none}
 .tip-r strong{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .tip-n{color:var(--ink2)}
-footer{margin-top:auto;padding:14px 24px;border-top:1px solid var(--line);color:var(--ink2);font-size:.76rem}
-/* pantallas chicas: el lateral pasa a barra superior */
-@media (max-width:980px){
-  body{padding:0}
-  .app{display:block;border:0;border-radius:0;box-shadow:none;min-height:100vh;background:var(--surface)}
-  .principal{border-left:0;border-radius:0}
-  .lado{position:sticky;top:0;z-index:8;height:auto;flex-direction:row;align-items:center;gap:8px;padding:8px 12px;border-right:0;border-bottom:1px solid var(--line);border-radius:0;overflow:visible;background:var(--side)}
-  .equipo{margin:0;padding:6px 8px;flex:none}.equipo small{display:none}
-  .etq,.enlaces,.pie-lado{display:none}
-  nav[role=tablist]{flex-direction:row;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}
-  nav[role=tablist]::-webkit-scrollbar{display:none}
-  .lado nav button{width:auto}
-  .top{padding:10px 14px}.cab{padding:16px 14px 4px}.cab h2{font-size:1.4rem}.cuerpo{padding:12px 14px 24px}footer{padding:14px}
-}
-@media (max-width:560px){.equipo strong{display:none}.top .sep,.top .mig-pre{display:none}}
+/* secciones del tablero (segunda fila) */
+.sub-menu{display:flex;gap:4px;padding:8px 18px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.sub-menu::-webkit-scrollbar{display:none}
+.sub-menu button{display:inline-flex;align-items:center;gap:8px;background:none;border:1px solid transparent;border-radius:999px;color:var(--ink2);padding:6px 14px;font:inherit;font-size:.86rem;cursor:pointer;white-space:nowrap}
+.sub-menu button:hover{color:var(--ink);background:var(--hover)}
+.sub-menu button[aria-selected=true]{color:var(--ink);background:var(--raised);border-color:var(--line);font-weight:600}
+@media (max-width:760px){.sub-menu{padding:8px 12px}}
 </style>
 </head>
 <body>
 <div class="app">
-  <aside class="lado">
-    <div class="equipo">
+  <header class="barra">
+    <a class="equipo" href="../">
       <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 20 9 6l4 7 3-4 6 11z"/></svg></span>
       <div><small>Estadísticas públicas</small><strong>Minería del Perú</strong></div>
-    </div>
-    <div class="etq">Secciones</div>
-    <nav role="tablist" id="tabs" aria-label="Secciones" aria-orientation="vertical"></nav>
-    <div class="etq">Datos</div>
-    <nav class="enlaces" aria-label="Datos abiertos" id="enlaces"></nav>
-    <div class="pie-lado" id="fecha"><b><i></i><span>Datos</span></b><span>MINEM · BCRP · MEF · SUNAT</span></div>
-  </aside>
+    </a>
+    <nav class="menu" aria-label="Páginas"><a href="./" aria-current="page" id="m-tablero"></a><a href="../" id="m-descargas"></a></nav>
+    <button class="chip" id="tema" type="button" aria-label="Cambiar entre tema claro y oscuro">Tema</button>
+  </header>
   <section class="principal">
-    <div class="top">
-      <div><span class="mig-pre">Tablero</span><span class="sep">›</span><b id="mig">Resumen</b></div>
-      <button class="chip" id="tema" type="button" aria-label="Cambiar entre tema claro y oscuro">Tema</button>
-    </div>
+    <nav class="sub-menu" role="tablist" id="tabs" aria-label="Secciones"></nav>
     <div class="cab">
       <div><h2 id="titulo">Resumen</h2><p id="sub">Cargando datos…</p></div>
       <a class="btn-negro" id="btn-datos" href="../"></a>

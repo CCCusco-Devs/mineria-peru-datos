@@ -34,17 +34,29 @@ NOTAS = [
 ]
 
 CSS = """
-:root{--bg:#fff;--fg:#1b1f24;--mut:#5b6572;--line:#d9dee5;--acc:#0b5cab;--card:#f6f8fa}
-@media (prefers-color-scheme:dark){:root{--bg:#10151b;--fg:#e8edf2;--mut:#9aa6b2;--line:#2a333d;--acc:#6db3f2;--card:#171e26}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,Segoe UI,Roboto,sans-serif}
-main{max-width:980px;margin:0 auto;padding:32px 16px 64px}h1{font-size:1.7rem;margin:0 0 6px}h2{font-size:1.2rem;margin:36px 0 12px}
-p.lead{color:var(--mut);margin:0 0 8px}a{color:var(--acc)}table{width:100%;border-collapse:collapse}
-th,td{text-align:left;vertical-align:top;padding:10px 8px;border-bottom:1px solid var(--line)}th{font-size:.85rem;color:var(--mut)}
-td.num{white-space:nowrap;text-align:right}.btn{display:inline-block;padding:6px 12px;border:1px solid var(--acc);border-radius:6px;text-decoration:none;white-space:nowrap}
-.fuente{color:var(--mut);font-size:.88rem}.nombre{font-weight:600;word-break:break-all}details{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:8px 0}
-summary{cursor:pointer;font-weight:600}.aviso{background:var(--card);border-left:4px solid var(--acc);padding:10px 14px;border-radius:4px}
-@media (max-width:720px){thead{display:none}tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}td{display:block;border:0;padding:4px 0;text-align:left!important}}
+.lead{margin:0 0 10px;color:var(--ink2)}
+.aviso{margin:0 0 14px;padding:12px 14px;background:var(--raised);border:1px solid var(--line);border-radius:12px;font-size:.86rem;color:var(--ink2)}
+.cuerpo table{width:100%;border-collapse:collapse;font-size:.88rem}
+.cuerpo th,.cuerpo td{text-align:left;vertical-align:top;padding:11px 8px;border-bottom:1px solid var(--line)}
+.cuerpo tr:last-child td{border-bottom:0}
+.cuerpo th{font-family:var(--mono);font-size:.7rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+td.num{white-space:nowrap;text-align:right;font-family:var(--mono);font-size:.8rem}
+.nombre{font-family:var(--mono);font-size:.82rem;font-weight:600;word-break:break-all}
+.fuente{color:var(--ink2);font-size:.78rem;margin-top:2px}
+.btn{display:inline-block;padding:6px 12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;text-decoration:none;white-space:nowrap;font-size:.8rem}
+.btn:hover{background:var(--hover)}
+details{border:1px solid var(--line);border-radius:10px;padding:9px 14px;margin:6px 0;background:var(--surface)}
+summary{cursor:pointer;font-weight:600;font-size:.88rem}
+details p{margin:8px 0 2px;color:var(--ink2);font-size:.84rem}
+@media (max-width:720px){thead{display:none}.cuerpo tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}.cuerpo td{display:block;border:0;padding:4px 0;text-align:left!important}}
 """
+
+ICONO_TABLERO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>'
+ICONO_DESCARGA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>'
+LOGO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 20 9 6l4 7 3-4 6 11z"/></svg>'
+SCRIPT_TEMA = """<script>(function(){var r=document.documentElement,b=document.getElementById('tema');
+function p(){b.textContent=r.dataset.tema==='claro'?'Tema oscuro':'Tema claro'}
+b.onclick=function(){r.dataset.tema=r.dataset.tema==='claro'?'oscuro':'claro';try{localStorage.setItem('tema2',r.dataset.tema)}catch(e){}p()};p()})()</script>"""
 
 
 def fila(r):
@@ -65,25 +77,41 @@ def main():
     filas = "\n".join(fila(r) for r in cat.itertuples())
     notas = "\n".join(f"<details><summary>{html.escape(t)}</summary><p>{html.escape(x)}</p></details>" for t, x in NOTAS)
     pagina = f"""<!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Estadísticas mineras del Perú: datos</title>
+<html lang="es" data-tema="claro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Descargas y notas · Minería del Perú</title>
 <meta name="description" content="Series de producción, inversión, empleo, exportaciones, recaudación, transferencias y catastro minero del Perú en CSV completos.">
-<style>{CSS}</style></head><body><main>
-<h1>Estadísticas mineras del Perú</h1>
-<p class="lead">Series completas en CSV, listas para análisis. Actualizado el {date.today().isoformat()}.</p>
+<script>try{{document.documentElement.dataset.tema=localStorage.getItem('tema2')||'claro'}}catch(e){{}}</script>
+<link rel="stylesheet" href="estilo.css">
+<style>{CSS}</style></head><body>
+<div class="app">
+<header class="barra">
+<a class="equipo" href="./"><span class="logo" aria-hidden="true">{LOGO}</span><div><small>Estadísticas públicas</small><strong>Minería del Perú</strong></div></a>
+<nav class="menu" aria-label="Páginas"><a href="tablero/">{ICONO_TABLERO}Tablero</a><a href="./" aria-current="page">{ICONO_DESCARGA}Descargas y notas</a></nav>
+<button class="chip" id="tema" type="button" aria-label="Cambiar entre tema claro y oscuro">Tema</button>
+</header>
+<section class="principal">
+<div class="cab"><div><h2>Descargas y notas</h2><p>Series completas en CSV, listas para análisis. Actualizado el {date.today().isoformat()}.</p></div>
+<a class="btn-negro" href="tablero/">{ICONO_TABLERO}Abrir el tablero</a></div>
+<div class="cuerpo">
 <p class="aviso">Recopilación de elaboración propia a partir de fuentes públicas (MINEM, BCRP, MEF, SUNAT, INGEMMET). No es una publicación oficial. Cita siempre la fuente indicada en cada archivo.</p>
-<p><a class="btn" href="tablero/">Abrir el tablero interactivo</a> &nbsp;Precios, exportaciones, producción, inversión, empleo, canon y recaudación, con filtros.</p>
-<h2>Descargas</h2>
-<p>Qué significa cada columna, su unidad y sus advertencias: <a href="descargas/diccionario_columnas.csv" download>diccionario_columnas.csv</a> (para personas) y <a href="descargas/diccionario.json" download>diccionario.json</a> (para programas y chatbots).</p>
+<div class="card"><div class="card-head"><h3>Descargas</h3></div><div class="dentro">
+<p class="sub">Qué significa cada columna, su unidad y sus advertencias: <a href="descargas/diccionario_columnas.csv" download>diccionario_columnas.csv</a> (para personas) y <a href="descargas/diccionario.json" download>diccionario.json</a> (para programas y chatbots).</p>
 <table><thead><tr><th>Archivo</th><th>Filas</th><th>Tamaño</th><th></th></tr></thead><tbody>
 {filas}
 </tbody></table>
-<p class="fuente">Los CSV usan UTF-8 con marca de orden de bytes para que Excel abra bien las tildes. Los archivos de más de {LIMITE_MB} MB se descargan desde la página de <a href="https://github.com/{REPO}/releases">Releases</a> del repositorio.</p>
-<h2>Antes de usar los datos</h2>
+<p class="note">Los CSV usan UTF-8 con marca de orden de bytes para que Excel abra bien las tildes. Los archivos de más de {LIMITE_MB} MB se descargan desde la página de <a href="https://github.com/{REPO}/releases">Releases</a> del repositorio.</p>
+</div></div>
+<div class="card"><div class="card-head"><h3>Antes de usar los datos</h3></div><div class="dentro">
 {notas}
-<h2>Citar y reportar errores</h2>
-<p>Cita a cada fuente (INGEMMET exige citarlo como titular de los derechos de propiedad intelectual del catastro). Si encuentras un error, abre un <a href="https://github.com/{REPO}/issues">issue</a>.</p>
-</main></body></html>
+</div></div>
+<div class="card"><div class="card-head"><h3>Citar y reportar errores</h3></div><div class="dentro">
+<p class="sub" style="margin:0">Cita a cada fuente (INGEMMET exige citarlo como titular de los derechos de propiedad intelectual del catastro). Si encuentras un error, abre un <a href="https://github.com/{REPO}/issues">issue</a>.</p>
+</div></div>
+</div>
+<footer>Elaboración propia a partir de fuentes públicas; no es una publicación oficial.</footer>
+</section></div>
+{SCRIPT_TEMA}
+</body></html>
 """
     (PORTAL / "index.html").write_text(pagina, encoding="utf-8", newline="\n")
     (PORTAL / ".nojekyll").write_text("", encoding="utf-8")
