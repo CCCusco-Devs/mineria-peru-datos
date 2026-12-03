@@ -1184,9 +1184,15 @@ const ordenSecciones = [
 
 (async function () {
   let D;
+  const falla = txt => { const e = document.getElementById('sub'); e.textContent = txt; e.style.color = 'var(--bad)'; };
+  addEventListener('error', ev => falla(`Error en el panel: ${ev.message}. Prueba recargar con Ctrl+F5.`));
+  addEventListener('unhandledrejection', ev => falla(`Error en el panel: ${ev.reason && ev.reason.message || ev.reason}. Prueba recargar con Ctrl+F5.`));
+  if (location.protocol === 'file:') { falla('Abriste el archivo desde el disco: el navegador bloquea la carga de datos. Usa la dirección https://cccusco-devs.github.io/mineria-peru-datos/tablero/ o ejecuta "python -m http.server" en la carpeta portal.'); return; }
   try {
-    [D, GEO] = await Promise.all([fetch('datos.json', { cache: 'no-cache' }).then(r => r.json()), fetch('peru.json').then(r => r.json())]);
-  } catch (e) { document.getElementById('sub').textContent = 'No se pudieron cargar los datos.'; return; }
+    D = await fetch('datos.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('datos.json ' + r.status); return r.json(); });
+  } catch (e) { falla(`No se pudieron cargar los datos (${e.message}). Prueba recargar con Ctrl+F5.`); return; }
+  try { GEO = await fetch('peru.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('peru.json ' + r.status); return r.json(); }); }
+  catch (e) { GEO = { w: 1, h: 1, deps: {} }; falla(`No se pudo cargar el mapa (${e.message}); el resto funciona.`); }
   document.getElementById('sub').textContent = `Datos al ${D.generado} · MINEM, BCRP, MEF, SUNAT e INGEMMET`;
   const bTema = document.getElementById('tema'), raiz = document.documentElement;
   const pintaTema = () => { bTema.textContent = raiz.dataset.tema === 'claro' ? 'Tema oscuro' : 'Tema claro'; document.querySelector('meta[name=theme-color]').content = raiz.dataset.tema === 'claro' ? '#e7e6e3' : '#0a0a0b'; };
