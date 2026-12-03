@@ -42,7 +42,7 @@ function s(tag, attrs, parent) {
   return e;
 }
 let _gid = 0;
-function degradado(svg, color, a0 = 0.32) {
+function degradado(svg, color, a0 = 0.16) {
   const id = 'dg' + (++_gid);
   const g = s('linearGradient', { id, x1: 0, y1: 0, x2: 0, y2: 1 }, s('defs', {}, svg));
   s('stop', { offset: '0%', 'stop-color': `var(${color})`, 'stop-opacity': a0 }, g);
@@ -508,7 +508,7 @@ function spark(vals, color) {
   const svg = s('svg', { viewBox: `0 0 ${W} ${Hh}`, width: '100%', height: Hh, 'aria-hidden': 'true', preserveAspectRatio: 'none', class: 'spark' });
   let d = '', ini = -1, fin = -1;
   vals.forEach((x, i) => { if (x == null) return; if (ini < 0) ini = i; fin = i; d += (d ? 'L' : 'M') + (i * W / (vals.length - 1)).toFixed(1) + ' ' + (Hh - 3 - (x - lo) / r * (Hh - 6)).toFixed(1); });
-  s('path', { d: d + `L${(fin * W / (vals.length - 1)).toFixed(1)} ${Hh}L${(ini * W / (vals.length - 1)).toFixed(1)} ${Hh}Z`, style: `fill:${degradado(svg, color, 0.28)};stroke:none` }, svg);
+  s('path', { d: d + `L${(fin * W / (vals.length - 1)).toFixed(1)} ${Hh}L${(ini * W / (vals.length - 1)).toFixed(1)} ${Hh}Z`, style: `fill:${degradado(svg, color, 0.14)};stroke:none` }, svg);
   s('path', { d, fill: 'none', 'stroke-width': 1.75, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', style: `stroke:var(${color})`, 'vector-effect': 'non-scaling-stroke' }, svg);
   return svg;
 }
