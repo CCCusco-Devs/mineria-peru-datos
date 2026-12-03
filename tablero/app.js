@@ -345,7 +345,7 @@ function tabProduccion(panel, D) {
   const filtros = h('div', { class: 'filters' },
     campo('Mineral', selector(minerales.map(m => [m, tc(m)]), st.mineral, v => { st.mineral = v; update(); })),
     campo('Titulares: año', selector(anios.slice().reverse().map(a => [a, parcial(a)]), st.anio, v => { st.anio = v; update(); })));
-  const nota = 'Solo etapa concentración, la que suma el Boletín Estadístico Minero; no sumes etapas distintas. Cifras ajustadas al 27-ene-2025 (2023), 28-oct-2025 (2024) y 28-oct-2026 (2025 y 2026); los archivos de 2006 a 2022 no traen fecha de corte. Hasta 2019 MINEM publica un Excel por mineral, y el hierro de 2006 a 2013 viene en toneladas largas finas (aquí convertido a TMF).';
+  const nota = 'Solo etapa concentración, la que suma el Boletín Estadístico Minero; no sumes etapas distintas. Cifras ajustadas al 27-ene-2025 (2023), 28-oct-2025 (2024) y 28-oct-2026 (2025 y 2026); los archivos de 2001 a 2022 no traen fecha de corte. Hasta 2019 MINEM publica un Excel por mineral, y el hierro de 2001 a 2013 viene en toneladas largas finas (aquí convertido a TMF). El oro de 2001-2004 y 2015-2019 incluye la estimación de productores artesanales por región, que MINEM suma al total nacional.';
   const c1 = card(panel, { title: '', sub: '', nota, descarga: descargaCsv('produccion_metalica_mensual.csv', true) });
   const c3 = card(panel, { title: '', sub: '', nota: 'Serie nacional de los Anuarios Estadísticos de Minería, sin detalle por titular. Los años sin dato en la fuente aparecen como hueco. El oro y la plata van en kilos aquí, y en gramos y kilos finos en la serie mensual.', descarga: descargaCsv('produccion_metalica_nacional_anual.csv') });
   const c2 = card(panel, { title: '', sub: '', nota: 'Los titulares que son personas naturales aparecen tal como los publica MINEM.' });
@@ -449,7 +449,7 @@ function tabCanon(panel, D) {
 function tabSunat(panel, D) {
   const S = D.sunat;
   const c = card(panel, { title: 'Recaudación de la minería metálica', sub: 'millones de S/ por año · SUNAT, tributos internos',
-    nota: 'Actividad declarada por los contribuyentes en su RUC (CIIU Rev. 3 códigos 1310 y 1320). Queda por debajo de lo que muestra el Boletín Estadístico Minero y no sabemos aún por qué. Los montos están en soles; el Excel de SUNAT los muestra en miles.',
+    nota: 'Actividad declarada por los contribuyentes en su RUC (CIIU Rev. 3 códigos 1310 y 1320). Queda por debajo del Boletín Estadístico Minero; si se suma el código 1429 (otras minas y canteras) se acerca a menos de 1.5% de diferencia, pero MINEM no documenta qué códigos usa. Los montos están en soles; el Excel de SUNAT los muestra en miles.',
     descarga: descargaCsv('recaudacion_sunat_a22.csv', true) });
   function update() {
     const series = sunatSeries(D);

@@ -1,11 +1,11 @@
 ﻿archivo_csv,tabla,columna,descripcion,unidad,valores_posibles
-produccion_metalica_mensual.csv,produccion,anio,Año.,,2006 | 2007 | 2008 | 2009 | 2010 | 2011 | 2012 | 2013 | 2014 | 2015 | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026
+produccion_metalica_mensual.csv,produccion,anio,Año.,,
 produccion_metalica_mensual.csv,produccion,mes,Mes (1 a 12).,,1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
 produccion_metalica_mensual.csv,produccion,mineral,Mineral producido.,,ARSÉNICO | BISMUTO | CADMIO | COBRE | ESTAÑO | HIERRO | MAGNESIO | MANGANESO | MOLIBDENO | ORO | PLATA | PLOMO | SELENIO | TUNGSTENO | ZINC
 produccion_metalica_mensual.csv,produccion,unidad,Unidad de medida de valor.,,Grs.f. | Kg.f. | TLF | TMF
 produccion_metalica_mensual.csv,produccion,etapa,"Etapa: CONCENTRACIÓN, FUNDICIÓN o REFINACIÓN.",,CONCENTRACIÓN | FUNDICIÓN | REFINACIÓN
-produccion_metalica_mensual.csv,produccion,proceso,"Proceso de producción (flotación, lixiviación, gravimetría, etc.).",,FLOTACIÓN | GRAVIMETRÍA | LIXIVIACIÓN
-produccion_metalica_mensual.csv,produccion,estrato,"Estrato del productor: régimen general, pequeño productor o artesanal.",,GRAN Y MEDIANA MINERÍA | PEQUEÑO PRODUCTOR MINERO | PRODUCTOR MINERO ARTESANAL | RÉGIMEN GENERAL
+produccion_metalica_mensual.csv,produccion,proceso,"Proceso de producción (flotación, lixiviación, gravimetría, etc.).",,FLOTACIÓN | FLOTACIÓN / GRAVIMETRÍA | GRAVIMETRÍA | LIXIVIACIÓN | PRECIPITACIÓN
+produccion_metalica_mensual.csv,produccion,estrato,"Estrato del productor: régimen general, pequeño productor o artesanal.",,GRAN MINERÍA | GRAN Y MEDIANA MINERÍA | MEDIANA MINERÍA | MINERÍA ARTESANAL | PEQUEÑA MINERÍA | PEQUEÑO PRODUCTOR MINERO | PRODUCTOR MINERO ARTESANAL | RÉGIMEN GENERAL
 produccion_metalica_mensual.csv,produccion,ruc,"RUC asignado al titular por coincidencia de nombre con el padrón de SUNAT (niveles 1 y 2, un solo candidato activo). Aproximación, no dato oficial; ver cruce_nombre_ruc.",,
 produccion_metalica_mensual.csv,produccion,titular_fuente,Titular tal como lo escribe MINEM.,,
 produccion_metalica_mensual.csv,produccion,unidad_minera,Unidad minera tal como la escribe MINEM.,,
@@ -14,9 +14,21 @@ produccion_metalica_mensual.csv,produccion,provincia,Provincia.,,
 produccion_metalica_mensual.csv,produccion,distrito,Distrito.,,
 produccion_metalica_mensual.csv,produccion,valor,Cantidad producida en el mes.,según columna unidad,
 produccion_metalica_mensual.csv,produccion,fila_excel,Fila del Excel original de donde sale el dato (trazabilidad).,,
-produccion_metalica_mensual.csv,produccion,archivo_interno,"Excel dentro del archivo original (en 2006-2019, uno por mineral: AAAA/MINERAL.xlsx).",,
+produccion_metalica_mensual.csv,produccion,archivo_interno,"Excel dentro del archivo original (en 2001-2019, uno por mineral: AAAA/MINERAL.xls o .xlsx).",,
 produccion_metalica_mensual.csv,produccion,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
 produccion_metalica_mensual.csv,produccion,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
+produccion_oro_artesanal_region.csv,produccion_artesanal_region,anio,Año.,,2001 | 2002 | 2003 | 2004 | 2015 | 2016 | 2017 | 2018 | 2019
+produccion_oro_artesanal_region.csv,produccion_artesanal_region,mes,Mes (1 a 12).,,1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
+produccion_oro_artesanal_region.csv,produccion_artesanal_region,mineral,Siempre ORO.,,ORO
+produccion_oro_artesanal_region.csv,produccion_artesanal_region,unidad,Grs.f. (gramos finos).,,Grs.f.
+produccion_oro_artesanal_region.csv,produccion_artesanal_region,grupo_region,"Agrupación regional de MINEM: MADRE DE DIOS, PUNO, SUR MEDIO, COSTA NORTE.",,COSTA NORTE | MADRE DE DIOS | PUNO | SUR MEDIO
+produccion_oro_artesanal_region.csv,produccion_artesanal_region,zona,"Zona o departamento principal del grupo, como lo escribe MINEM.",,"AREQUIPA | ICA, NAZCA, AREQUIPA | LIBERTAD, PATAZ | M.D.D. | PIURA | PUNO"
+produccion_oro_artesanal_region.csv,produccion_artesanal_region,departamento,"Departamento, o REGIONAL si el grupo reúne varios.",,MADRE DE DIOS | REGIONAL
+produccion_oro_artesanal_region.csv,produccion_artesanal_region,valor,Gramos finos producidos en el mes.,Grs.f.,
+produccion_oro_artesanal_region.csv,produccion_artesanal_region,fila_excel,Fila del Excel original.,,
+produccion_oro_artesanal_region.csv,produccion_artesanal_region,archivo_interno,Excel de oro de ese año dentro del 7z.,,2001/ORO.xls | 2002/ORO.xls | 2003/ORO.xls | 2004/ORO.xls | 2015/ORO.xlsX | 2016/ORO.xlsX | 2017/ORO.xlsx | 2018/ORO.xlsx | 2019/ORO.xlsx
+produccion_oro_artesanal_region.csv,produccion_artesanal_region,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
+produccion_oro_artesanal_region.csv,produccion_artesanal_region,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
 produccion_metalica_nacional_anual.csv,produccion_nacional_anual,anio,Año.,,
 produccion_metalica_nacional_anual.csv,produccion_nacional_anual,mineral,Mineral.,,CADMIO | COBRE | ESTAÑO | HIERRO | MOLIBDENO | ORO | PLATA | PLOMO | ZINC
 produccion_metalica_nacional_anual.csv,produccion_nacional_anual,unidad,Unidad de medida (TMF o KG).,,KG | TMF

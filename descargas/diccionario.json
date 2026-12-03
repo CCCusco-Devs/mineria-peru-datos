@@ -4,16 +4,16 @@
  "tablas": {
   "produccion": {
    "archivo_csv": "produccion_metalica_mensual.csv",
-   "descripcion": "Producción minera metálica mensual por titular y unidad minera, 2006 a setiembre de 2026.",
+   "descripcion": "Producción minera metálica mensual por titular y unidad minera, 2001 a setiembre de 2026.",
    "una_fila_es": "una fila por mineral, etapa, proceso, estrato, unidad minera y mes",
-   "filas": 188250,
+   "filas": 210798,
    "advertencias": [
     "Nunca sumes etapas distintas: el Boletín Estadístico Minero solo suma etapa = CONCENTRACIÓN.",
     "Las unidades dependen del mineral (columna unidad): TMF, Grs.f. (oro) y Kg.f. (plata). No mezcles minerales sin convertir.",
-    "El hierro de 2006 a 2013 viene en TLF (toneladas largas finas; 1 TLF = 1.016047 TMF) y desde 2014 en TMF. Se guardó tal cual: convierte antes de comparar años. La serie nacional anual rotula esos años como TMF pero sus cifras coinciden con las TLF (SIN CONFIRMAR cuál es la unidad real).",
-    "2006 a 2019 vienen de un Excel por mineral (archivo_interno lo indica); 2020 en adelante, de un solo Excel por año. Los nombres de etapa, proceso, estrato y departamento se unificaron al estilo de 2020+ (p. ej. REFINERÍA pasó a REFINACIÓN). Hasta 2019 el estrato se llama GRAN Y MEDIANA MINERÍA; desde 2020, RÉGIMEN GENERAL: puede ser lo mismo, pero no se fusionaron.",
-    "Se omitió el bloque informativo de 'productores artesanales' agrupados por región que traen los Excel de oro de 2015 a 2019 (no son titulares; sumarlo no cuadra con la serie nacional).",
-    "Frente a la serie nacional (concentración): 2006 a 2011 coincide exactamente en todos los minerales. El oro difiere desde 2012: +5.1% a +7.8% en 2012-2014, -2.0% a -10.1% en 2015-2018 y entre +0.2% y +3.4% en 2019-2022; la plata, +0.7% a +4.1% en 2012-2019 y -1.2% a -1.6% en 2020-2021; cobre, plomo y zinc, 1.6% o menos; hierro 2007 -1.6% y +1.6% a +4.8% en 2017-2019. Causa SIN CONFIRMAR.",
+    "El hierro de 2001 a 2013 viene en TLF (toneladas largas finas; 1 TLF = 1.016047 TMF) y desde 2014 en TMF (los archivos de 2003 a 2005 dicen TMF en su título, pero la serie nacional de MINEM los multiplica por 1.016047, es decir, los trata como largas, y no hay corte entre 2002 y 2003; por eso se rotularon TLF). Se guardó tal cual: convierte antes de comparar años. VERIFICADO: el boletín de MINEM de julio de 2009 rotula el hierro como TML (toneladas métricas largas) y sus cifras de enero-julio de 2008 (3,032,795) y 2009 (2,502,618) coinciden con estos archivos; la serie nacional anual rotula esos años como TMF pero sus cifras son las mismas, es decir, también largas.",
+    "2001 a 2019 vienen de un Excel por mineral (archivo_interno lo indica); 2020 en adelante, de un solo Excel por año. 2001 a 2005 usan un formato antiguo en árbol (etapa, proceso, estrato, empresa y unidad con subtotales): se leyeron las filas de unidad y se comprobó que la suma de cada etapa cuadra con el total del propio archivo. En esos años el estrato se llama GRAN, MEDIANA y PEQUEÑA MINERÍA (2001-2003), GRAN Y MEDIANA MINERÍA (2004-2005) y MINERÍA ARTESANAL; 'CONCENTRACIÓN E HIDROMETALURGIA' pasó a CONCENTRACIÓN y 'FUNDICIÓN / REFINACIÓN' del estaño a REFINACIÓN. Los nombres de etapa, proceso, estrato y departamento se unificaron al estilo de 2020+ (p. ej. REFINERÍA pasó a REFINACIÓN). Hasta 2019 el estrato se llama GRAN Y MEDIANA MINERÍA; desde 2020, RÉGIMEN GENERAL: puede ser lo mismo, pero no se fusionaron.",
+    "El bloque de 'productores artesanales' agrupados por región que traen los Excel de oro de 2015 a 2019 (sin titular) NO está en esta tabla: está en produccion_artesanal_region. La misma estimación por región aparece en 2001 a 2004 (otro formato) y también está en esa tabla. De 2005 a 2014 MINEM la lista dentro de los titulares como una fila con titular 'MADRE DE DIOS' y unidad 'M.D.D.' (gramos de oro, unos 8 a 22 millones al año): NO es una empresa, es el agregado estimado de Madre de Dios, y se dejó en esta tabla porque la serie nacional lo incluye. El boletín de MINEM de setiembre de 2017 suma ese bloque al oro nacional (VERIFICADO: concentración + bloque da 12,369,240 g en setiembre de 2016, igual al boletín). Para comparar con el oro nacional de esos años suma las dos tablas.",
+    "Frente a la serie nacional (concentración): 2001 a 2011 coincide exactamente en todos los minerales (el oro, sumando el bloque artesanal; plata 2005 -0.39%, plomo 2005 -0.007%). Desde 2012 hay diferencias: oro +5.1% a +7.8% en 2012-2014 (por titular mayor) y, ya sin contar el bloque artesanal, -2.0% a -10.1% en 2015-2018; plata +0.7% a +4.1% en 2012-2019; cobre, plomo y zinc, 1.6% o menos; hierro 2007 -1.6% y +1.6% a +4.8% en 2017-2019. La serie nacional que MINEM publica hoy es una edición revisada: el boletín de setiembre de 2017 coincide exacto con estos archivos en plata, plomo, hierro y estaño de 2016 y 2017, de modo que los Excel por titular reflejan lo publicado entonces y las diferencias vienen de revisiones posteriores (SIN CONFIRMAR por MINEM).",
     "Los titulares sin RUC no están en el padrón con ese nombre (sobre todo personas naturales): ruc vacío no significa que no exista.",
     "Cada año viene de un archivo distinto de MINEM, con encabezados y unidades escritas distinto; se unificaron (p. ej. 'GR. FINOS', 'g FINOS' y 'Grs.f.' son la misma unidad). Los archivos de 2020, 2021 y 2022 no traen fecha de corte (fecha_corte vacía).",
     "Comparado con la serie nacional anual (Anuarios): zinc, plomo, hierro, estaño y molibdeno de 2020-2022 coinciden exactamente en concentración; cobre difiere 0.2% o menos; oro 0.2% a 3.4%; plata en 2020 y 2021 queda 1.2% a 1.6% por debajo (causa SIN CONFIRMAR).",
@@ -24,29 +24,7 @@
      "nombre": "anio",
      "descripcion": "Año.",
      "unidad": null,
-     "valores": [
-      2006,
-      2007,
-      2008,
-      2009,
-      2010,
-      2011,
-      2012,
-      2013,
-      2014,
-      2015,
-      2016,
-      2017,
-      2018,
-      2019,
-      2020,
-      2021,
-      2022,
-      2023,
-      2024,
-      2025,
-      2026
-     ]
+     "valores": null
     },
     {
      "nombre": "mes",
@@ -116,8 +94,10 @@
      "unidad": null,
      "valores": [
       "FLOTACIÓN",
+      "FLOTACIÓN / GRAVIMETRÍA",
       "GRAVIMETRÍA",
-      "LIXIVIACIÓN"
+      "LIXIVIACIÓN",
+      "PRECIPITACIÓN"
      ]
     },
     {
@@ -125,7 +105,11 @@
      "descripcion": "Estrato del productor: régimen general, pequeño productor o artesanal.",
      "unidad": null,
      "valores": [
+      "GRAN MINERÍA",
       "GRAN Y MEDIANA MINERÍA",
+      "MEDIANA MINERÍA",
+      "MINERÍA ARTESANAL",
+      "PEQUEÑA MINERÍA",
       "PEQUEÑO PRODUCTOR MINERO",
       "PRODUCTOR MINERO ARTESANAL",
       "RÉGIMEN GENERAL"
@@ -201,9 +185,147 @@
     },
     {
      "nombre": "archivo_interno",
-     "descripcion": "Excel dentro del archivo original (en 2006-2019, uno por mineral: AAAA/MINERAL.xlsx).",
+     "descripcion": "Excel dentro del archivo original (en 2001-2019, uno por mineral: AAAA/MINERAL.xls o .xlsx).",
      "unidad": null,
      "valores": null
+    },
+    {
+     "nombre": "fecha_corte",
+     "descripcion": "Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_descarga",
+     "descripcion": "Fecha en que se bajó el archivo original (AAAA-MM-DD).",
+     "unidad": null,
+     "valores": null
+    }
+   ]
+  },
+  "produccion_artesanal_region": {
+   "archivo_csv": "produccion_oro_artesanal_region.csv",
+   "descripcion": "Oro de productores artesanales agrupados por región (2001-2004 y 2015-2019), mensual. Sin titular: MINEM solo lo publica por región.",
+   "una_fila_es": "una fila por año, mes y grupo de región",
+   "filas": 360,
+   "advertencias": [
+    "Es estimación agrupada de MINEM, no datos por titular. Está en gramos finos, igual que produccion.",
+    "No sumar con produccion.estrato = 'PRODUCTOR MINERO ARTESANAL': son cosas distintas (aquel estrato sí tiene titular).",
+    "Para reproducir el oro nacional publicado por MINEM en 2001-2004 (exacto) y 2015-2019 (el boletín de 2017 coincide; la serie revisada de hoy queda más abajo) hay que sumar la concentración de produccion más esta tabla (ver advertencias de produccion).",
+    "Los grupos 'SUR MEDIO' y 'COSTA NORTE' agrupan varios departamentos (departamento = REGIONAL). En 2003 y 2004 solo viene Madre de Dios."
+   ],
+   "columnas": [
+    {
+     "nombre": "anio",
+     "descripcion": "Año.",
+     "unidad": null,
+     "valores": [
+      2001,
+      2002,
+      2003,
+      2004,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019
+     ]
+    },
+    {
+     "nombre": "mes",
+     "descripcion": "Mes (1 a 12).",
+     "unidad": null,
+     "valores": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ]
+    },
+    {
+     "nombre": "mineral",
+     "descripcion": "Siempre ORO.",
+     "unidad": null,
+     "valores": [
+      "ORO"
+     ]
+    },
+    {
+     "nombre": "unidad",
+     "descripcion": "Grs.f. (gramos finos).",
+     "unidad": null,
+     "valores": [
+      "Grs.f."
+     ]
+    },
+    {
+     "nombre": "grupo_region",
+     "descripcion": "Agrupación regional de MINEM: MADRE DE DIOS, PUNO, SUR MEDIO, COSTA NORTE.",
+     "unidad": null,
+     "valores": [
+      "COSTA NORTE",
+      "MADRE DE DIOS",
+      "PUNO",
+      "SUR MEDIO"
+     ]
+    },
+    {
+     "nombre": "zona",
+     "descripcion": "Zona o departamento principal del grupo, como lo escribe MINEM.",
+     "unidad": null,
+     "valores": [
+      "AREQUIPA",
+      "ICA, NAZCA, AREQUIPA",
+      "LIBERTAD, PATAZ",
+      "M.D.D.",
+      "PIURA",
+      "PUNO"
+     ]
+    },
+    {
+     "nombre": "departamento",
+     "descripcion": "Departamento, o REGIONAL si el grupo reúne varios.",
+     "unidad": null,
+     "valores": [
+      "MADRE DE DIOS",
+      "REGIONAL"
+     ]
+    },
+    {
+     "nombre": "valor",
+     "descripcion": "Gramos finos producidos en el mes.",
+     "unidad": "Grs.f.",
+     "valores": null
+    },
+    {
+     "nombre": "fila_excel",
+     "descripcion": "Fila del Excel original.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "archivo_interno",
+     "descripcion": "Excel de oro de ese año dentro del 7z.",
+     "unidad": null,
+     "valores": [
+      "2001/ORO.xls",
+      "2002/ORO.xls",
+      "2003/ORO.xls",
+      "2004/ORO.xls",
+      "2015/ORO.xlsX",
+      "2016/ORO.xlsX",
+      "2017/ORO.xlsx",
+      "2018/ORO.xlsx",
+      "2019/ORO.xlsx"
+     ]
     },
     {
      "nombre": "fecha_corte",
@@ -296,7 +418,7 @@
    "advertencias": [
     "Unidad siempre toneladas métricas.",
     "Cubre 2020 a setiembre de 2026. En 2020 la mitad de las filas (368 de 736 de no metálica) traen una unidad_minera de relleno ('SEÑOR DE LOS MILAGROS 8') sin relación con el titular ni la ubicación; sus cifras mensuales son distintas y complementarias, así que son datos reales, pero no sirven para agrupar por unidad minera en 2020.",
-    "Frente al boletín de agosto de 2025, el carbón bituminoso de enero a julio es mayor; causa SIN CONFIRMAR (probable revisión posterior)."
+    "Frente al boletín de agosto de 2025, el carbón bituminoso de enero a julio es mayor (46,664 frente a 34,569 TM en enero-agosto). Contra ese mismo boletín, 2024 coincide exacto en antracita (90,593) y bituminoso (57,517) y agosto de 2025 también: la diferencia está solo en los meses preliminares de 2025, coherente con una revisión posterior (SIN CONFIRMAR por MINEM)."
    ],
    "columnas": [
     {
@@ -731,7 +853,7 @@
    "una_fila_es": "una fila por serie BCRP y mes",
    "filas": 1770,
    "advertencias": [
-    "Frente al boletín de agosto de 2025, el total de enero a julio de 2025 es 4.4% mayor (plomo 30%); causa SIN CONFIRMAR (probables revisiones)."
+    "Frente al boletín de agosto de 2025, el total de enero a julio de 2025 es 4.4% mayor (plomo 30%). Contra la tabla 6 del mismo boletín, 2015 a 2022 coincide exacto en todos los metales; las diferencias aparecen en 2023 (hasta 5.6%) y crecen en 2024 (hasta 4.0%) y 2025: son mayores mientras más reciente el dato, como pasa con cifras preliminares que se revisan después (causa SIN CONFIRMAR por BCRP)."
    ],
    "columnas": [
     {
@@ -1203,7 +1325,7 @@
    "filas": 679272,
    "advertencias": [
     "Montos en SOLES (el Excel los muestra en miles por su formato). Suma 2024 = S/137,875 M frente a S/137,881 M del cuadro A6 de SUNAT.",
-    "Minería metálica = CIIU 1310 y 1320. Queda por debajo del boletín (2024: 14,497 frente a 14,871 millones); motivo SIN CONFIRMAR.",
+    "Minería metálica aquí = CIIU 1310 y 1320, que queda por debajo del boletín (2024: 14,497 frente a 14,871 millones). Hallazgo empírico: sumando también el CIIU 1429 (otras minas y canteras n.c.p.) el total queda entre +0.5% y +1.4% sobre el boletín en cada año de 2015 a 2024; MINEM no documenta qué clasificación usa (SIN CONFIRMAR). La minería no metálica del boletín no se reproduce con ningún grupo de códigos 10xx a 14xx.",
     "La actividad es la que el contribuyente declara en el RUC."
    ],
    "columnas": [
@@ -1523,7 +1645,7 @@
    "archivo_csv": "cruce_nombre_ruc.csv",
    "descripcion": "Cómo se asignó cada RUC a cada nombre de titular.",
    "una_fila_es": "una fila por RUC, nombre y fuente",
-   "filas": 4843,
+   "filas": 4853,
    "advertencias": [
     "Solo niveles 1 (exacto) y 2 (con abreviaturas) reciben RUC. confirmado = 1 si una persona lo revisó."
    ],
