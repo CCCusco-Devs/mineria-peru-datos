@@ -6,7 +6,7 @@ Uso (desde la raíz del repositorio del portal, es decir la carpeta portal/ del 
 Los archivos de más de 25 MB no van en el sitio: se enlazan desde un Release de GitHub.
 """
 import html
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 import pandas as pd
@@ -81,7 +81,7 @@ def main():
 <title>Descargas y notas · Minería del Perú</title>
 <meta name="description" content="Series de producción, inversión, empleo, exportaciones, recaudación, transferencias y catastro minero del Perú en CSV completos.">
 <script>try{{document.documentElement.dataset.tema=localStorage.getItem('tema2')||'claro'}}catch(e){{}}</script>
-<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="estilo.css?v={datetime.now():%Y%m%d%H%M}">
 <style>{CSS}</style></head><body>
 <div class="app">
 <header class="barra">

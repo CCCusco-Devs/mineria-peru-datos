@@ -598,7 +598,7 @@ const icono = k => { const v = s('svg', { viewBox: '0 0 24 24', fill: 'none', st
 
 (async function () {
   let D;
-  try { D = await (await fetch('datos.json')).json(); }
+  try { D = await (await fetch('datos.json', { cache: 'no-cache' })).json(); }
   catch (e) { document.getElementById('sub').textContent = 'No se pudieron cargar los datos.'; return; }
   document.getElementById('sub').textContent = `Datos al ${D.generado} · MINEM, BCRP, MEF y SUNAT`;
   const bTema = document.getElementById('tema'), raiz = document.documentElement;
