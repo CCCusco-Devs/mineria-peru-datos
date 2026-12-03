@@ -523,27 +523,28 @@ function kpis(D, el, ir) {
   const c1 = sumaPeriodo(P.fechas, cu.valores, pa, pm), c0 = sumaPeriodo(P.fechas, cu.valores, pa - 1, pm);
   const T = D.transferencias, cs = canonSeries(D, 'TODOS', 'TODOS'), tot = i => cs.series.reduce((a, x) => a + x.values[i], 0);
   const ca = cs.anios.length - 1 - (T.ultimo_mes < 12 ? 1 : 0), canon1 = tot(ca), canon0 = tot(ca - 1);
-  const t = (id, l, v, a, b, ref, serie, color) => h('button', { class: 'tile', type: 'button', onclick: () => ir(id), 'aria-label': `${l}: ${v}. Ver detalle` },
+  const t = (id, l, v, a, b, ref, serie, color, acento) => h('button', { class: 'tile', type: 'button', style: `--acento:var(${acento})`, onclick: () => ir(id), 'aria-label': `${l}: ${v}. Ver detalle` },
     h('span', { class: 'l', text: l }), h('span', { class: 'v', text: v }),
     h('span', { class: 'd' }, h('b', { class: 'pill' + (a >= b ? '' : ' baja'), text: varPct(a, b) }), ' ' + ref),
     serie ? spark(serie, color || '--s1') : null);
   const ult24 = a => a.slice(-25);
   const inv = invSeries(D, 'TODOS', 0), invTot = inv.anios.map((_, i) => inv.series.reduce((q, x) => q + x.values[i], 0));  // el último año es parcial: no entra al minigráfico
   el.replaceChildren(
-    t('precios', `Precio del cobre, ${mesLargo(D.precios.fechas[pu])}`, `¢US$ ${num(pc[pu], 1)}/lb`, pc[pu], pc[pu - 12], `frente a ${mesLargo(D.precios.fechas[pu - 12])}`, ult24(pc)),
-    t('produccion', `Producción de cobre ene–${MES[pm - 1]} ${pa}`, num(c1 / 1e3, 0) + ' mil TMF', c1, c0, `frente al mismo periodo de ${pa - 1}`, ult24(cu.valores.map(v => v))),
-    t('precios', `Exportaciones mineras ene–${MES[mU - 1]} ${aU}`, 'US$ ' + compact(e1 * 1e6), e1, e0, `frente al mismo periodo de ${aU - 1}`, ult24(et)),
-    t('inversion', `Inversión minera ene–${MES[+I.ultimo_mes.split('-')[1] - 1]} ${iA}`, 'US$ ' + compact(i1), i1, i0, `frente a ${+iA - 1}`, invTot.slice(-12, -1)),
-    t('empleo', `Empleo minero directo, ${mesLargo(Em.fechas[eu])}`, num(w1), w1, w0, `frente a ${mesLargo(Em.fechas[eu - 12])}`, ult24(et2)),
-    t('canon', `Canon y regalías ${cs.anios[ca]}`, 'S/ ' + compact(canon1 * 1e6), canon1, canon0, `frente a ${cs.anios[ca - 1]}`, cs.anios.slice(0, ca + 1).map((_, i) => tot(i)).slice(-12)));
+    t('precios', `Precio del cobre, ${mesLargo(D.precios.fechas[pu])}`, `¢US$ ${num(pc[pu], 1)}/lb`, pc[pu], pc[pu - 12], `frente a ${mesLargo(D.precios.fechas[pu - 12])}`, ult24(pc), undefined, '--s1'),
+    t('produccion', `Producción de cobre ene–${MES[pm - 1]} ${pa}`, num(c1 / 1e3, 0) + ' mil TMF', c1, c0, `frente al mismo periodo de ${pa - 1}`, ult24(cu.valores.map(v => v)), undefined, '--s2'),
+    t('precios', `Exportaciones mineras ene–${MES[mU - 1]} ${aU}`, 'US$ ' + compact(e1 * 1e6), e1, e0, `frente al mismo periodo de ${aU - 1}`, ult24(et), undefined, '--s3'),
+    t('inversion', `Inversión minera ene–${MES[+I.ultimo_mes.split('-')[1] - 1]} ${iA}`, 'US$ ' + compact(i1), i1, i0, `frente a ${+iA - 1}`, invTot.slice(-12, -1), undefined, '--s4'),
+    t('empleo', `Empleo minero directo, ${mesLargo(Em.fechas[eu])}`, num(w1), w1, w0, `frente a ${mesLargo(Em.fechas[eu - 12])}`, ult24(et2), undefined, '--s5'),
+    t('canon', `Canon y regalías ${cs.anios[ca]}`, 'S/ ' + compact(canon1 * 1e6), canon1, canon0, `frente a ${cs.anios[ca - 1]}`, cs.anios.slice(0, ca + 1).map((_, i) => tot(i)).slice(-12), undefined, '--s6'));
 }
 
 // ---------- resumen: todo lo principal en una pantalla ----------
 function tabResumen(panel, D, ir) {
-  const g = h('div', { class: 'grid2' });
-  panel.append(g);
-  const mk = (id, ...r) => card(g, { title: '', sub: '', ver: () => ir(id) });
-  const cPre = mk('precios'), cPro = mk('produccion'), cExp = mk('precios'), cTop = mk('produccion'), cInv = mk('inversion'), cEmp = mk('empleo'), cCan = mk('canon'), cSun = mk('sunat');
+  const grupo = nombre => { const g = h('div', { class: 'grid2' }); panel.append(h('h2', { class: 'grupo', text: nombre }), g); return g; };
+  const gMer = grupo('Mercado'), gPro = grupo('Producción'), gAct = grupo('Actividad'), gFis = grupo('Ingresos para el Estado');
+  const mk = (g, id) => card(g, { title: '', sub: '', ver: () => ir(id) });
+  const cPre = mk(gMer, 'precios'), cExp = mk(gMer, 'precios'), cPro = mk(gPro, 'produccion'), cTop = mk(gPro, 'produccion'),
+    cInv = mk(gAct, 'inversion'), cEmp = mk(gAct, 'empleo'), cCan = mk(gFis, 'canon'), cSun = mk(gFis, 'sunat');
   const alt = 220;
   function update() {
     const [pl, pv] = recorte(D.precios.fechas, D.precios.valores.COBRE, 36);
