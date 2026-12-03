@@ -151,8 +151,8 @@ fuentes_y_cortes.csv,fuente_carga,fuente,Entidad que publica.,,BCRP | INGEMMET |
 fuentes_y_cortes.csv,fuente_carga,archivo,Nombre del archivo.,,
 fuentes_y_cortes.csv,fuente_carga,descripcion,Qué contiene.,,
 fuentes_y_cortes.csv,fuente_carga,origen,Dirección de donde se bajó.,,
-fuentes_y_cortes.csv,fuente_carga,fecha_corte,Fecha de corte normalizada (AAAA-MM-DD).,,2025-01-27 | 2025-10-28 | 2026-09-24 | 2026-10-21 | 2026-10-22 | 2026-10-28 | 2026-11-30 | 2026-12-01
-fuentes_y_cortes.csv,fuente_carga,fecha_corte_texto,Fecha de corte como la dice la fuente.,,2025-01-27 | 2025-09 (consultas del 12 al 29 de set-2025 según la hoja) | 2025-10-28 | 2026-10-28 | 2026-11-30 (según el nombre interno del archivo) | 2026-12-01 (según el nombre interno del archivo) | cada hoja tiene su propia fecha de corte (ver hoja Alertas) | fecha de publicación del archivo (Last-Modified) | fecha del .txt dentro del ZIP | nota al pie del Excel | por confirmar (hojas 2005 a 2025) | por confirmar (hojas 2015 a 2025)
-fuentes_y_cortes.csv,fuente_carga,fecha_descarga,Fecha de descarga.,,2026-11-30 | 2026-12-01
+fuentes_y_cortes.csv,fuente_carga,fecha_corte,Fecha de corte normalizada (AAAA-MM-DD).,,2025-01-27 | 2025-10-28 | 2026-09-24 | 2026-10-21 | 2026-10-22 | 2026-10-28 | 2026-11-30 | 2026-12-01 | 2026-12-03
+fuentes_y_cortes.csv,fuente_carga,fecha_corte_texto,Fecha de corte como la dice la fuente.,,2025-01-27 | 2025-09 (consultas del 12 al 29 de set-2025 según la hoja) | 2025-10-28 | 2026-10-28 | 2026-11-30 (según el nombre interno del archivo) | 2026-12-01 (según el nombre interno del archivo) | 2026-12-03 | cada hoja tiene su propia fecha de corte (ver hoja Alertas) | fecha de publicación del archivo (Last-Modified) | fecha del .txt dentro del ZIP | nota al pie del Excel | por confirmar (hojas 2005 a 2025) | por confirmar (hojas 2015 a 2025)
+fuentes_y_cortes.csv,fuente_carga,fecha_descarga,Fecha de descarga.,,2026-11-30 | 2026-12-01 | 2026-12-03
 fuentes_y_cortes.csv,fuente_carga,bytes,Tamaño.,bytes,
 fuentes_y_cortes.csv,fuente_carga,hash,Huella sha256.,,

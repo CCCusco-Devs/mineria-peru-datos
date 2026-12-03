@@ -1101,7 +1101,7 @@
    "archivo_csv": "transferencias_mineras_mef.csv",
    "descripcion": "Transferencias del MEF a gobiernos de recursos mineros (canon, regalías, vigencia) y de gas.",
    "una_fila_es": "una fila por línea del archivo anual del MEF (año, mes, ejecutora, recurso, grupo)",
-   "filas": 1424069,
+   "filas": 1424094,
    "advertencias": [
     "Para montos oficiales filtra grupo = 'RECURSOS AUTORIZADOS'; los demás grupos son intereses, rebajas y universidades.",
     "es_minero = 0 marca FOCAM (209) y canon gasífero-regalías (363): son de gas.",
@@ -1424,7 +1424,7 @@
    "archivo_csv": "catastro_minero_atributos.csv",
    "descripcion": "Derechos mineros del catastro de INGEMMET (zonas 17, 18 y 19), solo atributos.",
    "una_fila_es": "una fila por código de derecho (codigou)",
-   "filas": 68534,
+   "filas": 68586,
    "advertencias": [
     "Sin geometría. Hay fechas imposibles (hasta 1771), derechos sin titular y ubicaciones múltiples separadas por ' / '; se dejaron tal cual.",
     "hasdatum se guarda como texto en notación científica; su significado (probablemente hectáreas) está SIN CONFIRMAR.",
@@ -1645,7 +1645,7 @@
    "archivo_csv": "cruce_nombre_ruc.csv",
    "descripcion": "Cómo se asignó cada RUC a cada nombre de titular.",
    "una_fila_es": "una fila por RUC, nombre y fuente",
-   "filas": 4947,
+   "filas": 4949,
    "advertencias": [
     "Solo niveles 1 (exacto) y 2 (con abreviaturas) reciben RUC. confirmado = 1 si una persona lo revisó."
    ],
@@ -1697,7 +1697,7 @@
    "archivo_csv": "fuentes_y_cortes.csv",
    "descripcion": "Registro de cada archivo original usado.",
    "una_fila_es": "una fila por archivo original",
-   "filas": 61,
+   "filas": 84,
    "advertencias": [
     "La huella sha256 permite comprobar que el original no cambió."
    ],
@@ -1751,7 +1751,8 @@
       "2026-10-22",
       "2026-10-28",
       "2026-11-30",
-      "2026-12-01"
+      "2026-12-01",
+      "2026-12-03"
      ]
     },
     {
@@ -1765,6 +1766,7 @@
       "2026-10-28",
       "2026-11-30 (según el nombre interno del archivo)",
       "2026-12-01 (según el nombre interno del archivo)",
+      "2026-12-03",
       "cada hoja tiene su propia fecha de corte (ver hoja Alertas)",
       "fecha de publicación del archivo (Last-Modified)",
       "fecha del .txt dentro del ZIP",
@@ -1779,7 +1781,8 @@
      "unidad": null,
      "valores": [
       "2026-11-30",
-      "2026-12-01"
+      "2026-12-01",
+      "2026-12-03"
      ]
     },
     {

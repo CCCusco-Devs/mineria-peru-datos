@@ -21,9 +21,9 @@ LIMITE_MB = 25
 NOTAS = [
     ("Cifras que se revisan", "Las fuentes ajustan sus cifras con el tiempo. Cada archivo indica su fecha de corte cuando la fuente la trae; compara siempre con la fecha."),
     ("Producción: etapas", "La producción metálica trae ETAPA (concentración, fundición, refinación) y PROCESO como columnas. El Boletín Estadístico Minero solo suma concentración: no sumes etapas distintas."),
-    ("Producción: años y series", "La producción mensual por titular cubre 2001 a setiembre de 2026. Cada año viene de un archivo distinto de MINEM, con encabezados y unidades escritas de formas distintas (se unificaron); de 2001 a 2019 MINEM publica un Excel por mineral y de 2001 a 2022 los archivos no traen fecha de corte. El hierro de 2001 a 2013 está en TLF (toneladas largas finas, 1 TLF = 1.016047 TMF): conviértelo antes de compararlo con años posteriores. La serie nacional anual 1901-2022 viene de los Anuarios Estadísticos de Minería, sin detalle por titular; ahí el oro y la plata van en kilos. El oro de 2001-2004 y 2015-2019 trae aparte la estimación de productores artesanales por región (archivo de oro artesanal); de 2012 en adelante el oro y la plata por titular no coinciden del todo con la serie nacional revisada (ver el diccionario)."),
+    ("Producción: años y series", "La producción mensual por titular cubre 2001 a {PROD_HASTA}. Cada año viene de un archivo distinto de MINEM, con encabezados y unidades escritas de formas distintas (se unificaron); de 2001 a 2019 MINEM publica un Excel por mineral y de 2001 a 2022 los archivos no traen fecha de corte. El hierro de 2001 a 2013 está en TLF (toneladas largas finas, 1 TLF = 1.016047 TMF): conviértelo antes de compararlo con años posteriores. La serie nacional anual 1901-2022 viene de los Anuarios Estadísticos de Minería, sin detalle por titular; ahí el oro y la plata van en kilos. El oro de 2001-2004 y 2015-2019 trae aparte la estimación de productores artesanales por región (archivo de oro artesanal); de 2012 en adelante el oro y la plata por titular no coinciden del todo con la serie nacional revisada (ver el diccionario)."),
     ("Unidades", "Se guardan como vienen: TMF, gramos finos (oro) y kilos finos (plata). La recaudación de SUNAT (A22) está en soles; el Excel original la muestra en miles porque su formato divide el valor entre mil."),
-    ("Inversión", "La serie cambia de fuente en abril de 2009: hasta marzo de 2009 son declaraciones trimestrales de inversiones mayores a US$100,000. El archivo llega hasta agosto de 2026."),
+    ("Inversión", "La serie cambia de fuente en abril de 2009: hasta marzo de 2009 son declaraciones trimestrales de inversiones mayores a US$100,000. El archivo llega hasta {INV_HASTA}."),
     ("Exportaciones y precios (BCRP)", "Son precios de exportación, no cotizaciones LME ni LBMA. Frente al boletín de agosto de 2025, el valor total de exportaciones mineras de enero a julio de 2025 es 4.4% mayor (plomo 30%); lo probable es que sean revisiones posteriores, pero no está confirmado."),
     ("Transferencias (MEF)", "Filtra grupo = RECURSOS AUTORIZADOS para los montos oficiales; hay además intereses y rebajas. FOCAM y el canon gasífero están marcados con es_minero = 0 porque son de gas. La vigencia de minas aparece solo desde 2024."),
     ("RUC de los titulares", "Los RUC se asignaron comparando nombres con el padrón reducido de SUNAT, solo cuando hubo un único candidato activo (niveles 1 y 2). Es una aproximación, no un dato oficial: revisa cruce_nombre_ruc.csv. Los titulares sin coincidencia quedan sin RUC."),
@@ -89,6 +89,17 @@ function p(){b.textContent=r.dataset.tema==='claro'?'Tema oscuro':'Tema claro'}
 b.onclick=function(){r.dataset.tema=r.dataset.tema==='claro'?'oscuro':'claro';try{localStorage.setItem('tema2',r.dataset.tema)}catch(e){}p()};p()})()</script>"""
 
 
+MESES_TEXTO = "enero febrero marzo abril mayo junio julio agosto setiembre octubre noviembre diciembre".split()
+
+
+def hasta_texto(bloque):
+    """'setiembre de 2026' desde tablero/datos.json (produccion.ultimo_mes / inversion.ultimo_mes)."""
+    import json
+    d = json.loads((PORTAL / "tablero" / "datos.json").read_text(encoding="utf-8"))
+    anio, mes = d[bloque]["ultimo_mes"].split("-")
+    return f"{MESES_TEXTO[int(mes) - 1]} de {anio}"
+
+
 def tarjeta(r, filtrable):
     mb = float(r.megabytes)
     enlace = (f"https://github.com/{REPO}/releases/download/{ETIQUETA}/{r.archivo}" if mb > LIMITE_MB
@@ -116,7 +127,8 @@ def main():
         tarj = "\n".join(tarjeta(por[a], a in filtrables) for a in archivos if a in por)
         bloques.append(f"<h3 class='grupo grupo-t'>{html.escape(titulo)}</h3><div class='listado'>{tarj}</div>")
     filas = "\n".join(bloques)
-    notas = "\n".join(f"<details class='nota'><summary>{html.escape(t)}</summary><p>{html.escape(x)}</p></details>" for t, x in NOTAS)
+    notas_txt = [(t, x.replace("{PROD_HASTA}", hasta_texto("produccion")).replace("{INV_HASTA}", hasta_texto("inversion"))) for t, x in NOTAS]
+    notas = "\n".join(f"<details class='nota'><summary>{html.escape(t)}</summary><p>{html.escape(x)}</p></details>" for t, x in notas_txt)
     pagina = f"""<!doctype html>
 <html lang="es" data-tema="claro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Descargas y notas · Minería del Perú</title>
