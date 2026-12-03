@@ -41,6 +41,14 @@ function s(tag, attrs, parent) {
   if (parent) parent.append(e);
   return e;
 }
+let _gid = 0;
+function degradado(svg, color, a0 = 0.32) {
+  const id = 'dg' + (++_gid);
+  const g = s('linearGradient', { id, x1: 0, y1: 0, x2: 0, y2: 1 }, s('defs', {}, svg));
+  s('stop', { offset: '0%', 'stop-color': `var(${color})`, 'stop-opacity': a0 }, g);
+  s('stop', { offset: '100%', 'stop-color': `var(${color})`, 'stop-opacity': 0 }, g);
+  return `url(#${id})`;
+}
 function niceTicks(lo, hi, n) {
   const raw = (hi - lo) / n, p = 10 ** Math.floor(Math.log10(raw)), f = raw / p;
   const step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
@@ -150,7 +158,7 @@ function drawLine(c, o) {
       fin = i;
     });
     if (o.series.length === 1 && ini >= 0)
-      s('path', { d: d + `L${X(fin).toFixed(1)} ${Y(y0)}L${X(ini).toFixed(1)} ${Y(y0)}Z`, style: `fill:var(${se.color});fill-opacity:.1;stroke:none` }, svg);
+      s('path', { d: d + `L${X(fin).toFixed(1)} ${Y(y0)}L${X(ini).toFixed(1)} ${Y(y0)}Z`, style: `fill:${degradado(svg, se.color)};stroke:none` }, svg);
     s('path', { d, class: 'ln', style: `stroke:var(${se.color})` }, svg);
     if (fin >= 0) {
       s('circle', { cx: X(fin), cy: Y(se.values[fin]), r: 4, class: 'dot', style: `fill:var(${se.color})` }, svg);
@@ -265,6 +273,33 @@ function drawBars(c, o) {
     lista.append(fila);
   });
   box.append(lista);
+}
+
+// ---------- dona ----------
+function drawDonut(c, o) {
+  const box = c.box;
+  box.replaceChildren();
+  const tot = o.rows.reduce((a, r) => a + r.value, 0);
+  if (!(tot > 0)) { box.append(h('p', { class: 'vacio', text: 'Sin datos para esta selección.' })); return; }
+  const S = 200, R = 92, r0 = 64, cx = S / 2, cy = S / 2, hueco = 0.012;
+  const svg = s('svg', { viewBox: `0 0 ${S} ${S}`, width: S, height: S, role: 'img', 'aria-label': o.aria });
+  let ang = -Math.PI / 2;
+  const pt = (a, rad) => [cx + rad * Math.cos(a), cy + rad * Math.sin(a)];
+  const items = h('ul');
+  o.rows.forEach(r => {
+    const frac = r.value / tot, a0 = ang + hueco, a1 = ang + frac * Math.PI * 2 - hueco;
+    ang += frac * Math.PI * 2;
+    const [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R), [x2, y2] = pt(a1, r0), [x3, y3] = pt(a0, r0), g = a1 - a0 > Math.PI ? 1 : 0;
+    const path = s('path', { d: `M${x0} ${y0}A${R} ${R} 0 ${g} 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 ${g} 0 ${x3} ${y3}Z`, style: `fill:var(${r.color})` }, svg);
+    const li = h('li', {}, h('i', { style: `background:var(${r.color})` }), h('span', { text: r.name }),
+      h('span', { class: 'v', text: o.fmt(r.value) }), h('span', { class: 'p', text: (frac * 100).toFixed(1) + '%' }));
+    const ver = ev => showTip(ev.clientX, ev.clientY, r.name, [{ name: `${(frac * 100).toFixed(1)}% del total`, value: o.fmt(r.value) }]);
+    [path, li].forEach(e => { e.addEventListener('pointermove', ver); e.addEventListener('pointerleave', hideTip); });
+    items.append(li);
+  });
+  s('text', { x: cx, y: cy + 2, 'text-anchor': 'middle', class: 'cen-v' }, svg).textContent = o.centro;
+  s('text', { x: cx, y: cy + 20, 'text-anchor': 'middle', class: 'cen-l' }, svg).textContent = o.centroEtq;
+  box.append(h('div', { class: 'dona' }, svg, items));
 }
 
 // ---------- controles ----------
@@ -469,10 +504,11 @@ function sumaPeriodo(fechas, vals, anio, hasta) {
 }
 function spark(vals, color) {
   const v = vals.filter(x => x != null);
-  const W = 120, Hh = 30, lo = Math.min(...v), hi = Math.max(...v), r = hi - lo || 1;
+  const W = 120, Hh = 44, lo = Math.min(...v), hi = Math.max(...v), r = hi - lo || 1;
   const svg = s('svg', { viewBox: `0 0 ${W} ${Hh}`, width: '100%', height: Hh, 'aria-hidden': 'true', preserveAspectRatio: 'none', class: 'spark' });
-  let d = '';
-  vals.forEach((x, i) => { if (x == null) return; d += (d ? 'L' : 'M') + (i * W / (vals.length - 1)).toFixed(1) + ' ' + (Hh - 3 - (x - lo) / r * (Hh - 6)).toFixed(1); });
+  let d = '', ini = -1, fin = -1;
+  vals.forEach((x, i) => { if (x == null) return; if (ini < 0) ini = i; fin = i; d += (d ? 'L' : 'M') + (i * W / (vals.length - 1)).toFixed(1) + ' ' + (Hh - 3 - (x - lo) / r * (Hh - 6)).toFixed(1); });
+  s('path', { d: d + `L${(fin * W / (vals.length - 1)).toFixed(1)} ${Hh}L${(ini * W / (vals.length - 1)).toFixed(1)} ${Hh}Z`, style: `fill:${degradado(svg, color, 0.28)};stroke:none` }, svg);
   s('path', { d, fill: 'none', 'stroke-width': 1.75, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', style: `stroke:var(${color})`, 'vector-effect': 'non-scaling-stroke' }, svg);
   return svg;
 }
@@ -489,7 +525,7 @@ function kpis(D, el, ir) {
   const ca = cs.anios.length - 1 - (T.ultimo_mes < 12 ? 1 : 0), canon1 = tot(ca), canon0 = tot(ca - 1);
   const t = (id, l, v, a, b, ref, serie, color) => h('button', { class: 'tile', type: 'button', onclick: () => ir(id), 'aria-label': `${l}: ${v}. Ver detalle` },
     h('span', { class: 'l', text: l }), h('span', { class: 'v', text: v }),
-    h('span', { class: 'd' }, h('b', { class: a >= b ? '' : 'baja', text: varPct(a, b) }), ' ' + ref),
+    h('span', { class: 'd' }, h('b', { class: 'pill' + (a >= b ? '' : ' baja'), text: varPct(a, b) }), ' ' + ref),
     serie ? spark(serie, color || '--s1') : null);
   const ult24 = a => a.slice(-25);
   const inv = invSeries(D, 'TODOS', 0), invTot = inv.anios.map((_, i) => inv.series.reduce((q, x) => q + x.values[i], 0));  // el último año es parcial: no entra al minigráfico
@@ -507,7 +543,7 @@ function tabResumen(panel, D, ir) {
   const g = h('div', { class: 'grid2' });
   panel.append(g);
   const mk = (id, ...r) => card(g, { title: '', sub: '', ver: () => ir(id) });
-  const cPre = mk('precios'), cPro = mk('produccion'), cInv = mk('inversion'), cEmp = mk('empleo'), cCan = mk('canon'), cSun = mk('sunat');
+  const cPre = mk('precios'), cPro = mk('produccion'), cExp = mk('precios'), cTop = mk('produccion'), cInv = mk('inversion'), cEmp = mk('empleo'), cCan = mk('canon'), cSun = mk('sunat');
   const alt = 220;
   function update() {
     const [pl, pv] = recorte(D.precios.fechas, D.precios.valores.COBRE, 36);
@@ -516,6 +552,15 @@ function tabResumen(panel, D, ir) {
     const P = D.produccion, cu = P.minerales.COBRE;
     cPro.setTitle('Producción de cobre'); cPro.setSub(`${cu.unidad} por mes · MINEM · ${mesLargo(P.fechas[0])} a ${mesLargo(P.ultimo_mes)}`);
     cPro.render(() => drawLine(cPro, { labels: P.fechas, series: [{ name: 'Cobre', color: '--s1', values: cu.valores }], fmt: v => num(v), h: alt, aria: 'Producción mensual de cobre' }));
+    const ex = D.exportaciones, eu = ex.fechas[ex.fechas.length - 1], ea = +eu.split('-')[0], em = +eu.split('-')[1];
+    const porM = Object.keys(ex.valores).filter(k => k !== 'TOTAL MINEROS' && k !== 'RESTO DE MINEROS').map(k => [k, sumaPeriodo(ex.fechas, ex.valores[k], ea, em)]).sort((a, b) => b[1] - a[1]);
+    const grandes = porM.slice(0, 5), resto = porM.slice(5).reduce((a, x) => a + x[1], 0) + sumaPeriodo(ex.fechas, ex.valores['RESTO DE MINEROS'], ea, em);
+    const filasExp = [...grandes.map(([k, v], i) => ({ name: tc(k), value: v, color: '--s' + (i + 1) })), { name: 'Resto', value: resto, color: GRIS }];
+    cExp.setTitle('Exportaciones por mineral'); cExp.setSub(`US$ FOB · ene–${MES[em - 1]} ${ea} · BCRP`);
+    cExp.render(() => drawDonut(cExp, { rows: filasExp, fmt: v => 'US$ ' + compact(v * 1e6), centro: compact(filasExp.reduce((a, r) => a + r.value, 0) * 1e6), centroEtq: 'US$ exportados', aria: 'Reparto de las exportaciones mineras por mineral' }));
+    const Pq = D.produccion, anioT = Pq.ultimo_mes.slice(0, 4), topC = (Pq.minerales.COBRE.top[anioT] || []).slice(0, 7).map(([name, value]) => ({ name, value }));
+    cTop.setTitle(`Mayores titulares de cobre, ${anioT}`); cTop.setSub(`${Pq.minerales.COBRE.unidad} · ene–${MES[+Pq.ultimo_mes.slice(5) - 1]} · MINEM · top 7`);
+    cTop.render(() => drawBars(cTop, { rows: topC, fmt: v => num(v, 0), unidad: Pq.minerales.COBRE.unidad }));
     const inv = invSeries(D, 'TODOS', 10);
     cInv.setTitle('Inversión minera por rubro'); cInv.setSub('millones de US$ por año · últimos 10 años · MINEM');
     cInv.setLegend(inv.series.map(x => ({ name: x.name, color: x.color })), 'sq');
@@ -541,7 +586,12 @@ function tabResumen(panel, D, ir) {
   let D;
   try { D = await (await fetch('datos.json')).json(); }
   catch (e) { document.getElementById('sub').textContent = 'No se pudieron cargar los datos.'; return; }
-  document.getElementById('sub').textContent = `Datos al ${D.generado}. Elaboración propia a partir de fuentes públicas; no es una publicación oficial.`;
+  document.getElementById('sub').textContent = 'Estadísticas de MINEM, BCRP, MEF y SUNAT';
+  document.getElementById('fecha').lastElementChild.textContent = `Datos al ${D.generado}`;
+  const bTema = document.getElementById('tema'), raiz = document.documentElement;
+  const pintaTema = () => { bTema.textContent = raiz.dataset.tema === 'claro' ? 'Tema oscuro' : 'Tema claro'; document.querySelector('meta[name=theme-color]').content = raiz.dataset.tema === 'claro' ? '#f3f3f5' : '#09090b'; };
+  bTema.onclick = () => { raiz.dataset.tema = raiz.dataset.tema === 'claro' ? 'oscuro' : 'claro'; try { localStorage.setItem('tema', raiz.dataset.tema); } catch (e) {} pintaTema(); };
+  pintaTema();
   const secciones = [
     ['resumen', 'Resumen', tabResumen], ['precios', 'Precios y exportaciones', tabPrecios], ['produccion', 'Producción', tabProduccion],
     ['inversion', 'Inversión', tabInversion], ['empleo', 'Empleo', tabEmpleo],
@@ -570,6 +620,6 @@ function tabResumen(panel, D, ir) {
   const inicio = location.hash.slice(1);
   mostrar(secciones.some(([k]) => k === inicio) ? inicio : 'resumen');
   document.getElementById('pie').append(
-    'Fuentes: MINEM, BCRP, MEF, SUNAT. Cada serie con su fecha de corte está en el ', h('a', { href: '../descargas/catalogo.csv', text: 'catálogo' }),
+    'Elaboración propia a partir de fuentes públicas; no es una publicación oficial. Fuentes: MINEM, BCRP, MEF, SUNAT. Cada serie con su fecha de corte está en el ', h('a', { href: '../descargas/catalogo.csv', text: 'catálogo' }),
     '. ', h('a', { href: '../', text: 'Volver a las descargas' }), '.');
 })();
