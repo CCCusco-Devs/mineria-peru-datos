@@ -35,21 +35,51 @@ NOTAS = [
 
 CSS = """
 .lead{margin:0 0 10px;color:var(--ink2)}
-.aviso{margin:0 0 14px;padding:12px 14px;background:var(--raised);border:1px solid var(--line);border-radius:12px;font-size:.86rem;color:var(--ink2)}
-.cuerpo table{width:100%;border-collapse:collapse;font-size:.88rem}
-.cuerpo th,.cuerpo td{text-align:left;vertical-align:top;padding:11px 8px;border-bottom:1px solid var(--line)}
-.cuerpo tr:last-child td{border-bottom:0}
-.cuerpo th{font-family:var(--mono);font-size:.7rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
-td.num{white-space:nowrap;text-align:right;font-family:var(--mono);font-size:.8rem}
-.nombre{font-family:var(--mono);font-size:.82rem;font-weight:600;word-break:break-all}
-.fuente{color:var(--ink2);font-size:.78rem;margin-top:2px}
-.btn{display:inline-block;padding:6px 12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;text-decoration:none;white-space:nowrap;font-size:.8rem}
+.aviso{margin:0;padding:11px 14px;background:var(--raised);border:1px solid var(--line);border-radius:12px;font-size:.84rem;color:var(--ink2)}
+.medida-grid{display:grid;grid-template-columns:minmax(200px,1.4fr) repeat(2,minmax(110px,.6fr)) minmax(190px,1fr);gap:14px;align-items:end}
+.medida-grid .field select{width:100%}
+.dep{position:relative}
+.dep>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.86rem;color:var(--ink);font-family:inherit;text-transform:none;letter-spacing:0;font-weight:400}
+.dep>summary::-webkit-details-marker{display:none}
+.dep[open]>summary{border-color:var(--axis)}
+.dep-lista{position:absolute;z-index:9;left:0;right:0;top:calc(100% + 4px);max-height:260px;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.14);padding:6px;font-family:inherit;text-transform:none;letter-spacing:0}
+.dep-lista label{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:6px;font-size:.84rem;color:var(--ink);cursor:pointer}
+.dep-lista label:hover{background:var(--hover)}
+.dep-lista .limpiar{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:6px 8px 8px;margin-bottom:4px;color:var(--link);font:inherit;font-size:.8rem;cursor:pointer}
+.medida-pie{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.medida-pie b{font-family:var(--mono);font-size:.9rem;font-weight:600}
+.medida-pie .btn-negro{border:0;cursor:pointer}
+.medida-pie .btn-negro:disabled{opacity:.4;cursor:not-allowed}
+#med-msg{margin:10px 0 0;color:var(--ink2);font-size:.8rem;min-height:1.2em}
+.arch{display:flex;flex-direction:column;gap:10px;justify-content:space-between;height:100%;padding:14px 16px}
+.arch .nombre{font-family:var(--mono);font-size:.8rem;font-weight:600;word-break:break-all}
+.arch p{margin:4px 0 0;font-size:.84rem}
+.fuente{color:var(--ink2);font-size:.76rem;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip-i{font-family:var(--mono);font-size:.7rem;color:var(--ink2);border:1px solid var(--line);background:var(--raised);border-radius:999px;padding:2px 9px}
+.acciones{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;text-decoration:none;white-space:nowrap;font:inherit;font-size:.8rem;cursor:pointer}
 .btn:hover{background:var(--hover)}
-details{border:1px solid var(--line);border-radius:10px;padding:9px 14px;margin:6px 0;background:var(--surface)}
-summary{cursor:pointer;font-weight:600;font-size:.88rem}
-details p{margin:8px 0 2px;color:var(--ink2);font-size:.84rem}
-@media (max-width:720px){thead{display:none}.cuerpo tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}.cuerpo td{display:block;border:0;padding:4px 0;text-align:left!important}}
+.btn.neg{background:var(--negro);color:var(--sobre-negro);border-color:var(--negro)}
+.btn svg{width:14px;height:14px}
+.grupo-t{margin:14px 2px 2px}
+.listado{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.listado .dentro{padding:0}
+@media (max-width:1100px){.listado{grid-template-columns:minmax(0,1fr)}.medida-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.medida-grid{grid-template-columns:1fr}}
+details.nota{border:1px solid var(--line);border-radius:10px;padding:9px 14px;margin:6px 0;background:var(--surface)}
+details.nota summary{cursor:pointer;font-weight:600;font-size:.88rem}
+details.nota p{margin:8px 0 2px;color:var(--ink2);font-size:.84rem}
 """
+
+GRUPOS = [
+    ("Producción minera", ["produccion_metalica_mensual.csv", "produccion_oro_artesanal_region.csv", "produccion_metalica_nacional_anual.csv", "extraccion_no_metalica_carbonifera.csv"]),
+    ("Actividad: inversión y empleo", ["inversion_minera.csv", "empleo_minero.csv"]),
+    ("Mercado (BCRP)", ["exportaciones_mineras_bcrp.csv", "precios_exportacion_bcrp.csv"]),
+    ("Ingresos del Estado", ["transferencias_mineras_mef.csv", "recaudacion_sunat_a22.csv"]),
+    ("Catastro y empresas", ["catastro_minero_atributos.csv", "empresas_mineras.csv", "cruce_nombre_ruc.csv"]),
+    ("Referencia", ["fuentes_y_cortes.csv"]),
+]
 
 ICONO_TABLERO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>'
 ICONO_DESCARGA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>'
@@ -59,24 +89,34 @@ function p(){b.textContent=r.dataset.tema==='claro'?'Tema oscuro':'Tema claro'}
 b.onclick=function(){r.dataset.tema=r.dataset.tema==='claro'?'oscuro':'claro';try{localStorage.setItem('tema2',r.dataset.tema)}catch(e){}p()};p()})()</script>"""
 
 
-def fila(r):
+def tarjeta(r, filtrable):
     mb = float(r.megabytes)
     enlace = (f"https://github.com/{REPO}/releases/download/{ETIQUETA}/{r.archivo}" if mb > LIMITE_MB
               else f"descargas/{r.archivo}")
     corte = (f"{r.corte_mas_reciente}" if r.corte_mas_antiguo == r.corte_mas_reciente
-             else f"{r.corte_mas_antiguo} a {r.corte_mas_reciente}") if isinstance(r.corte_mas_reciente, str) \
-        else "sin fecha de corte en la fuente"
+             else f"{r.corte_mas_antiguo} a {r.corte_mas_reciente}") if isinstance(r.corte_mas_reciente, str)         else "sin fecha de corte en la fuente"
     tam = f"{mb:.1f} MB" if mb >= 1 else f"{max(1, round(mb * 1024))} KB"
-    return (f"<tr><td><div class='nombre'>{html.escape(r.archivo)}</div><div>{html.escape(r.descripcion)}</div>"
-            f"<div class='fuente'>Fuente: {html.escape(r.fuente)}. Corte: {html.escape(corte)}</div></td>"
-            f"<td class='num'>{int(r.filas):,} filas</td><td class='num'>{tam}</td>"
-            f"<td><a class='btn' href='{html.escape(enlace)}' download>Descargar CSV</a></td></tr>")
+    filtrar = (f"<button class='btn' type='button' data-filtrar='{html.escape(r.archivo)}'>Filtrar por año y departamento</button>"
+               if filtrable else "")
+    return (f"<div class='card'><div class='dentro'><div class='arch'><div><div class='nombre'>{html.escape(r.archivo)}</div>"
+            f"<p>{html.escape(r.descripcion)}</p>"
+            f"<div class='fuente'>Fuente: {html.escape(r.fuente)}. Corte: {html.escape(corte)}</div></div>"
+            f"<div><div class='chips'><span class='chip-i'>{int(r.filas):,} filas</span><span class='chip-i'>{tam}</span></div>"
+            f"<div class='acciones' style='margin-top:10px'><a class='btn neg' href='{html.escape(enlace)}' download>{ICONO_DESCARGA}Descargar completo</a>{filtrar}</div></div>"
+            f"</div></div></div>")
 
 
 def main():
     cat = pd.read_csv(PORTAL / "descargas" / "catalogo.csv", encoding="utf-8-sig")
-    filas = "\n".join(fila(r) for r in cat.itertuples())
-    notas = "\n".join(f"<details><summary>{html.escape(t)}</summary><p>{html.escape(x)}</p></details>" for t, x in NOTAS)
+    import partes
+    filtrables = {t["archivo"] for t in partes.generar()}
+    por = {r.archivo: r for r in cat.itertuples()}
+    bloques = []
+    for titulo, archivos in GRUPOS:
+        tarj = "\n".join(tarjeta(por[a], a in filtrables) for a in archivos if a in por)
+        bloques.append(f"<h3 class='grupo grupo-t'>{html.escape(titulo)}</h3><div class='listado'>{tarj}</div>")
+    filas = "\n".join(bloques)
+    notas = "\n".join(f"<details class='nota'><summary>{html.escape(t)}</summary><p>{html.escape(x)}</p></details>" for t, x in NOTAS)
     pagina = f"""<!doctype html>
 <html lang="es" data-tema="claro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Descargas y notas · Minería del Perú</title>
@@ -95,13 +135,21 @@ def main():
 <a class="btn-negro" href="tablero/">{ICONO_TABLERO}Abrir el tablero</a></div>
 <div class="cuerpo">
 <p class="aviso">Recopilación de elaboración propia a partir de fuentes públicas (MINEM, BCRP, MEF, SUNAT, INGEMMET). No es una publicación oficial. Cita siempre la fuente indicada en cada archivo.</p>
-<div class="card"><div class="card-head"><h3>Descargas</h3></div><div class="dentro">
-<p class="sub">Qué significa cada columna, su unidad y sus advertencias: <a href="descargas/diccionario_columnas.csv" download>diccionario_columnas.csv</a> (para personas) y <a href="descargas/diccionario.json" download>diccionario.json</a> (para programas y chatbots).</p>
-<table><thead><tr><th>Archivo</th><th>Filas</th><th>Tamaño</th><th></th></tr></thead><tbody>
-{filas}
-</tbody></table>
-<p class="note">Los CSV usan UTF-8 con marca de orden de bytes para que Excel abra bien las tildes. Los archivos de más de {LIMITE_MB} MB se descargan desde la página de <a href="https://github.com/{REPO}/releases">Releases</a> del repositorio.</p>
+<div class="card" id="medida"><div class="card-head"><h3>Descarga a medida</h3></div><div class="dentro">
+<p class="sub">Elige el tema, los años y, si el tema los tiene, los departamentos. El archivo se arma en tu navegador y trae las mismas columnas que el completo.</p>
+<div class="medida-grid">
+<label class="field">Tema<select id="med-tema"></select></label>
+<label class="field">Desde<select id="med-de"></select></label>
+<label class="field">Hasta<select id="med-a"></select></label>
+<div class="field" id="med-dep-caja">Departamentos
+<details class="dep"><summary><span>Elegir <span id="med-dep-n"></span></span><span aria-hidden="true">▾</span></summary>
+<div class="dep-lista"><button type="button" class="limpiar" id="med-todos">Quitar selección (todos)</button><div id="med-deps"></div></div></details></div>
+</div>
+<div class="medida-pie"><b id="med-res">…</b><button class="btn-negro" id="med-ir" type="button">{ICONO_DESCARGA}Descargar CSV filtrado</button></div>
+<p id="med-msg" role="status"></p>
 </div></div>
+<p class="sub" style="margin:4px 2px 0">Qué significa cada columna, su unidad y sus advertencias: <a href="descargas/diccionario_columnas.csv" download>diccionario_columnas.csv</a> (para personas) y <a href="descargas/diccionario.json" download>diccionario.json</a> (para programas y chatbots). Los CSV usan UTF-8 con marca de orden de bytes para que Excel abra bien las tildes; los de más de {LIMITE_MB} MB se bajan desde <a href="https://github.com/{REPO}/releases">Releases</a>.</p>
+{filas}
 <div class="card"><div class="card-head"><h3>Antes de usar los datos</h3></div><div class="dentro">
 {notas}
 </div></div>
@@ -112,6 +160,7 @@ def main():
 <footer>Elaboración propia a partir de fuentes públicas; no es una publicación oficial.</footer>
 </section></div>
 {SCRIPT_TEMA}
+<script src="descargar.js?v={datetime.now():%Y%m%d%H%M}"></script>
 </body></html>
 """
     (PORTAL / "index.html").write_text(pagina, encoding="utf-8", newline="\n")
