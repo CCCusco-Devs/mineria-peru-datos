@@ -1565,7 +1565,7 @@
    "archivo_csv": "empresas_mineras.csv",
    "descripcion": "Empresas (RUC 20) del padrón reducido de SUNAT. En la descarga solo las que aparecen en nuestras tablas.",
    "una_fila_es": "una fila por RUC",
-   "filas": 2384339,
+   "filas": 2385606,
    "advertencias": [
     "Solo personas jurídicas (RUC 20). No trae actividad económica."
    ],
@@ -1645,7 +1645,7 @@
    "archivo_csv": "cruce_nombre_ruc.csv",
    "descripcion": "Cómo se asignó cada RUC a cada nombre de titular.",
    "una_fila_es": "una fila por RUC, nombre y fuente",
-   "filas": 4949,
+   "filas": 4890,
    "advertencias": [
     "Solo niveles 1 (exacto) y 2 (con abreviaturas) reciben RUC. confirmado = 1 si una persona lo revisó."
    ],
@@ -1697,7 +1697,7 @@
    "archivo_csv": "fuentes_y_cortes.csv",
    "descripcion": "Registro de cada archivo original usado.",
    "una_fila_es": "una fila por archivo original",
-   "filas": 84,
+   "filas": 85,
    "advertencias": [
     "La huella sha256 permite comprobar que el original no cambió."
    ],
