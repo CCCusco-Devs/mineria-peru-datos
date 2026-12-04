@@ -42,6 +42,8 @@ def partir(archivo):
         cab = next(lector)
         ia = cab.index("anio")
         idep = cab.index("departamento") if "departamento" in cab else -1
+        imes = cab.index("mes") if "mes" in cab else -1
+        meses = {}
         for fila in lector:
             a = fila[ia] or "sd"
             if a not in salidas:
@@ -53,6 +55,8 @@ def partir(archivo):
                 salidas[a] = (txt, gz, w, crudo)
             salidas[a][2].writerow(fila)
             d = fila[idep] if idep >= 0 else ""
+            if imes >= 0 and fila[imes]:
+                meses.setdefault(a, set()).add(fila[imes])
             c = conteo.setdefault(a, {})
             c[d] = c.get(d, 0) + 1
     anios = {}
@@ -62,6 +66,8 @@ def partir(archivo):
         gz.close()
         crudo.close()
         anios[a] = {"n": conteo[a], "kb": round((destino / f"{a}.csv.gz").stat().st_size / 1024)}
+        if a in meses:
+            anios[a]["m"] = len(meses[a])
     meta = {"archivo": archivo, "titulo": TEMAS[archivo], "columnas": cab, "col_dep": idep, "anios": anios}
     (destino / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, separators=(",", ":")), encoding="utf-8", newline="\n")
     return meta

@@ -34,6 +34,7 @@ NOTAS = [
 ]
 
 CSS = """
+.cob{width:100%;height:auto;display:block}.cob-g{stroke:var(--grid);stroke-width:1}.cob-t,.cob-r{font:11px var(--mono);fill:var(--ink2)}.cob-n{font:12px system-ui,sans-serif;fill:var(--ink)}.cob-c{fill:var(--ink)}.cob-c:hover{fill:var(--s1)}
 .lead{margin:0 0 10px;color:var(--ink2)}
 .aviso{margin:0;padding:11px 14px;background:var(--raised);border:1px solid var(--line);border-radius:12px;font-size:.84rem;color:var(--ink2)}
 .medida-grid{display:grid;grid-template-columns:minmax(200px,1.4fr) repeat(2,minmax(110px,.6fr)) minmax(190px,1fr);gap:14px;align-items:end}
@@ -117,10 +118,40 @@ def tarjeta(r, filtrable):
             f"</div></div></div>")
 
 
+def grafico_cobertura(indice):
+    """SVG estático: una fila por tema, una celda por año; el tono indica cuántos meses del año traen datos."""
+    import json as _j
+    filas = [(t["titulo"], t["anios"]) for t in indice]
+    todos = [int(a) for _, an in filas for a in an if a.isdigit()]
+    a0, a1 = min(todos), max(todos)
+    W, izq, alto, sep = 1000, 250, 22, 14
+    ancho = (W - izq - 10) / (a1 - a0 + 1)
+    H = 28 + len(filas) * (alto + sep) + 8
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="Cobertura de cada tema por año, de {a0} a {a1}" class="cob">']
+    for y in range(a0 - a0 % 25 + 25 if a0 % 25 else a0, a1 + 1, 25):
+        x = izq + (y - a0) * ancho
+        o.append(f'<line x1="{x:.1f}" x2="{x:.1f}" y1="18" y2="{H-6}" class="cob-g"/><text x="{x:.1f}" y="12" text-anchor="middle" class="cob-t">{y}</text>')
+    for i, (titulo, an) in enumerate(filas):
+        y = 24 + i * (alto + sep)
+        ys = sorted(int(a) for a in an if a.isdigit())
+        o.append(f'<text x="{izq-10}" y="{y+alto/2-1}" text-anchor="end" class="cob-n">{html.escape(titulo)}</text><text x="{izq-10}" y="{y+alto/2+13}" text-anchor="end" class="cob-r">{ys[0]}–{ys[-1]}</text>')
+        for a in ys:
+            d = an[str(a)]
+            m = d.get("m")
+            parcial = m is not None and m < 12
+            op = 1 if not parcial else 0.35 + 0.65 * m / 12
+            tip = f"{titulo}, {a}: {d['n'] and sum(d['n'].values()):,} filas" + (f", {m} de 12 meses" if m is not None else "")
+            o.append(f'<rect x="{izq+(a-a0)*ancho:.1f}" y="{y}" width="{ancho+0.4:.1f}" height="{alto}" class="cob-c" fill-opacity="{op:.2f}"><title>{html.escape(tip)}</title></rect>')
+    o.append('</svg>')
+    return "".join(o)
+
+
 def main():
     cat = pd.read_csv(PORTAL / "descargas" / "catalogo.csv", encoding="utf-8-sig")
     import partes
-    filtrables = {t["archivo"] for t in partes.generar()}
+    indice_partes = partes.generar()
+    filtrables = {t["archivo"] for t in indice_partes}
+    cobertura = grafico_cobertura(indice_partes)
     por = {r.archivo: r for r in cat.itertuples()}
     bloques = []
     for titulo, archivos in GRUPOS:
@@ -159,6 +190,10 @@ def main():
 </div>
 <div class="medida-pie"><b id="med-res">…</b><button class="btn-negro" id="med-ir" type="button">{ICONO_DESCARGA}Descargar CSV filtrado</button></div>
 <p id="med-msg" role="status"></p>
+</div></div>
+<div class="card"><div class="card-head"><h3>Cobertura en el tiempo</h3></div><div class="dentro">
+<p class="sub">Qué años trae cada tema. Tono pleno: el año tiene los 12 meses; tono claro: año incompleto (el último o uno con huecos). Pasa el cursor sobre un año para ver sus filas y meses. El catastro, las empresas y el cruce de RUC son fotografías actuales, sin serie.</p>
+{cobertura}
 </div></div>
 <p class="sub" style="margin:4px 2px 0">Qué significa cada columna, su unidad y sus advertencias: <a href="descargas/diccionario_columnas.csv" download>diccionario_columnas.csv</a> (para personas) y <a href="descargas/diccionario.json" download>diccionario.json</a> (para programas y chatbots). Los CSV usan UTF-8 con marca de orden de bytes para que Excel abra bien las tildes; los de más de {LIMITE_MB} MB se bajan desde <a href="https://github.com/{REPO}/releases">Releases</a>.</p>
 {filas}
