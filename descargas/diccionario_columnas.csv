@@ -143,8 +143,8 @@ empresas_mineras.csv,empresa,condicion_domicilio,Condición de domicilio.,,- | A
 empresas_mineras.csv,empresa,tipo_persona,JURIDICA.,,JURIDICA
 cruce_nombre_ruc.csv,empresa_alias,ruc,RUC asignado.,,
 cruce_nombre_ruc.csv,empresa_alias,nombre,Nombre del titular como aparece en la fuente.,,
-cruce_nombre_ruc.csv,empresa_alias,fuente,Tabla de origen del nombre.,,INGEMMET catastro | MINEM extraccion | MINEM produccion
-cruce_nombre_ruc.csv,empresa_alias,nivel_cruce,"1 exacto, 2 con abreviaturas.",,1 | 2 | 3
+cruce_nombre_ruc.csv,empresa_alias,fuente,Tabla de origen del nombre.,,BEM cartera exploracion | BEM cartera inversion | INGEMMET catastro | MINEM extraccion | MINEM produccion
+cruce_nombre_ruc.csv,empresa_alias,nivel_cruce,"1 exacto, 2 con abreviaturas.",,1 | 2 | 3 | 4
 cruce_nombre_ruc.csv,empresa_alias,confirmado,1 si fue revisado a mano.,,0 | 1
 fuentes_y_cortes.csv,fuente_carga,id,Identificador interno de la carga.,,
 fuentes_y_cortes.csv,fuente_carga,fuente,Entidad que publica.,,BCRP | INGEMMET | MEF | MINEM | MINEM_BEM | SUNAT
@@ -156,3 +156,81 @@ fuentes_y_cortes.csv,fuente_carga,fecha_corte_texto,Fecha de corte como la dice 
 fuentes_y_cortes.csv,fuente_carga,fecha_descarga,Fecha de descarga.,,2026-11-30 | 2026-12-01 | 2026-12-03
 fuentes_y_cortes.csv,fuente_carga,bytes,Tamaño.,bytes,
 fuentes_y_cortes.csv,fuente_carga,hash,Huella sha256.,,
+bem_macroeconomicas.csv,bem_macro,anio,Año.,,2014 | 2015 | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025
+bem_macroeconomicas.csv,bem_macro,mes,Mes (1 a 12); vacío en las filas anuales.,,1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
+bem_macroeconomicas.csv,bem_macro,pbi_var_anual,"Variación porcentual anual del PBI, en fracción.",fracción,
+bem_macroeconomicas.csv,bem_macro,pbi_minero_metalico_var_anual,"Variación porcentual anual del PBI minero metálico, en fracción.",fracción,
+bem_macroeconomicas.csv,bem_macro,inflacion_var_anual,"Inflación anual, en fracción.",fracción,
+bem_macroeconomicas.csv,bem_macro,tipo_cambio_soles_por_usd,Tipo de cambio interbancario promedio.,soles por US$,
+bem_macroeconomicas.csv,bem_macro,exportaciones_musd,Exportaciones totales del país.,millones de US$,
+bem_macroeconomicas.csv,bem_macro,exportaciones_mineras_musd,Exportaciones mineras (metálicas y no metálicas).,millones de US$,
+bem_macroeconomicas.csv,bem_macro,importaciones_musd,Importaciones totales del país.,millones de US$,
+bem_macroeconomicas.csv,bem_macro,balanza_comercial_musd,Balanza comercial.,millones de US$,
+bem_macroeconomicas.csv,bem_macro,fila_excel,Fila de la hoja 5 del Excel original.,,6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25
+bem_macroeconomicas.csv,bem_macro,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
+bem_macroeconomicas.csv,bem_macro,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
+bem_cotizaciones_metales.csv,bem_cotizacion,anio,Año.,,2015 | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025
+bem_cotizaciones_metales.csv,bem_cotizacion,mes,Mes (1 a 12); vacío en las filas anuales.,,1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
+bem_cotizaciones_metales.csv,bem_cotizacion,mineral,Mineral.,,COBRE | ESTAÑO | HIERRO | MANGANESO | MOLIBDENO | ORO | PLATA | PLOMO | ZINC
+bem_cotizaciones_metales.csv,bem_cotizacion,referencia,Mercado o referencia de la cotización.,,LBMA | LME | London Fix | S&P | TSI
+bem_cotizaciones_metales.csv,bem_cotizacion,unidad,Unidad de valor.,,Ctvs.US$/lb | US$/TM* | US$/lb | US$/oz tr
+bem_cotizaciones_metales.csv,bem_cotizacion,valor,Cotización promedio del periodo.,según columna unidad,
+bem_cotizaciones_metales.csv,bem_cotizacion,fila_excel,Fila de la hoja 5 del Excel original.,,34 | 35 | 36 | 37 | 38 | 39 | 40 | 41 | 42 | 43 | 45 | 46 | 47 | 48 | 49 | 50 | 51 | 52
+bem_cotizaciones_metales.csv,bem_cotizacion,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
+bem_cotizaciones_metales.csv,bem_cotizacion,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
+bem_empleo_empleador_genero.csv,bem_empleo,anio,Año.,,2015 | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025
+bem_empleo_empleador_genero.csv,bem_empleo,mes,Mes (1 a 12); vacío en los promedios anuales.,,1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
+bem_empleo_empleador_genero.csv,bem_empleo,empleador,"COMPAÑÍA, CONTRATISTAS o TODOS.",,COMPAÑÍA | CONTRATISTAS | TODOS
+bem_empleo_empleador_genero.csv,bem_empleo,genero,"VARONES, MUJERES o TODOS.",,MUJERES | TODOS | VARONES
+bem_empleo_empleador_genero.csv,bem_empleo,trabajadores,Número de trabajadores (promedio en las filas anuales).,personas,
+bem_empleo_empleador_genero.csv,bem_empleo,tipo_valor,"promedio anual, promedio enero-agosto o mensual.",,mensual | promedio anual | promedio enero-agosto
+bem_empleo_empleador_genero.csv,bem_empleo,hoja,Hoja del Excel original (10 u 11).,,10 | 11
+bem_empleo_empleador_genero.csv,bem_empleo,fila_excel,Fila de esa hoja.,,6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19
+bem_empleo_empleador_genero.csv,bem_empleo,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
+bem_empleo_empleador_genero.csv,bem_empleo,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
+bem_empleo_departamento_genero.csv,bem_empleo_departamento,anio,Año.,,2025
+bem_empleo_departamento_genero.csv,bem_empleo_departamento,mes,Mes (1 a 12).,,8
+bem_empleo_departamento_genero.csv,bem_empleo_departamento,departamento,Departamento.,,AMAZONAS | APURÍMAC | AREQUIPA | AYACUCHO | CAJAMARCA | CALLAO | CUSCO | HUANCAVELICA | HUÁNUCO | ICA | JUNÍN | LA LIBERTAD | LAMBAYEQUE | LIMA | LORETO | MADRE DE DIOS | MOQUEGUA | PASCO | PIURA | PUNO | SAN MARTÍN | TACNA | UCAYALI | ÁNCASH
+bem_empleo_departamento_genero.csv,bem_empleo_departamento,varones,Trabajadores varones.,personas,6 | 12 | 17 | 68 | 70 | 1228 | 1398 | 2928 | 3000 | 4968 | 6152 | 6971 | 7793 | 11176 | 14003 | 15431 | 18363 | 18611 | 18858 | 20088 | 21859 | 23242 | 37597
+bem_empleo_departamento_genero.csv,bem_empleo_departamento,mujeres,Trabajadoras mujeres.,personas,3 | 4 | 5 | 6 | 12 | 156 | 179 | 300 | 310 | 336 | 361 | 513 | 714 | 987 | 1095 | 1164 | 1201 | 1540 | 1667 | 1683 | 1918 | 2740 | 2944
+bem_empleo_departamento_genero.csv,bem_empleo_departamento,total,Total de trabajadores.,personas,10 | 20 | 24 | 73 | 76 | 1384 | 1577 | 3264 | 3300 | 5329 | 6665 | 7685 | 8103 | 12377 | 15098 | 16595 | 17098 | 19845 | 20046 | 20529 | 21628 | 22846 | 25982 | 40541
+bem_empleo_departamento_genero.csv,bem_empleo_departamento,fila_excel,Fila de la hoja 10 del Excel original.,,6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29
+bem_empleo_departamento_genero.csv,bem_empleo_departamento,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
+bem_empleo_departamento_genero.csv,bem_empleo_departamento,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
+accidentes_mortales_mineria.csv,accidente_mortal,anio,Año.,,
+accidentes_mortales_mineria.csv,accidente_mortal,mes,Mes (1 a 12).,,1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
+accidentes_mortales_mineria.csv,accidente_mortal,accidentes,Cifra de accidentes mortales del mes tal como la publica el MINEM (puede contar víctimas; ver advertencias).,según la fuente,0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 13 | 14 | 18 | 19 | 27 | 28
+accidentes_mortales_mineria.csv,accidente_mortal,fila_excel,Fila de la hoja 10 del Excel original.,,
+accidentes_mortales_mineria.csv,accidente_mortal,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
+accidentes_mortales_mineria.csv,accidente_mortal,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
+cartera_proyectos_inversion.csv,cartera_proyecto_inversion,proyecto,Nombre del proyecto.,,
+cartera_proyectos_inversion.csv,cartera_proyecto_inversion,operador,Empresa operadora tal como la escribe el MINEM.,,
+cartera_proyectos_inversion.csv,cartera_proyecto_inversion,ruc,"RUC asignado por coincidencia de nombre con el padrón de SUNAT. Aproximación, no dato oficial.",,
+cartera_proyectos_inversion.csv,cartera_proyecto_inversion,departamento,Departamento.,,Amazonas | Apurímac | Arequipa | Ayacucho | Cajamarca | Cusco | Huancavelica | Huánuco | Ica | Junín | La Libertad | Lambayeque | Lima | Moquegua | Pasco | Piura | Puno | Tacna | Áncash
+cartera_proyectos_inversion.csv,cartera_proyecto_inversion,producto_principal,Producto principal.,,Cobre | Estaño | Fosfatos | Hierro | Oro | Plata | Zinc
+cartera_proyectos_inversion.csv,cartera_proyecto_inversion,etapa_avance,"Etapa: ejecución, ingeniería de detalle, factibilidad, pre-factibilidad o conceptual.",,CONCEPTUAL | EJECUCIÓN | FACTIBILIDAD | INGENIERÍA DE DETALLE | PRE-FACTIBILIDAD
+cartera_proyectos_inversion.csv,cartera_proyecto_inversion,etapa_nota,Aclaración de la hoja sobre la etapa.,,ejecución suspendida (nota de la hoja)
+cartera_proyectos_inversion.csv,cartera_proyecto_inversion,capex_musd,Inversión de capital (CAPEX) estimada del proyecto.,millones de US$,
+cartera_proyectos_inversion.csv,cartera_proyecto_inversion,ejecucion_texto,Inicio y fin de ejecución tal como dice la hoja.,,"2022 / 2025 | 2023 / 2025 | 2023 / 2042 | 2024 / 2026 | 2024 / 2029 | 2025 / 2027 | 2025 / 2028 | 2025 / 2029 | 2025 / 2030 | 2025 / 2033 | 2025 / 2036 | 2026 / 2032 | 2026 / 2053 | 2026 / P.D. | 2027 / 2028 | 2027 / 2029 | 2027 / 2031 | 2029 / 2034 | Fecha de inicio pendiente de determinación por factores asociados a decisiones empresariales, asuntos sociales, entre otros."
+cartera_proyectos_inversion.csv,cartera_proyecto_inversion,inicio_ejecucion,Año de inicio de ejecución.,,2022 | 2023 | 2024 | 2025 | 2026 | 2027 | 2029
+cartera_proyectos_inversion.csv,cartera_proyecto_inversion,fin_ejecucion,Año de fin de ejecución.,,2025 | 2026 | 2027 | 2028 | 2029 | 2030 | 2031 | 2032 | 2033 | 2034 | 2036 | 2042 | 2053
+cartera_proyectos_inversion.csv,cartera_proyecto_inversion,puesta_en_marcha_texto,Año de puesta en marcha operativa o P.D.,,2024 | 2025 | 2026 | 2027 | 2028 | 2029 | 2031 | 2032 | P.D.
+cartera_proyectos_inversion.csv,cartera_proyecto_inversion,puesta_en_marcha_anio,"Año de puesta en marcha, si es un año.",,2024 | 2025 | 2026 | 2027 | 2028 | 2029 | 2031 | 2032
+cartera_proyectos_inversion.csv,cartera_proyecto_inversion,fila_excel,Fila de la hoja CPIM del Excel original.,,
+cartera_proyectos_inversion.csv,cartera_proyecto_inversion,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
+cartera_proyectos_inversion.csv,cartera_proyecto_inversion,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
+cartera_proyectos_exploracion.csv,cartera_proyecto_exploracion,etapa,Etapa del trámite.,,AUTORIZACIÓN DE EXPLORACIÓN | CONSULTA PRELIMINAR | INSTRUMENTO DE GESTIÓN AMBIENTAL
+cartera_proyectos_exploracion.csv,cartera_proyecto_exploracion,proyecto,Nombre del proyecto.,,
+cartera_proyectos_exploracion.csv,cartera_proyecto_exploracion,operador,Operador tal como lo escribe el MINEM.,,
+cartera_proyectos_exploracion.csv,cartera_proyecto_exploracion,ruc,"RUC asignado por coincidencia de nombre con el padrón de SUNAT. Aproximación, no dato oficial.",,
+cartera_proyectos_exploracion.csv,cartera_proyecto_exploracion,departamento,Departamento.,,Apurímac | Arequipa | Ayacucho | Cajamarca | Cusco | Huancavelica | Huánuco | Ica | Junín | La Libertad | Lambayeque | Lima | Moquegua | Pasco | Puno | Tacna | Áncash
+cartera_proyectos_exploracion.csv,cartera_proyecto_exploracion,tipo_exploracion,Greenfield (zona nueva) o Brownfield (cerca de una mina).,,Brownfield | Greenfield
+cartera_proyectos_exploracion.csv,cartera_proyecto_exploracion,producto_principal,Producto principal.,,Cobre | Estaño | Hierro | Litio | Oro | Plata | Plomo | Uranio | Zinc
+cartera_proyectos_exploracion.csv,cartera_proyecto_exploracion,instrumento_ambiental,"Instrumento de gestión ambiental (DIA, EIAsd, MEIAsd, FTA...).",,10ma MEIAsd | 1era MEIAsd | 1ra MDIA | 1ra MEIAsd | 2da MEIAsd | 3ra MEIAsd | 4ta MEIAsd | 6ta MEIAsd | 8va MEIAsd | DIA | EIAsd | FTA | MEIAsd | MFTA
+cartera_proyectos_exploracion.csv,cartera_proyecto_exploracion,fecha_aprobacion_iga,Fecha de aprobación del instrumento o 'En evaluación'.,,
+cartera_proyectos_exploracion.csv,cartera_proyecto_exploracion,fecha_conclusion_consulta_previa,"Fecha de conclusión de la consulta preliminar, o guion si no aplica.",,
+cartera_proyectos_exploracion.csv,cartera_proyecto_exploracion,fecha_autorizacion_inicio,"Fecha de autorización de inicio de actividades de exploración, o texto.",,
+cartera_proyectos_exploracion.csv,cartera_proyecto_exploracion,inversion_musd,Inversión global del proyecto de exploración.,millones de US$,
+cartera_proyectos_exploracion.csv,cartera_proyecto_exploracion,fila_excel,Fila de la hoja CPEM del Excel original.,,
+cartera_proyectos_exploracion.csv,cartera_proyecto_exploracion,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
+cartera_proyectos_exploracion.csv,cartera_proyecto_exploracion,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,

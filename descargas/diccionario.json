@@ -713,7 +713,7 @@
    "una_fila_es": "una fila por año, mes, departamento y serie",
    "filas": 2025,
    "advertencias": [
-    "Solo hay datos ESTAMIN desde 2020; la serie 2015-2019 (DAC) no se consiguió: no la compares como continua."
+    "Solo hay datos ESTAMIN desde 2020 y solo el total por departamento. La serie anual 2015-2019 (DAC) sí está, en la tabla bem_empleo, por tipo de empleador (compañía y contratistas): no la compares como continua con ESTAMIN."
    ],
    "columnas": [
     {
@@ -1645,7 +1645,7 @@
    "archivo_csv": "cruce_nombre_ruc.csv",
    "descripcion": "Cómo se asignó cada RUC a cada nombre de titular.",
    "una_fila_es": "una fila por RUC, nombre y fuente",
-   "filas": 4890,
+   "filas": 5040,
    "advertencias": [
     "Solo niveles 1 (exacto) y 2 (con abreviaturas) reciben RUC. confirmado = 1 si una persona lo revisó."
    ],
@@ -1667,6 +1667,8 @@
      "descripcion": "Tabla de origen del nombre.",
      "unidad": null,
      "valores": [
+      "BEM cartera exploracion",
+      "BEM cartera inversion",
       "INGEMMET catastro",
       "MINEM extraccion",
       "MINEM produccion"
@@ -1679,7 +1681,8 @@
      "valores": [
       1,
       2,
-      3
+      3,
+      4
      ]
     },
     {
@@ -1794,6 +1797,1031 @@
     {
      "nombre": "hash",
      "descripcion": "Huella sha256.",
+     "unidad": null,
+     "valores": null
+    }
+   ]
+  },
+  "bem_macro": {
+   "archivo_csv": "bem_macroeconomicas.csv",
+   "descripcion": "Indicadores macroeconómicos del Boletín Estadístico Minero (agosto de 2025): PBI, PBI minero metálico, inflación, tipo de cambio y comercio exterior. Anual 2014-2024 y mensual enero-agosto de 2025.",
+   "una_fila_es": "una fila por año (mes vacío) o por mes de 2025",
+   "filas": 19,
+   "advertencias": [
+    "Corte único: anexos del BEM de agosto de 2025. No se actualiza sola; las cifras recientes se revisan (agosto de 2025 dice Nd en varias columnas y quedó vacío).",
+    "Las variaciones son porcentajes anuales en fracción (0.05 = 5%). En los meses de 2025 la variación es frente al mismo mes de 2024.",
+    "El tipo de cambio es el promedio interbancario. Las exportaciones mineras incluyen metálicas y no metálicas.",
+    "Fuente original: BCRP (cuadros estadísticos mensuales), elaborado por el MINEM."
+   ],
+   "columnas": [
+    {
+     "nombre": "anio",
+     "descripcion": "Año.",
+     "unidad": null,
+     "valores": [
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ]
+    },
+    {
+     "nombre": "mes",
+     "descripcion": "Mes (1 a 12); vacío en las filas anuales.",
+     "unidad": null,
+     "valores": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ]
+    },
+    {
+     "nombre": "pbi_var_anual",
+     "descripcion": "Variación porcentual anual del PBI, en fracción.",
+     "unidad": "fracción",
+     "valores": null
+    },
+    {
+     "nombre": "pbi_minero_metalico_var_anual",
+     "descripcion": "Variación porcentual anual del PBI minero metálico, en fracción.",
+     "unidad": "fracción",
+     "valores": null
+    },
+    {
+     "nombre": "inflacion_var_anual",
+     "descripcion": "Inflación anual, en fracción.",
+     "unidad": "fracción",
+     "valores": null
+    },
+    {
+     "nombre": "tipo_cambio_soles_por_usd",
+     "descripcion": "Tipo de cambio interbancario promedio.",
+     "unidad": "soles por US$",
+     "valores": null
+    },
+    {
+     "nombre": "exportaciones_musd",
+     "descripcion": "Exportaciones totales del país.",
+     "unidad": "millones de US$",
+     "valores": null
+    },
+    {
+     "nombre": "exportaciones_mineras_musd",
+     "descripcion": "Exportaciones mineras (metálicas y no metálicas).",
+     "unidad": "millones de US$",
+     "valores": null
+    },
+    {
+     "nombre": "importaciones_musd",
+     "descripcion": "Importaciones totales del país.",
+     "unidad": "millones de US$",
+     "valores": null
+    },
+    {
+     "nombre": "balanza_comercial_musd",
+     "descripcion": "Balanza comercial.",
+     "unidad": "millones de US$",
+     "valores": null
+    },
+    {
+     "nombre": "fila_excel",
+     "descripcion": "Fila de la hoja 5 del Excel original.",
+     "unidad": null,
+     "valores": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25
+     ]
+    },
+    {
+     "nombre": "fecha_corte",
+     "descripcion": "Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_descarga",
+     "descripcion": "Fecha en que se bajó el archivo original (AAAA-MM-DD).",
+     "unidad": null,
+     "valores": null
+    }
+   ]
+  },
+  "bem_cotizacion": {
+   "archivo_csv": "bem_cotizaciones_metales.csv",
+   "descripcion": "Cotizaciones de bolsa de los principales metales (LME, LBMA, London Fix, TSI y S&P) del Boletín Estadístico Minero de agosto de 2025: promedio anual 2015-2024 y mensual enero-agosto de 2025.",
+   "una_fila_es": "una fila por mineral y año (mes vacío) o por mineral y mes de 2025",
+   "filas": 162,
+   "advertencias": [
+    "Corte único (BEM de agosto de 2025). Son promedios del periodo. A diferencia de precio_bcrp (precios de exportación), estas SÍ son cotizaciones de bolsa o de referencia.",
+    "Cada mineral tiene su referencia y unidad (columnas referencia y unidad): cobre, zinc, plomo y estaño en ctvs. de US$ por libra; oro y plata en US$ por onza troy; hierro y manganeso en US$ por tonelada métrica seca; molibdeno en US$ por libra. El manganeso es el precio del compuesto Mn 32%-Fe 20%.",
+    "Fuente original: Bolsa de Metales de Londres, LBMA y S&P Capital IQ; elaborado por el MINEM."
+   ],
+   "columnas": [
+    {
+     "nombre": "anio",
+     "descripcion": "Año.",
+     "unidad": null,
+     "valores": [
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ]
+    },
+    {
+     "nombre": "mes",
+     "descripcion": "Mes (1 a 12); vacío en las filas anuales.",
+     "unidad": null,
+     "valores": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ]
+    },
+    {
+     "nombre": "mineral",
+     "descripcion": "Mineral.",
+     "unidad": null,
+     "valores": [
+      "COBRE",
+      "ESTAÑO",
+      "HIERRO",
+      "MANGANESO",
+      "MOLIBDENO",
+      "ORO",
+      "PLATA",
+      "PLOMO",
+      "ZINC"
+     ]
+    },
+    {
+     "nombre": "referencia",
+     "descripcion": "Mercado o referencia de la cotización.",
+     "unidad": null,
+     "valores": [
+      "LBMA",
+      "LME",
+      "London Fix",
+      "S&P",
+      "TSI"
+     ]
+    },
+    {
+     "nombre": "unidad",
+     "descripcion": "Unidad de valor.",
+     "unidad": null,
+     "valores": [
+      "Ctvs.US$/lb",
+      "US$/TM*",
+      "US$/lb",
+      "US$/oz tr"
+     ]
+    },
+    {
+     "nombre": "valor",
+     "descripcion": "Cotización promedio del periodo.",
+     "unidad": "según columna unidad",
+     "valores": null
+    },
+    {
+     "nombre": "fila_excel",
+     "descripcion": "Fila de la hoja 5 del Excel original.",
+     "unidad": null,
+     "valores": [
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52
+     ]
+    },
+    {
+     "nombre": "fecha_corte",
+     "descripcion": "Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_descarga",
+     "descripcion": "Fecha en que se bajó el archivo original (AAAA-MM-DD).",
+     "unidad": null,
+     "valores": null
+    }
+   ]
+  },
+  "bem_empleo": {
+   "archivo_csv": "bem_empleo_empleador_genero.csv",
+   "descripcion": "Empleo directo en minería por tipo de empleador (compañía o contratistas) y género, del Boletín Estadístico Minero de agosto de 2025. Promedio anual 2015-2025 (2025 es enero-agosto) y mensual enero 2024 a agosto 2025.",
+   "una_fila_es": "una fila por periodo, empleador y género",
+   "filas": 213,
+   "advertencias": [
+    "Corte único (BEM de agosto de 2025): cifras ajustadas a lo reportado por los titulares al 26 y 29 de setiembre de 2025.",
+    "2015-2019 viene de la Declaración Anual Consolidada (DAC) y 2020 en adelante de la ESTAMIN: hay un cambio de fuente en 2020, no compares 2019 con 2020 como serie continua sin cuidado.",
+    "Las filas anuales son promedios del año (tipo_valor); el 2025 es el promedio de enero a agosto. Las filas con mes son mensuales.",
+    "Empleador y género valen TODOS cuando la fila no está abierta por esa variable (no sumes TODOS con COMPAÑÍA, CONTRATISTAS, VARONES o MUJERES).",
+    "Hay detalle por género solo desde enero de 2024. Es un agregado nacional: no se publica por unidad minera."
+   ],
+   "columnas": [
+    {
+     "nombre": "anio",
+     "descripcion": "Año.",
+     "unidad": null,
+     "valores": [
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ]
+    },
+    {
+     "nombre": "mes",
+     "descripcion": "Mes (1 a 12); vacío en los promedios anuales.",
+     "unidad": null,
+     "valores": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ]
+    },
+    {
+     "nombre": "empleador",
+     "descripcion": "COMPAÑÍA, CONTRATISTAS o TODOS.",
+     "unidad": null,
+     "valores": [
+      "COMPAÑÍA",
+      "CONTRATISTAS",
+      "TODOS"
+     ]
+    },
+    {
+     "nombre": "genero",
+     "descripcion": "VARONES, MUJERES o TODOS.",
+     "unidad": null,
+     "valores": [
+      "MUJERES",
+      "TODOS",
+      "VARONES"
+     ]
+    },
+    {
+     "nombre": "trabajadores",
+     "descripcion": "Número de trabajadores (promedio en las filas anuales).",
+     "unidad": "personas",
+     "valores": null
+    },
+    {
+     "nombre": "tipo_valor",
+     "descripcion": "promedio anual, promedio enero-agosto o mensual.",
+     "unidad": null,
+     "valores": [
+      "mensual",
+      "promedio anual",
+      "promedio enero-agosto"
+     ]
+    },
+    {
+     "nombre": "hoja",
+     "descripcion": "Hoja del Excel original (10 u 11).",
+     "unidad": null,
+     "valores": [
+      "10",
+      "11"
+     ]
+    },
+    {
+     "nombre": "fila_excel",
+     "descripcion": "Fila de esa hoja.",
+     "unidad": null,
+     "valores": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+     ]
+    },
+    {
+     "nombre": "fecha_corte",
+     "descripcion": "Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_descarga",
+     "descripcion": "Fecha en que se bajó el archivo original (AAAA-MM-DD).",
+     "unidad": null,
+     "valores": null
+    }
+   ]
+  },
+  "bem_empleo_departamento": {
+   "archivo_csv": "bem_empleo_departamento_genero.csv",
+   "descripcion": "Empleo directo en minería por departamento y género en agosto de 2025 (BEM).",
+   "una_fila_es": "una fila por departamento",
+   "filas": 24,
+   "advertencias": [
+    "Una sola fotografía (agosto de 2025). Los departamentos suman el total de la hoja (comprobado al cargar)."
+   ],
+   "columnas": [
+    {
+     "nombre": "anio",
+     "descripcion": "Año.",
+     "unidad": null,
+     "valores": [
+      2025
+     ]
+    },
+    {
+     "nombre": "mes",
+     "descripcion": "Mes (1 a 12).",
+     "unidad": null,
+     "valores": [
+      8
+     ]
+    },
+    {
+     "nombre": "departamento",
+     "descripcion": "Departamento.",
+     "unidad": null,
+     "valores": [
+      "AMAZONAS",
+      "APURÍMAC",
+      "AREQUIPA",
+      "AYACUCHO",
+      "CAJAMARCA",
+      "CALLAO",
+      "CUSCO",
+      "HUANCAVELICA",
+      "HUÁNUCO",
+      "ICA",
+      "JUNÍN",
+      "LA LIBERTAD",
+      "LAMBAYEQUE",
+      "LIMA",
+      "LORETO",
+      "MADRE DE DIOS",
+      "MOQUEGUA",
+      "PASCO",
+      "PIURA",
+      "PUNO",
+      "SAN MARTÍN",
+      "TACNA",
+      "UCAYALI",
+      "ÁNCASH"
+     ]
+    },
+    {
+     "nombre": "varones",
+     "descripcion": "Trabajadores varones.",
+     "unidad": "personas",
+     "valores": [
+      6,
+      12,
+      17,
+      68,
+      70,
+      1228,
+      1398,
+      2928,
+      3000,
+      4968,
+      6152,
+      6971,
+      7793,
+      11176,
+      14003,
+      15431,
+      18363,
+      18611,
+      18858,
+      20088,
+      21859,
+      23242,
+      37597
+     ]
+    },
+    {
+     "nombre": "mujeres",
+     "descripcion": "Trabajadoras mujeres.",
+     "unidad": "personas",
+     "valores": [
+      3,
+      4,
+      5,
+      6,
+      12,
+      156,
+      179,
+      300,
+      310,
+      336,
+      361,
+      513,
+      714,
+      987,
+      1095,
+      1164,
+      1201,
+      1540,
+      1667,
+      1683,
+      1918,
+      2740,
+      2944
+     ]
+    },
+    {
+     "nombre": "total",
+     "descripcion": "Total de trabajadores.",
+     "unidad": "personas",
+     "valores": [
+      10,
+      20,
+      24,
+      73,
+      76,
+      1384,
+      1577,
+      3264,
+      3300,
+      5329,
+      6665,
+      7685,
+      8103,
+      12377,
+      15098,
+      16595,
+      17098,
+      19845,
+      20046,
+      20529,
+      21628,
+      22846,
+      25982,
+      40541
+     ]
+    },
+    {
+     "nombre": "fila_excel",
+     "descripcion": "Fila de la hoja 10 del Excel original.",
+     "unidad": null,
+     "valores": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29
+     ]
+    },
+    {
+     "nombre": "fecha_corte",
+     "descripcion": "Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_descarga",
+     "descripcion": "Fecha en que se bajó el archivo original (AAAA-MM-DD).",
+     "unidad": null,
+     "valores": null
+    }
+   ]
+  },
+  "accidente_mortal": {
+   "archivo_csv": "accidentes_mortales_mineria.csv",
+   "descripcion": "Accidentes mortales en el sector minero por mes, desde enero de 2000 hasta agosto de 2025 (BEM).",
+   "una_fila_es": "una fila por año y mes",
+   "filas": 308,
+   "advertencias": [
+    "Corte único (BEM de agosto de 2025). La hoja se titula 'Accidentes mortales en el sector minero', pero los picos de junio de 2021 (28), agosto de 2021 (19) y mayo de 2023 (27) sugieren que cuenta víctimas mortales y no eventos (SIN CONFIRMAR con MINEM): no lo leas como número de accidentes sin confirmarlo.",
+    "No distingue empresa, unidad ni causa. Los meses de setiembre a diciembre de 2025 no existen todavía y no tienen fila.",
+    "Fuente original: Dirección General de Minería, MINEM."
+   ],
+   "columnas": [
+    {
+     "nombre": "anio",
+     "descripcion": "Año.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "mes",
+     "descripcion": "Mes (1 a 12).",
+     "unidad": null,
+     "valores": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ]
+    },
+    {
+     "nombre": "accidentes",
+     "descripcion": "Cifra de accidentes mortales del mes tal como la publica el MINEM (puede contar víctimas; ver advertencias).",
+     "unidad": "según la fuente",
+     "valores": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      13,
+      14,
+      18,
+      19,
+      27,
+      28
+     ]
+    },
+    {
+     "nombre": "fila_excel",
+     "descripcion": "Fila de la hoja 10 del Excel original.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_corte",
+     "descripcion": "Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_descarga",
+     "descripcion": "Fecha en que se bajó el archivo original (AAAA-MM-DD).",
+     "unidad": null,
+     "valores": null
+    }
+   ]
+  },
+  "cartera_proyecto_inversion": {
+   "archivo_csv": "cartera_proyectos_inversion.csv",
+   "descripcion": "Cartera de proyectos de inversión minera (CPIM 2025) del MINEM: 67 proyectos con operador, departamento, producto principal, etapa de avance y CAPEX.",
+   "una_fila_es": "una fila por proyecto",
+   "filas": 67,
+   "advertencias": [
+    "Corte único: hoja CPIM 2025 de los anexos del BEM de agosto de 2025. El propio documento advierte que recopila información pública y que, a falta de referencias oficiales, parte se basa en estimaciones de sus autores.",
+    "El CAPEX es la inversión del proyecto, no inversión ejecutada ni anual; no se suma con la tabla inversion.",
+    "Las fechas de ejecución vienen como texto ('2022 / 2025', 'P.D.' = por definir); inicio_ejecucion y fin_ejecucion son el año cuando existe.",
+    "El proyecto Ariana figura como ejecución suspendida (etapa_nota).",
+    "El RUC sale de coincidir el nombre del operador con el padrón de SUNAT (ver cruce_nombre_ruc); puede quedar vacío."
+   ],
+   "columnas": [
+    {
+     "nombre": "proyecto",
+     "descripcion": "Nombre del proyecto.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "operador",
+     "descripcion": "Empresa operadora tal como la escribe el MINEM.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "ruc",
+     "descripcion": "RUC asignado por coincidencia de nombre con el padrón de SUNAT. Aproximación, no dato oficial.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "departamento",
+     "descripcion": "Departamento.",
+     "unidad": null,
+     "valores": [
+      "Amazonas",
+      "Apurímac",
+      "Arequipa",
+      "Ayacucho",
+      "Cajamarca",
+      "Cusco",
+      "Huancavelica",
+      "Huánuco",
+      "Ica",
+      "Junín",
+      "La Libertad",
+      "Lambayeque",
+      "Lima",
+      "Moquegua",
+      "Pasco",
+      "Piura",
+      "Puno",
+      "Tacna",
+      "Áncash"
+     ]
+    },
+    {
+     "nombre": "producto_principal",
+     "descripcion": "Producto principal.",
+     "unidad": null,
+     "valores": [
+      "Cobre",
+      "Estaño",
+      "Fosfatos",
+      "Hierro",
+      "Oro",
+      "Plata",
+      "Zinc"
+     ]
+    },
+    {
+     "nombre": "etapa_avance",
+     "descripcion": "Etapa: ejecución, ingeniería de detalle, factibilidad, pre-factibilidad o conceptual.",
+     "unidad": null,
+     "valores": [
+      "CONCEPTUAL",
+      "EJECUCIÓN",
+      "FACTIBILIDAD",
+      "INGENIERÍA DE DETALLE",
+      "PRE-FACTIBILIDAD"
+     ]
+    },
+    {
+     "nombre": "etapa_nota",
+     "descripcion": "Aclaración de la hoja sobre la etapa.",
+     "unidad": null,
+     "valores": [
+      "ejecución suspendida (nota de la hoja)"
+     ]
+    },
+    {
+     "nombre": "capex_musd",
+     "descripcion": "Inversión de capital (CAPEX) estimada del proyecto.",
+     "unidad": "millones de US$",
+     "valores": null
+    },
+    {
+     "nombre": "ejecucion_texto",
+     "descripcion": "Inicio y fin de ejecución tal como dice la hoja.",
+     "unidad": null,
+     "valores": [
+      "2022 / 2025",
+      "2023 / 2025",
+      "2023 / 2042",
+      "2024 / 2026",
+      "2024 / 2029",
+      "2025 / 2027",
+      "2025 / 2028",
+      "2025 / 2029",
+      "2025 / 2030",
+      "2025 / 2033",
+      "2025 / 2036",
+      "2026 / 2032",
+      "2026 / 2053",
+      "2026 / P.D.",
+      "2027 / 2028",
+      "2027 / 2029",
+      "2027 / 2031",
+      "2029 / 2034",
+      "Fecha de inicio pendiente de determinación por factores asociados a decisiones empresariales, asuntos sociales, entre otros."
+     ]
+    },
+    {
+     "nombre": "inicio_ejecucion",
+     "descripcion": "Año de inicio de ejecución.",
+     "unidad": null,
+     "valores": [
+      2022,
+      2023,
+      2024,
+      2025,
+      2026,
+      2027,
+      2029
+     ]
+    },
+    {
+     "nombre": "fin_ejecucion",
+     "descripcion": "Año de fin de ejecución.",
+     "unidad": null,
+     "valores": [
+      2025,
+      2026,
+      2027,
+      2028,
+      2029,
+      2030,
+      2031,
+      2032,
+      2033,
+      2034,
+      2036,
+      2042,
+      2053
+     ]
+    },
+    {
+     "nombre": "puesta_en_marcha_texto",
+     "descripcion": "Año de puesta en marcha operativa o P.D.",
+     "unidad": null,
+     "valores": [
+      "2024",
+      "2025",
+      "2026",
+      "2027",
+      "2028",
+      "2029",
+      "2031",
+      "2032",
+      "P.D."
+     ]
+    },
+    {
+     "nombre": "puesta_en_marcha_anio",
+     "descripcion": "Año de puesta en marcha, si es un año.",
+     "unidad": null,
+     "valores": [
+      2024,
+      2025,
+      2026,
+      2027,
+      2028,
+      2029,
+      2031,
+      2032
+     ]
+    },
+    {
+     "nombre": "fila_excel",
+     "descripcion": "Fila de la hoja CPIM del Excel original.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_corte",
+     "descripcion": "Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_descarga",
+     "descripcion": "Fecha en que se bajó el archivo original (AAAA-MM-DD).",
+     "unidad": null,
+     "valores": null
+    }
+   ]
+  },
+  "cartera_proyecto_exploracion": {
+   "archivo_csv": "cartera_proyectos_exploracion.csv",
+   "descripcion": "Cartera de proyectos de exploración minera (CPEM, agosto de 2025) del MINEM: 80 proyectos por etapa de su trámite ambiental.",
+   "una_fila_es": "una fila por proyecto",
+   "filas": 80,
+   "advertencias": [
+    "Corte único: consulta del 25 de agosto de 2025 (Dirección General de Promoción y Sostenibilidad Minera).",
+    "La etapa es la del trámite: instrumento de gestión ambiental, consulta previa o autorización de exploración. No es avance de la exploración.",
+    "Las fechas pueden ser 'En evaluación', 'No requiere' o vacías; se guardan como texto.",
+    "El RUC sale de coincidir el nombre del operador con el padrón de SUNAT; puede quedar vacío (varios operadores son sucursales de empresas extranjeras)."
+   ],
+   "columnas": [
+    {
+     "nombre": "etapa",
+     "descripcion": "Etapa del trámite.",
+     "unidad": null,
+     "valores": [
+      "AUTORIZACIÓN DE EXPLORACIÓN",
+      "CONSULTA PRELIMINAR",
+      "INSTRUMENTO DE GESTIÓN AMBIENTAL"
+     ]
+    },
+    {
+     "nombre": "proyecto",
+     "descripcion": "Nombre del proyecto.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "operador",
+     "descripcion": "Operador tal como lo escribe el MINEM.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "ruc",
+     "descripcion": "RUC asignado por coincidencia de nombre con el padrón de SUNAT. Aproximación, no dato oficial.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "departamento",
+     "descripcion": "Departamento.",
+     "unidad": null,
+     "valores": [
+      "Apurímac",
+      "Arequipa",
+      "Ayacucho",
+      "Cajamarca",
+      "Cusco",
+      "Huancavelica",
+      "Huánuco",
+      "Ica",
+      "Junín",
+      "La Libertad",
+      "Lambayeque",
+      "Lima",
+      "Moquegua",
+      "Pasco",
+      "Puno",
+      "Tacna",
+      "Áncash"
+     ]
+    },
+    {
+     "nombre": "tipo_exploracion",
+     "descripcion": "Greenfield (zona nueva) o Brownfield (cerca de una mina).",
+     "unidad": null,
+     "valores": [
+      "Brownfield",
+      "Greenfield"
+     ]
+    },
+    {
+     "nombre": "producto_principal",
+     "descripcion": "Producto principal.",
+     "unidad": null,
+     "valores": [
+      "Cobre",
+      "Estaño",
+      "Hierro",
+      "Litio",
+      "Oro",
+      "Plata",
+      "Plomo",
+      "Uranio",
+      "Zinc"
+     ]
+    },
+    {
+     "nombre": "instrumento_ambiental",
+     "descripcion": "Instrumento de gestión ambiental (DIA, EIAsd, MEIAsd, FTA...).",
+     "unidad": null,
+     "valores": [
+      "10ma MEIAsd",
+      "1era MEIAsd",
+      "1ra MDIA",
+      "1ra MEIAsd",
+      "2da MEIAsd",
+      "3ra MEIAsd",
+      "4ta MEIAsd",
+      "6ta MEIAsd",
+      "8va MEIAsd",
+      "DIA",
+      "EIAsd",
+      "FTA",
+      "MEIAsd",
+      "MFTA"
+     ]
+    },
+    {
+     "nombre": "fecha_aprobacion_iga",
+     "descripcion": "Fecha de aprobación del instrumento o 'En evaluación'.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_conclusion_consulta_previa",
+     "descripcion": "Fecha de conclusión de la consulta preliminar, o guion si no aplica.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_autorizacion_inicio",
+     "descripcion": "Fecha de autorización de inicio de actividades de exploración, o texto.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "inversion_musd",
+     "descripcion": "Inversión global del proyecto de exploración.",
+     "unidad": "millones de US$",
+     "valores": null
+    },
+    {
+     "nombre": "fila_excel",
+     "descripcion": "Fila de la hoja CPEM del Excel original.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_corte",
+     "descripcion": "Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_descarga",
+     "descripcion": "Fecha en que se bajó el archivo original (AAAA-MM-DD).",
      "unidad": null,
      "valores": null
     }

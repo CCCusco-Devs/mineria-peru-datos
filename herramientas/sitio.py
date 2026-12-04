@@ -79,6 +79,7 @@ GRUPOS = [
     ("Mercado (BCRP)", ["exportaciones_mineras_bcrp.csv", "precios_exportacion_bcrp.csv"]),
     ("Ingresos del Estado", ["transferencias_mineras_mef.csv", "recaudacion_sunat_a22.csv"]),
     ("Catastro y empresas", ["catastro_minero_atributos.csv", "empresas_mineras.csv", "cruce_nombre_ruc.csv"]),
+    ("Proyectos, empleo y contexto del sector (Boletín Estadístico Minero)", ["cartera_proyectos_inversion.csv", "cartera_proyectos_exploracion.csv", "bem_empleo_empleador_genero.csv", "bem_empleo_departamento_genero.csv", "accidentes_mortales_mineria.csv", "bem_macroeconomicas.csv", "bem_cotizaciones_metales.csv"]),
     ("Referencia", ["fuentes_y_cortes.csv"]),
 ]
 
