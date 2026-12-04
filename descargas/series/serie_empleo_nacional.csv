@@ -1,0 +1,137 @@
+﻿periodo,anio,mes,frecuencia,fuente_serie,empleador,trabajadores,quiebre
+2015,2015,,anual,DAC (Declaración Anual Consolidada),COMPAÑÍA,74023.0,promedio anual
+2016,2016,,anual,DAC (Declaración Anual Consolidada),COMPAÑÍA,75038.0,promedio anual
+2017,2017,,anual,DAC (Declaración Anual Consolidada),COMPAÑÍA,80588.0,promedio anual
+2018,2018,,anual,DAC (Declaración Anual Consolidada),COMPAÑÍA,86808.0,promedio anual
+2019,2019,,anual,DAC (Declaración Anual Consolidada),COMPAÑÍA,83216.0,promedio anual; el 2020 en adelante viene de otra fuente (ESTAMIN)
+2024-01,2024,1.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),COMPAÑÍA,71465.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2024-02,2024,2.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),COMPAÑÍA,72564.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2024-03,2024,3.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),COMPAÑÍA,73062.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2024-04,2024,4.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),COMPAÑÍA,73048.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2024-05,2024,5.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),COMPAÑÍA,72928.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2024-06,2024,6.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),COMPAÑÍA,73025.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2024-07,2024,7.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),COMPAÑÍA,73686.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2024-08,2024,8.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),COMPAÑÍA,73375.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2024-09,2024,9.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),COMPAÑÍA,73510.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2024-10,2024,10.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),COMPAÑÍA,74189.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2024-11,2024,11.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),COMPAÑÍA,74605.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2024-12,2024,12.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),COMPAÑÍA,73568.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2025-01,2025,1.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),COMPAÑÍA,73059.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2025-02,2025,2.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),COMPAÑÍA,72028.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2025-03,2025,3.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),COMPAÑÍA,73996.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2025-04,2025,4.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),COMPAÑÍA,75367.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2025-05,2025,5.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),COMPAÑÍA,74373.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2025-06,2025,6.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),COMPAÑÍA,75417.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2025-07,2025,7.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),COMPAÑÍA,74617.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2025-08,2025,8.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),COMPAÑÍA,75472.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2015,2015,,anual,DAC (Declaración Anual Consolidada),CONTRATISTAS,109334.0,promedio anual
+2016,2016,,anual,DAC (Declaración Anual Consolidada),CONTRATISTAS,97626.0,promedio anual
+2017,2017,,anual,DAC (Declaración Anual Consolidada),CONTRATISTAS,102104.0,promedio anual
+2018,2018,,anual,DAC (Declaración Anual Consolidada),CONTRATISTAS,109061.0,promedio anual
+2019,2019,,anual,DAC (Declaración Anual Consolidada),CONTRATISTAS,98328.0,promedio anual; el 2020 en adelante viene de otra fuente (ESTAMIN)
+2024-01,2024,1.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),CONTRATISTAS,158512.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2024-02,2024,2.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),CONTRATISTAS,158927.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2024-03,2024,3.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),CONTRATISTAS,161957.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2024-04,2024,4.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),CONTRATISTAS,157999.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2024-05,2024,5.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),CONTRATISTAS,162596.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2024-06,2024,6.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),CONTRATISTAS,164953.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2024-07,2024,7.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),CONTRATISTAS,165582.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2024-08,2024,8.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),CONTRATISTAS,170638.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2024-09,2024,9.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),CONTRATISTAS,172834.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2024-10,2024,10.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),CONTRATISTAS,175838.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2024-11,2024,11.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),CONTRATISTAS,172287.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2024-12,2024,12.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),CONTRATISTAS,173579.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2025-01,2025,1.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),CONTRATISTAS,173209.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2025-02,2025,2.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),CONTRATISTAS,165000.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2025-03,2025,3.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),CONTRATISTAS,171961.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2025-04,2025,4.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),CONTRATISTAS,180294.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2025-05,2025,5.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),CONTRATISTAS,182641.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2025-06,2025,6.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),CONTRATISTAS,181156.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2025-07,2025,7.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),CONTRATISTAS,188169.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2025-08,2025,8.0,mensual,ESTAMIN (desglose del BEM de agosto de 2025),CONTRATISTAS,194623.0,el desglose por empleador existe solo de enero de 2024 a agosto de 2025
+2015,2015,,anual,DAC (Declaración Anual Consolidada),TODOS,183357.0,promedio anual
+2016,2016,,anual,DAC (Declaración Anual Consolidada),TODOS,172664.0,promedio anual
+2017,2017,,anual,DAC (Declaración Anual Consolidada),TODOS,182692.0,promedio anual
+2018,2018,,anual,DAC (Declaración Anual Consolidada),TODOS,195869.0,promedio anual
+2019,2019,,anual,DAC (Declaración Anual Consolidada),TODOS,181544.0,promedio anual; el 2020 en adelante viene de otra fuente (ESTAMIN)
+2020-01,2020,1.0,mensual,ESTAMIN,TODOS,201728.0,cambio de fuente: de DAC (anual) a ESTAMIN (mensual); no compares 2019 con 2020 como serie continua sin cuidado
+2020-02,2020,2.0,mensual,ESTAMIN,TODOS,208811.0,
+2020-03,2020,3.0,mensual,ESTAMIN,TODOS,197325.0,
+2020-04,2020,4.0,mensual,ESTAMIN,TODOS,131079.0,
+2020-05,2020,5.0,mensual,ESTAMIN,TODOS,135525.0,
+2020-06,2020,6.0,mensual,ESTAMIN,TODOS,153939.0,
+2020-07,2020,7.0,mensual,ESTAMIN,TODOS,162673.0,
+2020-08,2020,8.0,mensual,ESTAMIN,TODOS,174647.0,
+2020-09,2020,9.0,mensual,ESTAMIN,TODOS,179624.0,
+2020-10,2020,10.0,mensual,ESTAMIN,TODOS,192118.0,
+2020-11,2020,11.0,mensual,ESTAMIN,TODOS,200783.0,
+2020-12,2020,12.0,mensual,ESTAMIN,TODOS,199528.0,
+2021-01,2021,1.0,mensual,ESTAMIN,TODOS,201872.0,
+2021-02,2021,2.0,mensual,ESTAMIN,TODOS,199394.0,
+2021-03,2021,3.0,mensual,ESTAMIN,TODOS,200536.0,
+2021-04,2021,4.0,mensual,ESTAMIN,TODOS,201150.0,
+2021-05,2021,5.0,mensual,ESTAMIN,TODOS,214893.0,
+2021-06,2021,6.0,mensual,ESTAMIN,TODOS,218625.0,
+2021-07,2021,7.0,mensual,ESTAMIN,TODOS,219140.0,
+2021-08,2021,8.0,mensual,ESTAMIN,TODOS,228580.0,
+2021-09,2021,9.0,mensual,ESTAMIN,TODOS,229762.0,
+2021-10,2021,10.0,mensual,ESTAMIN,TODOS,230508.0,
+2021-11,2021,11.0,mensual,ESTAMIN,TODOS,234403.0,
+2021-12,2021,12.0,mensual,ESTAMIN,TODOS,228985.0,
+2022-01,2022,1.0,mensual,ESTAMIN,TODOS,225123.0,
+2022-02,2022,2.0,mensual,ESTAMIN,TODOS,228179.0,
+2022-03,2022,3.0,mensual,ESTAMIN,TODOS,234483.0,
+2022-04,2022,4.0,mensual,ESTAMIN,TODOS,229956.0,
+2022-05,2022,5.0,mensual,ESTAMIN,TODOS,227494.0,
+2022-06,2022,6.0,mensual,ESTAMIN,TODOS,235612.0,
+2022-07,2022,7.0,mensual,ESTAMIN,TODOS,236197.0,
+2022-08,2022,8.0,mensual,ESTAMIN,TODOS,238323.0,
+2022-09,2022,9.0,mensual,ESTAMIN,TODOS,235641.0,
+2022-10,2022,10.0,mensual,ESTAMIN,TODOS,235452.0,
+2022-11,2022,11.0,mensual,ESTAMIN,TODOS,235127.0,
+2022-12,2022,12.0,mensual,ESTAMIN,TODOS,224688.0,
+2023-01,2023,1.0,mensual,ESTAMIN,TODOS,213320.0,
+2023-02,2023,2.0,mensual,ESTAMIN,TODOS,213618.0,
+2023-03,2023,3.0,mensual,ESTAMIN,TODOS,215224.0,
+2023-04,2023,4.0,mensual,ESTAMIN,TODOS,222640.0,
+2023-05,2023,5.0,mensual,ESTAMIN,TODOS,224521.0,
+2023-06,2023,6.0,mensual,ESTAMIN,TODOS,228214.0,
+2023-07,2023,7.0,mensual,ESTAMIN,TODOS,233894.0,
+2023-08,2023,8.0,mensual,ESTAMIN,TODOS,230203.0,
+2023-09,2023,9.0,mensual,ESTAMIN,TODOS,228938.0,
+2023-10,2023,10.0,mensual,ESTAMIN,TODOS,238497.0,
+2023-11,2023,11.0,mensual,ESTAMIN,TODOS,237164.0,
+2023-12,2023,12.0,mensual,ESTAMIN,TODOS,228609.0,
+2024-01,2024,1.0,mensual,ESTAMIN,TODOS,229992.0,
+2024-02,2024,2.0,mensual,ESTAMIN,TODOS,231505.0,
+2024-03,2024,3.0,mensual,ESTAMIN,TODOS,235032.0,
+2024-04,2024,4.0,mensual,ESTAMIN,TODOS,231063.0,
+2024-05,2024,5.0,mensual,ESTAMIN,TODOS,235538.0,
+2024-06,2024,6.0,mensual,ESTAMIN,TODOS,237993.0,
+2024-07,2024,7.0,mensual,ESTAMIN,TODOS,239285.0,
+2024-08,2024,8.0,mensual,ESTAMIN,TODOS,244046.0,
+2024-09,2024,9.0,mensual,ESTAMIN,TODOS,246375.0,
+2024-10,2024,10.0,mensual,ESTAMIN,TODOS,250298.0,
+2024-11,2024,11.0,mensual,ESTAMIN,TODOS,247254.0,
+2024-12,2024,12.0,mensual,ESTAMIN,TODOS,247462.0,
+2025-01,2025,1.0,mensual,ESTAMIN,TODOS,247655.0,
+2025-02,2025,2.0,mensual,ESTAMIN,TODOS,238454.0,
+2025-03,2025,3.0,mensual,ESTAMIN,TODOS,249490.0,
+2025-04,2025,4.0,mensual,ESTAMIN,TODOS,259026.0,
+2025-05,2025,5.0,mensual,ESTAMIN,TODOS,263330.0,
+2025-06,2025,6.0,mensual,ESTAMIN,TODOS,261874.0,
+2025-07,2025,7.0,mensual,ESTAMIN,TODOS,267568.0,
+2025-08,2025,8.0,mensual,ESTAMIN,TODOS,272842.0,
+2025-09,2025,9.0,mensual,ESTAMIN,TODOS,278973.0,
+2025-10,2025,10.0,mensual,ESTAMIN,TODOS,284505.0,
+2025-11,2025,11.0,mensual,ESTAMIN,TODOS,289365.0,
+2025-12,2025,12.0,mensual,ESTAMIN,TODOS,282865.0,
+2026-01,2026,1.0,mensual,ESTAMIN,TODOS,278258.0,
+2026-02,2026,2.0,mensual,ESTAMIN,TODOS,274308.0,
+2026-03,2026,3.0,mensual,ESTAMIN,TODOS,284562.0,
+2026-04,2026,4.0,mensual,ESTAMIN,TODOS,285572.0,
+2026-05,2026,5.0,mensual,ESTAMIN,TODOS,290098.0,
+2026-06,2026,6.0,mensual,ESTAMIN,TODOS,292724.0,
+2026-07,2026,7.0,mensual,ESTAMIN,TODOS,296099.0,
+2026-08,2026,8.0,mensual,ESTAMIN,TODOS,298018.0,
+2026-09,2026,9.0,mensual,ESTAMIN,TODOS,298608.0,
