@@ -901,6 +901,9 @@ function secActividad(panel, D, ctx) {
   const cI = card(g2, { title: '', sub: '', span: 7, descarga: descargaCsv('inversion_minera.csv') }), cE = card(g2, { title: '', sub: '', span: 7, descarga: descargaCsv('empleo_minero.csv') });
   const g3 = acto(panel, '3', 'Composición y territorio');
   const cD = card(g3, { title: '', sub: '', span: 6 }), cDep = card(g3, { title: '', sub: '', span: 6 });
+  const g4 = acto(panel, '4', 'Contratistas, género y seguridad', 'Datos nacionales del Boletín Estadístico Minero (corte de agosto de 2025): no cambian con el departamento elegido.');
+  const cTipo = card(g4, { title: '', sub: '', span: 6, descarga: descargaCsv('bem_empleo_empleador_genero.csv') }), cGen = card(g4, { title: '', sub: '', span: 6, descarga: descargaCsv('bem_empleo_empleador_genero.csv') });
+  const cAcc = card(g4, { title: '', sub: '', span: 12, descarga: descargaCsv('accidentes_mortales_mineria.csv') });
   const selMapa = segmento([['inv', 'Inversión'], ['emp', 'Empleo']], st.mapa, v => { st.mapa = v; pintaMapa(); });
   const local = h('div', { class: 'filters local' }, campo('Mapa y ranking', selMapa)); panel.prepend(local);
   function pintaMapa() {
@@ -935,8 +938,84 @@ function secActividad(panel, D, ctx) {
       cDep.setLegend(series.map(x => ({ name: x.name, color: x.color })), 'sq');
       cDep.render(() => drawStack(cDep, { cats: an.map(String), series, fmt: v => num(v, 0), catLabel: y => +y === ultI ? y + '*' : y, aria: 'Inversión minera anual por departamento' }));
       cDep.setTable(['Año', ...series.map(x => x.name)], an.map((y, q) => [String(y), ...series.map(x => num(x.values[q], 0))]).reverse());
+      const EB = D.empleo_bem, ultE = EB.anios[EB.anios.length - 1], ci = EB.anios.length - 1, pc = EB.contratistas[ci] / EB.total[ci] * 100;
+      cTipo.setTitle('Empleo directo: compañías y contratistas'); cTipo.setSub(`promedio anual de trabajadores · en ${ultE}* los contratistas son el ${pc.toFixed(0)}% · MINEM`);
+      cTipo.setNota('Promedio anual (el 2025 es de enero a agosto). 2015 a 2019 viene de la Declaración Anual Consolidada y 2020 en adelante de la ESTAMIN: no leas el salto de 2020 como un cambio real sin verificarlo. Es un agregado nacional, no por unidad minera.');
+      const serT = [{ name: 'Contratistas', color: '--s2', values: EB.contratistas }, { name: 'Compañía', color: '--s1', values: EB.compania }];
+      cTipo.setLegend(serT.map(x => ({ name: x.name, color: x.color })), 'sq');
+      cTipo.render(() => drawStack(cTipo, { cats: EB.anios.map(String), series: serT, fmt: v => num(v, 0), catLabel: y => +y === ultE ? y + '*' : y, aria: 'Empleo minero directo por tipo de empleador' }));
+      cTipo.setTable(['Año', 'Compañía', 'Contratistas', 'Total'], EB.anios.map((y, i) => [String(y), num(EB.compania[i]), num(EB.contratistas[i]), num(EB.total[i])]).reverse());
+      const pm = (m, v) => EB.fechas.map((_, i) => (EB[m][i] != null && EB[v][i] != null) ? EB[m][i] / (EB[m][i] + EB[v][i]) * 100 : null);
+      const sg = [{ name: 'Compañías', color: '--s1', values: pm('compania_mujeres', 'compania_varones') }, { name: 'Contratistas', color: '--s2', values: pm('contratistas_mujeres', 'contratistas_varones') }, { name: 'Total', color: '--ink', values: pm('mujeres', 'varones') }];
+      cGen.setTitle('Mujeres en el empleo minero'); cGen.setSub('% de los trabajadores · mensual desde enero de 2024 · MINEM');
+      cGen.setNota('Detalle por género solo desde enero de 2024 y a nivel nacional. Por departamento (agosto de 2025) está en la tabla bem_empleo_departamento.');
+      cGen.setLegend(sg.map(x => ({ name: x.name, color: x.color })), 'line');
+      cGen.render(() => drawLine(cGen, { labels: EB.fechas, series: sg, fmt: v => v.toFixed(1) + '%', aria: 'Mujeres como porcentaje del empleo minero' }));
+      cGen.setTable(['Mes', 'Compañías', 'Contratistas', 'Total'], EB.fechas.map((l, i) => [mesLargo(l), ...sg.map(x => x.values[i] == null ? '—' : x.values[i].toFixed(1) + '%')]).reverse());
+      const AC = D.accidentes, ultAc = AC.anios[AC.anios.length - 1];
+      cAcc.setTitle('Accidentes mortales en la minería, por año'); cAcc.setSub(`cifra publicada por MINEM · ${AC.anios[0]} a ${ultAc}* (hasta ${mesLargo(AC.ultimo_mes)})`);
+      cAcc.setNota('Nacional, sin detalle de empresa, unidad ni causa. Los picos de 2021 (63) y 2023 (51) sugieren que la hoja cuenta víctimas mortales y no eventos (SIN CONFIRMAR con MINEM): no lo leas como número de accidentes sin confirmarlo.');
+      cAcc.render(() => drawStack(cAcc, { cats: AC.anios.map(String), series: [{ name: 'Accidentes mortales', color: '--ink', values: AC.total }], fmt: v => num(v, 0), catLabel: y => +y === ultAc ? y + '*' : y, aria: 'Accidentes mortales en la minería por año' }));
+      cAcc.setTable(['Año', 'Accidentes mortales'], AC.anios.map((y, i) => [String(y), num(AC.total[i])]).reverse());
     },
   };
+}
+
+function secProyectos(panel, D, ctx) {
+  const P = D.proyectos, st = { prod: 'TODOS', mapa: 'inv' };
+  const ETAPAS = ['EJECUCIÓN', 'INGENIERÍA DE DETALLE', 'FACTIBILIDAD', 'PRE-FACTIBILIDAD', 'CONCEPTUAL'];
+  const productos = [...new Set([...P.inversion, ...P.exploracion].map(x => x.producto).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+  const g1 = acto(panel, '1', 'Resumen', 'Proyectos de inversión y de exploración en la cartera del MINEM.');
+  const kp = h('div', { class: 'kpis tres s12' }); g1.append(kp);
+  const g2 = acto(panel, '2', 'Dónde y cuándo');
+  const mapa = tarjetaMapa(g2, { span: 5, alto: 'fila2', vertical: true, nota: 'Cada proyecto va al departamento que indica el MINEM. Clic en un departamento para filtrar todo el tablero. Límites: Natural Earth (dominio público), mapa de referencia.' });
+  const cCron = card(g2, { title: '', sub: '', span: 7, descarga: descargaCsv('cartera_proyectos_inversion.csv') }), cProd = card(g2, { title: '', sub: '', span: 7 });
+  const g3 = acto(panel, '3', 'Quiénes y qué proyectos');
+  const cOp = card(g3, { title: '', sub: '', span: 6 }), cEx = card(g3, { title: '', sub: '', span: 6, descarga: descargaCsv('cartera_proyectos_exploracion.csv') });
+  const cLista = card(g3, { title: '', sub: '', span: 12, nota: 'La cartera de inversión (CPIM 2025) recopila información pública y, donde no hay referencias oficiales, estimaciones del propio MINEM. El CAPEX es la inversión estimada del proyecto, no inversión ya ejecutada. Corte único: anexos del Boletín Estadístico Minero de agosto de 2025; la de exploración es del 25 de agosto de 2025.' });
+  const selProd = selector([['TODOS', 'Todos los productos'], ...productos.map(p => [p, p])], st.prod, v => { st.prod = v; update(); });
+  const selMapa = segmento([['inv', 'Inversión (CAPEX)'], ['exp', 'Exploración']], st.mapa, v => { st.mapa = v; update(); });
+  panel.prepend(h('div', { class: 'filters local' }, campo('Producto', selProd), campo('Mapa y ranking', selMapa)));
+  const okProd = x => st.prod === 'TODOS' || x.producto === st.prod, okDep = x => G.dep === 'TODOS' || claveDep(x.dep) === G.dep;
+  const suma = (l, k) => l.reduce((a, x) => a + (x[k] || 0), 0), usd = v => 'US$ ' + num(v, 0) + ' M';
+  function update() {
+    const inv = P.inversion.filter(okProd), invD = inv.filter(okDep), ex = P.exploracion.filter(okProd), exD = ex.filter(okDep), ejec = invD.filter(x => x.etapa === 'EJECUCIÓN');
+    kp.replaceChildren(
+      kpi('Proyectos de inversión en cartera', num(invD.length), `${usd(suma(invD, 'capex'))} de CAPEX · ${nomDep()}`),
+      kpi('En ejecución', num(ejec.length), `${usd(suma(ejec, 'capex'))} de CAPEX · ya iniciaron o están por iniciar las inversiones principales`),
+      kpi('Proyectos de exploración', num(exD.length), `${usd(suma(exD, 'inversion'))} de inversión global · ${nomDep()}`));
+    const vals = {}, fuente = st.mapa === 'inv' ? inv : ex, campoV = st.mapa === 'inv' ? 'capex' : 'inversion';
+    fuente.forEach(x => { if (x.dep) vals[x.dep] = (vals[x.dep] || 0) + (x[campoV] || 0); });
+    mapa.pintar({ titulo: st.mapa === 'inv' ? 'CAPEX de proyectos de inversión por departamento' : 'Inversión de proyectos de exploración por departamento', sub: 'millones de US$ · cartera del MINEM · agosto de 2025', valores: vals, fmt: usd, unidad: '', sel: G.dep, onSel: ctx.setDep, aria: 'Proyectos mineros por departamento' });
+    const anios = invD.map(x => x.pm).filter(v => v != null), a0 = anios.length ? Math.min(...anios) : 2025, a1 = anios.length ? Math.max(...anios) : 2025;
+    const cats = []; for (let y = a0; y <= a1; y++) cats.push(String(y)); if (invD.some(x => x.pm == null)) cats.push('Por definir');
+    const series = ETAPAS.map((e, i) => ({ name: sc(e), color: '--s' + (i + 1), values: cats.map(c => suma(invD.filter(x => x.etapa === e && (c === 'Por definir' ? x.pm == null : x.pm === +c)), 'capex')) })).filter(x => x.values.some(v => v > 0));
+    cCron.setTitle('CAPEX según el año previsto de puesta en marcha'); cCron.setSub(`millones de US$ · por etapa de avance · ${nomDep()} · MINEM`);
+    cCron.setNota('El año de puesta en marcha es el que declara el MINEM en la cartera; "Por definir" son proyectos sin fecha (P.D.). Una etapa más avanzada no garantiza que el proyecto se construya.');
+    cCron.setLegend(series.map(x => ({ name: x.name, color: x.color })), 'sq');
+    cCron.render(() => drawStack(cCron, { cats, series, fmt: v => num(v, 0), catLabel: y => y === 'Por definir' ? 'P.D.' : y, aria: 'CAPEX por año de puesta en marcha' }));
+    cCron.setTable(['Año', ...series.map(x => x.name)], cats.map((c, i) => [c, ...series.map(x => num(x.values[i], 0))]));
+    const pp = {}; invD.forEach(x => { pp[x.producto] = (pp[x.producto] || 0) + x.capex; });
+    const rowsPr = Object.entries(pp).sort((x, y) => y[1] - x[1]).map(([name, value]) => ({ name, value, color: name === st.prod ? '--ink' : '--s1', sel: name === st.prod, on: () => { st.prod = name === st.prod ? 'TODOS' : name; selProd.value = st.prod; update(); }, title: 'Filtrar la sección por este producto' }));
+    cProd.setTitle('CAPEX por producto principal'); cProd.setSub(`millones de US$ · ${nomDep()} · clic para filtrar por producto · MINEM`);
+    cProd.render(() => drawBars(cProd, { rows: rowsPr, fmt: usd, unidad: 'CAPEX' })); cProd.setTable(['Producto', 'CAPEX (US$ M)'], rowsPr.map(r => [r.name, num(r.value, 0)]));
+    const por = {}; invD.forEach(x => { por[x.operador] = (por[x.operador] || 0) + x.capex; });
+    const rowsOp = Object.entries(por).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([name, value]) => ({ name, value, color: '--s1' }));
+    cOp.setTitle('Operadores con más CAPEX en cartera'); cOp.setSub(`millones de US$ · top 10 · ${nomDep()}`);
+    cOp.render(() => drawBars(cOp, { rows: rowsOp, fmt: usd, unidad: 'CAPEX' })); cOp.setTable(['Operador', 'CAPEX (US$ M)'], rowsOp.map(r => [r.name, num(r.value, 0)]));
+    const ET = ['INSTRUMENTO DE GESTIÓN AMBIENTAL', 'CONSULTA PRELIMINAR', 'AUTORIZACIÓN DE EXPLORACIÓN'], colE = e => '--s' + (Math.max(0, ET.indexOf(e)) + 1);
+    const rowsEx = exD.slice().sort((a, b) => b.inversion - a.inversion).slice(0, 10).map(x => ({ name: `${x.proyecto} · ${x.producto}`, value: x.inversion, color: colE(x.etapa) }));
+    cEx.setTitle('Mayores proyectos de exploración'); cEx.setSub(`millones de US$ · por etapa del trámite · ${nomDep()} · MINEM`);
+    cEx.setNota('La etapa es la del trámite ambiental (instrumento de gestión, consulta previa o autorización de exploración), no el avance de la exploración.');
+    cEx.setLegend(ET.map(e => ({ name: sc(e), color: colE(e) })), 'sq');
+    cEx.render(() => drawBars(cEx, { rows: rowsEx, fmt: v => 'US$ ' + num(v, 1) + ' M', unidad: 'Inversión' })); cEx.setTable(['Proyecto', 'Producto', 'Etapa', 'US$ M'], exD.map(x => [x.proyecto, x.producto, sc(x.etapa), num(x.inversion, 1)]));
+    cLista.setTitle('Cartera de proyectos de inversión'); cLista.setSub(`${num(invD.length)} proyectos · ${nomDep()} · mayor CAPEX primero`);
+    cLista.render(() => {
+      const fila = x => h('tr', {}, h('td', { text: x.proyecto }), h('td', { text: x.operador }), h('td', { text: NOMBRE_DEP(x.dep) }), h('td', { text: x.producto }), h('td', { text: sc(x.etapa) }), h('td', { class: 'num', text: x.pm_txt || '—' }), h('td', { class: 'num', text: num(x.capex, 0) }));
+      cLista.box.replaceChildren(invD.length ? h('div', { class: 'tabla' }, h('table', {}, h('thead', {}, h('tr', {}, ['Proyecto', 'Operador', 'Departamento', 'Producto', 'Etapa', 'Puesta en marcha', 'CAPEX (US$ M)'].map(t => h('th', { text: t })))), h('tbody', {}, invD.map(fila)))) : h('p', { class: 'vacio', text: 'Sin proyectos para esta selección.' }));
+    });
+  }
+  return { usa: ['dep'], update };
 }
 
 function secFiscal(panel, D, ctx) {
@@ -1140,6 +1219,7 @@ const ICONOS = {
   catastro: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14',
   empresas: 'M4 21V5l8-2v18M12 9h8v12M7 9h2M7 13h2M7 17h2M15 13h2M15 17h2',
   descargas: 'M12 3v12M7 10l5 5 5-5M5 21h14',
+  proyectos: 'M5 21V4M5 4h11l-2 4 2 4H5',
 };
 const icono = k => { const v = s('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' }); s('path', { d: ICONOS[k] }, v); return v; };
 const MIN_ORDEN = ['COBRE', 'ORO', 'ZINC', 'PLATA', 'PLOMO', 'ESTAÑO', 'MOLIBDENO', 'HIERRO'];
@@ -1178,7 +1258,7 @@ function crearBarra(D, ctx) {
 
 const ordenSecciones = [
   ['resumen', 'Panorama', secPanorama], ['mercado', 'Mercado', secMercado], ['produccion', 'Producción', secProduccion], ['extraccion', 'Extracción', secExtraccion],
-  ['actividad', 'Inversión y empleo', secActividad], ['fiscal', 'Canon y recaudación', secFiscal], ['catastro', 'Catastro', secCatastro],
+  ['actividad', 'Inversión y empleo', secActividad], ['proyectos', 'Proyectos', secProyectos], ['fiscal', 'Canon y recaudación', secFiscal], ['catastro', 'Catastro', secCatastro],
   ['empresas', 'Empresas', (panel, D) => ({ ...tabEmpresas(panel, D), usa: [] })],
 ];
 
