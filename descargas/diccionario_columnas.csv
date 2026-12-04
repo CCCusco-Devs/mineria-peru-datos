@@ -143,7 +143,7 @@ empresas_mineras.csv,empresa,condicion_domicilio,Condición de domicilio.,,- | A
 empresas_mineras.csv,empresa,tipo_persona,JURIDICA.,,JURIDICA
 cruce_nombre_ruc.csv,empresa_alias,ruc,RUC asignado.,,
 cruce_nombre_ruc.csv,empresa_alias,nombre,Nombre del titular como aparece en la fuente.,,
-cruce_nombre_ruc.csv,empresa_alias,fuente,Tabla de origen del nombre.,,BEM cartera exploracion | BEM cartera inversion | INGEMMET catastro | MINEM extraccion | MINEM produccion
+cruce_nombre_ruc.csv,empresa_alias,fuente,Tabla de origen del nombre.,,BEM cartera exploracion | BEM cartera inversion | BEM inversion empresa | INGEMMET catastro | MINEM extraccion | MINEM produccion
 cruce_nombre_ruc.csv,empresa_alias,nivel_cruce,"1 exacto, 2 con abreviaturas.",,1 | 2 | 3 | 4
 cruce_nombre_ruc.csv,empresa_alias,confirmado,1 si fue revisado a mano.,,0 | 1
 fuentes_y_cortes.csv,fuente_carga,id,Identificador interno de la carga.,,
@@ -234,3 +234,48 @@ cartera_proyectos_exploracion.csv,cartera_proyecto_exploracion,inversion_musd,In
 cartera_proyectos_exploracion.csv,cartera_proyecto_exploracion,fila_excel,Fila de la hoja CPEM del Excel original.,,
 cartera_proyectos_exploracion.csv,cartera_proyecto_exploracion,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
 cartera_proyectos_exploracion.csv,cartera_proyecto_exploracion,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
+bem_inversion_empresa.csv,bem_inversion_empresa,seccion,EMPRESA (hoja 8) o RUBRO_EMPRESA (hoja 9).,,EMPRESA | RUBRO_EMPRESA
+bem_inversion_empresa.csv,bem_inversion_empresa,rubro,Rubro de inversión (solo en RUBRO_EMPRESA).,,DESARROLLO Y PREPARACIÓN | EQUIPAMIENTO MINERO | EXPLORACIÓN | INFRAESTRUCTURA | OTROS | PLANTA BENEFICIO
+bem_inversion_empresa.csv,bem_inversion_empresa,tipo_fila,"empresa, otros o total_rubro.",,empresa | otros | total_rubro
+bem_inversion_empresa.csv,bem_inversion_empresa,nombre,"Empresa tal como la escribe el MINEM, o el nombre del rubro en total_rubro.",,
+bem_inversion_empresa.csv,bem_inversion_empresa,ruc,"RUC asignado por coincidencia de nombre con el padrón de SUNAT. Aproximación, no dato oficial.",,
+bem_inversion_empresa.csv,bem_inversion_empresa,periodo,agosto o enero-agosto.,,agosto | enero-agosto
+bem_inversion_empresa.csv,bem_inversion_empresa,anio,Año del periodo (2024 o 2025).,,2024 | 2025
+bem_inversion_empresa.csv,bem_inversion_empresa,monto_usd,Inversión del periodo.,US$,
+bem_inversion_empresa.csv,bem_inversion_empresa,hoja,Hoja del Excel original (8 o 9).,,8 | 9
+bem_inversion_empresa.csv,bem_inversion_empresa,fila_excel,Fila de esa hoja.,,
+bem_inversion_empresa.csv,bem_inversion_empresa,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
+bem_inversion_empresa.csv,bem_inversion_empresa,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
+petitorios_y_titulos_ingemmet.csv,bem_petitorio,indicador,"solicitudes_petitorio, titulos_otorgados o titulos_otorgados_hectareas.",,solicitudes_petitorio | titulos_otorgados | titulos_otorgados_hectareas
+petitorios_y_titulos_ingemmet.csv,bem_petitorio,anio,Año.,,2009 | 2010 | 2011 | 2012 | 2013 | 2014 | 2015 | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025
+petitorios_y_titulos_ingemmet.csv,bem_petitorio,mes,Mes (1 a 12).,,1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
+petitorios_y_titulos_ingemmet.csv,bem_petitorio,valor,"Cantidad (o hectáreas, según indicador).",según indicador,
+petitorios_y_titulos_ingemmet.csv,bem_petitorio,fila_excel,Fila de la hoja 14 del Excel original.,,
+petitorios_y_titulos_ingemmet.csv,bem_petitorio,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
+petitorios_y_titulos_ingemmet.csv,bem_petitorio,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
+actividad_minera_situacion.csv,bem_actividad_minera,anio,Año.,,2025
+actividad_minera_situacion.csv,bem_actividad_minera,mes,Mes.,,8
+actividad_minera_situacion.csv,bem_actividad_minera,situacion,"Situación de la actividad (exploración, explotación, beneficio...).",,BENEFICIO | CATEO Y PROSPECCIÓN | CIERRE FINAL* | CIERRE POST-CIERRE (DEFINITIVO) | CIERRE PROGRESIVO* | CONCESIONES y/o UNIDADES ECONÓMICAS ADMINISTRATIVAS (UEAs) EN ACTIVIDAD | EXPLORACIÓN | EXPLOTACIÓN | PREPARACIÓN Y DESARROLLO*
+actividad_minera_situacion.csv,bem_actividad_minera,cantidad,Número de concesiones o UEA.,,7 | 15 | 19 | 39 | 132 | 194 | 447 | 745 | 1598
+actividad_minera_situacion.csv,bem_actividad_minera,hectareas,Superficie.,hectáreas,
+actividad_minera_situacion.csv,bem_actividad_minera,porcentaje_peru,Porcentaje del territorio del Perú.,%,
+actividad_minera_situacion.csv,bem_actividad_minera,fila_excel,Fila de la hoja 14.1 del Excel original.,,5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13
+actividad_minera_situacion.csv,bem_actividad_minera,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
+actividad_minera_situacion.csv,bem_actividad_minera,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
+areas_restringidas_mineria.csv,bem_area_restringida,anio,Año.,,2025
+areas_restringidas_mineria.csv,bem_area_restringida,mes,Mes.,,8
+areas_restringidas_mineria.csv,bem_area_restringida,numero,Número de orden en la hoja.,,1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18
+areas_restringidas_mineria.csv,bem_area_restringida,tipo_area,Tipo de área restringida.,,"CLASIFICACIÓN DIVERSA (gasoductos, oleoductos, otros) | CONCESIÓN FORESTAL | ECOSISTEMAS FRÁGILES | PAISAJE CULTURAL | PROYECTO ESPECIAL - HIDRAULICOS | PUERTO Y/O AEROPUERTO | RED VIAL NACIONAL | RESERVA INDÍGENA | RESERVA TERRITORIAL | SITIO HISTORICO DE BATALLA | SITIO RAMSAR (humedales de importancia internacional) | ZONA ARQUEOLÓGICA | ZONA DE RIESGO NO MITIGABLE (alto riesgo de habitabilidad - ley 30556) | ZONA URBANA | ÁREA DE DEFENSA NACIONAL | ÁREA DE NO ADMISIÓN DE PETITORIOS | ÁREA DE NO ADMISIÓN DE PETITORIOS INGEMMET | ÁREA NATURAL - USO INDIRECTO"
+areas_restringidas_mineria.csv,bem_area_restringida,cantidad,Número de áreas.,,2 | 3 | 6 | 11 | 14 | 22 | 28 | 45 | 53 | 62 | 83 | 156 | 188 | 207 | 1038 | 10293
+areas_restringidas_mineria.csv,bem_area_restringida,hectareas,Superficie.,hectáreas,
+areas_restringidas_mineria.csv,bem_area_restringida,porcentaje_peru,Porcentaje del territorio del Perú.,%,
+areas_restringidas_mineria.csv,bem_area_restringida,fila_excel,Fila de la hoja 14.2 del Excel original.,,5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22
+areas_restringidas_mineria.csv,bem_area_restringida,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
+areas_restringidas_mineria.csv,bem_area_restringida,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
+exportaciones_peru_estructura.csv,bem_exportacion_estructura,rubro,Rubro de exportación o total.,,Agropecuarios | Agrícolas | Maderas y papeles | Metal-mecánicos | Minerales no metálicos | Mineros Metálicos | Otros | Pesqueros (Export. No Trad.) | Pesqueros (Export. Trad.) | Petróleo y gas natural | Químicos | Sidero-metalúrgicos y joyería | TOTAL EXPORTACIONES | TOTAL EXPORTACIONES MINERAS | Textiles
+exportaciones_peru_estructura.csv,bem_exportacion_estructura,anio,Año.,,2015 | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025
+exportaciones_peru_estructura.csv,bem_exportacion_estructura,mes,Mes (1 a 12); vacío en las filas anuales.,,1 | 2 | 3 | 4 | 5 | 6 | 7
+exportaciones_peru_estructura.csv,bem_exportacion_estructura,valor_musd,Valor exportado.,millones de US$,
+exportaciones_peru_estructura.csv,bem_exportacion_estructura,fila_excel,Fila de la hoja 6.1 del Excel original.,,6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 21 | 23
+exportaciones_peru_estructura.csv,bem_exportacion_estructura,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
+exportaciones_peru_estructura.csv,bem_exportacion_estructura,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,

@@ -1645,7 +1645,7 @@
    "archivo_csv": "cruce_nombre_ruc.csv",
    "descripcion": "Cómo se asignó cada RUC a cada nombre de titular.",
    "una_fila_es": "una fila por RUC, nombre y fuente",
-   "filas": 5040,
+   "filas": 5089,
    "advertencias": [
     "Solo niveles 1 (exacto) y 2 (con abreviaturas) reciben RUC. confirmado = 1 si una persona lo revisó."
    ],
@@ -1669,6 +1669,7 @@
      "valores": [
       "BEM cartera exploracion",
       "BEM cartera inversion",
+      "BEM inversion empresa",
       "INGEMMET catastro",
       "MINEM extraccion",
       "MINEM produccion"
@@ -2494,7 +2495,7 @@
      "nombre": "ruc",
      "descripcion": "RUC asignado por coincidencia de nombre con el padrón de SUNAT. Aproximación, no dato oficial.",
      "unidad": null,
-     "valores": null
+     "valores": []
     },
     {
      "nombre": "departamento",
@@ -2711,7 +2712,7 @@
      "nombre": "ruc",
      "descripcion": "RUC asignado por coincidencia de nombre con el padrón de SUNAT. Aproximación, no dato oficial.",
      "unidad": null,
-     "valores": null
+     "valores": []
     },
     {
      "nombre": "departamento",
@@ -2812,6 +2813,565 @@
      "descripcion": "Fila de la hoja CPEM del Excel original.",
      "unidad": null,
      "valores": null
+    },
+    {
+     "nombre": "fecha_corte",
+     "descripcion": "Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_descarga",
+     "descripcion": "Fecha en que se bajó el archivo original (AAAA-MM-DD).",
+     "unidad": null,
+     "valores": null
+    }
+   ]
+  },
+  "bem_inversion_empresa": {
+   "archivo_csv": "bem_inversion_empresa.csv",
+   "descripcion": "Inversión minera por empresa (hoja 8) y por rubro y empresa (hoja 9) del Boletín Estadístico Minero de agosto de 2025: agosto y enero-agosto de 2024 y 2025.",
+   "una_fila_es": "una fila por sección, rubro, empresa y periodo",
+   "filas": 492,
+   "advertencias": [
+    "Corte único (BEM de agosto de 2025): solo cubre agosto y enero-agosto de 2024 y 2025, no es una serie. La serie mensual por departamento y rubro está en la tabla inversion.",
+    "seccion = EMPRESA es la lista de empresas de la hoja 8 (sin rubro); seccion = RUBRO_EMPRESA es la hoja 9, donde cada empresa aparece dentro de cada rubro de inversión: no sumes las dos secciones ni empresas de rubros distintos como si fueran una sola cifra sin cuidado.",
+    "tipo_fila: empresa es una empresa nombrada; otros agrupa a los demás titulares (el nombre trae cuántos titulares eran en 2024 y 2025); total_rubro es el total del rubro (la suma de sus empresas y otros). Las sumas cuadran con los totales de la hoja (comprobado al cargar).",
+    "En la hoja 9 el rubro OTROS es un rubro de inversión, no el agrupado de titulares.",
+    "Los montos están en dólares (US$), no en millones. Las cifras recientes se revisan: la tabla inversion (corte posterior) da 2.7% más en agosto de 2025 y 0.9% más en enero-agosto.",
+    "El RUC sale de coincidir el nombre de la empresa con el padrón de SUNAT; puede quedar vacío."
+   ],
+   "columnas": [
+    {
+     "nombre": "seccion",
+     "descripcion": "EMPRESA (hoja 8) o RUBRO_EMPRESA (hoja 9).",
+     "unidad": null,
+     "valores": [
+      "EMPRESA",
+      "RUBRO_EMPRESA"
+     ]
+    },
+    {
+     "nombre": "rubro",
+     "descripcion": "Rubro de inversión (solo en RUBRO_EMPRESA).",
+     "unidad": null,
+     "valores": [
+      "DESARROLLO Y PREPARACIÓN",
+      "EQUIPAMIENTO MINERO",
+      "EXPLORACIÓN",
+      "INFRAESTRUCTURA",
+      "OTROS",
+      "PLANTA BENEFICIO"
+     ]
+    },
+    {
+     "nombre": "tipo_fila",
+     "descripcion": "empresa, otros o total_rubro.",
+     "unidad": null,
+     "valores": [
+      "empresa",
+      "otros",
+      "total_rubro"
+     ]
+    },
+    {
+     "nombre": "nombre",
+     "descripcion": "Empresa tal como la escribe el MINEM, o el nombre del rubro en total_rubro.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "ruc",
+     "descripcion": "RUC asignado por coincidencia de nombre con el padrón de SUNAT. Aproximación, no dato oficial.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "periodo",
+     "descripcion": "agosto o enero-agosto.",
+     "unidad": null,
+     "valores": [
+      "agosto",
+      "enero-agosto"
+     ]
+    },
+    {
+     "nombre": "anio",
+     "descripcion": "Año del periodo (2024 o 2025).",
+     "unidad": null,
+     "valores": [
+      2024,
+      2025
+     ]
+    },
+    {
+     "nombre": "monto_usd",
+     "descripcion": "Inversión del periodo.",
+     "unidad": "US$",
+     "valores": null
+    },
+    {
+     "nombre": "hoja",
+     "descripcion": "Hoja del Excel original (8 o 9).",
+     "unidad": null,
+     "valores": [
+      "8",
+      "9"
+     ]
+    },
+    {
+     "nombre": "fila_excel",
+     "descripcion": "Fila de esa hoja.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_corte",
+     "descripcion": "Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_descarga",
+     "descripcion": "Fecha en que se bajó el archivo original (AAAA-MM-DD).",
+     "unidad": null,
+     "valores": null
+    }
+   ]
+  },
+  "bem_petitorio": {
+   "archivo_csv": "petitorios_y_titulos_ingemmet.csv",
+   "descripcion": "Petitorios mineros solicitados y títulos de concesión otorgados por INGEMMET (cantidad y hectáreas), mensual desde enero de 2009 hasta agosto de 2025 (hoja 14 del BEM).",
+   "una_fila_es": "una fila por indicador, año y mes",
+   "filas": 600,
+   "advertencias": [
+    "Corte único (BEM de agosto de 2025), información disponible a esa fecha. Fuente original: INGEMMET.",
+    "Hay meses con 0 que parecen vacíos de registro y no ausencia de actividad (por ejemplo mayo y junio de 2016, abril a junio de 2020, enero y febrero de 2012, octubre a diciembre de 2015 en títulos): SIN CONFIRMAR con INGEMMET; no los trates como ceros reales sin comprobarlo.",
+    "Los meses de setiembre a diciembre de 2025 no existen todavía y no tienen fila.",
+    "titulos_otorgados_hectareas está en hectáreas; los otros dos indicadores son conteos."
+   ],
+   "columnas": [
+    {
+     "nombre": "indicador",
+     "descripcion": "solicitudes_petitorio, titulos_otorgados o titulos_otorgados_hectareas.",
+     "unidad": null,
+     "valores": [
+      "solicitudes_petitorio",
+      "titulos_otorgados",
+      "titulos_otorgados_hectareas"
+     ]
+    },
+    {
+     "nombre": "anio",
+     "descripcion": "Año.",
+     "unidad": null,
+     "valores": [
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ]
+    },
+    {
+     "nombre": "mes",
+     "descripcion": "Mes (1 a 12).",
+     "unidad": null,
+     "valores": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ]
+    },
+    {
+     "nombre": "valor",
+     "descripcion": "Cantidad (o hectáreas, según indicador).",
+     "unidad": "según indicador",
+     "valores": null
+    },
+    {
+     "nombre": "fila_excel",
+     "descripcion": "Fila de la hoja 14 del Excel original.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_corte",
+     "descripcion": "Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_descarga",
+     "descripcion": "Fecha en que se bajó el archivo original (AAAA-MM-DD).",
+     "unidad": null,
+     "valores": null
+    }
+   ]
+  },
+  "bem_actividad_minera": {
+   "archivo_csv": "actividad_minera_situacion.csv",
+   "descripcion": "Actividad minera declarada en agosto de 2025: concesiones o unidades económicas administrativas (UEA) por situación, con su superficie (hoja 14.1 del BEM).",
+   "una_fila_es": "una fila por situación",
+   "filas": 9,
+   "advertencias": [
+    "Una sola fotografía (agosto de 2025), de la declaración ESTAMIN. La fila CONCESIONES y/o UNIDADES ECONÓMICAS ADMINISTRATIVAS es el total; no la sumes con las demás.",
+    "porcentaje_peru es el porcentaje del territorio nacional (la hoja lo trae en fracción; aquí está multiplicado por 100). Las hectáreas son superficie de los derechos, no de la operación."
+   ],
+   "columnas": [
+    {
+     "nombre": "anio",
+     "descripcion": "Año.",
+     "unidad": null,
+     "valores": [
+      2025
+     ]
+    },
+    {
+     "nombre": "mes",
+     "descripcion": "Mes.",
+     "unidad": null,
+     "valores": [
+      8
+     ]
+    },
+    {
+     "nombre": "situacion",
+     "descripcion": "Situación de la actividad (exploración, explotación, beneficio...).",
+     "unidad": null,
+     "valores": [
+      "BENEFICIO",
+      "CATEO Y PROSPECCIÓN",
+      "CIERRE FINAL*",
+      "CIERRE POST-CIERRE (DEFINITIVO)",
+      "CIERRE PROGRESIVO*",
+      "CONCESIONES y/o UNIDADES ECONÓMICAS ADMINISTRATIVAS (UEAs) EN ACTIVIDAD",
+      "EXPLORACIÓN",
+      "EXPLOTACIÓN",
+      "PREPARACIÓN Y DESARROLLO*"
+     ]
+    },
+    {
+     "nombre": "cantidad",
+     "descripcion": "Número de concesiones o UEA.",
+     "unidad": null,
+     "valores": [
+      7,
+      15,
+      19,
+      39,
+      132,
+      194,
+      447,
+      745,
+      1598
+     ]
+    },
+    {
+     "nombre": "hectareas",
+     "descripcion": "Superficie.",
+     "unidad": "hectáreas",
+     "valores": null
+    },
+    {
+     "nombre": "porcentaje_peru",
+     "descripcion": "Porcentaje del territorio del Perú.",
+     "unidad": "%",
+     "valores": null
+    },
+    {
+     "nombre": "fila_excel",
+     "descripcion": "Fila de la hoja 14.1 del Excel original.",
+     "unidad": null,
+     "valores": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+     ]
+    },
+    {
+     "nombre": "fecha_corte",
+     "descripcion": "Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_descarga",
+     "descripcion": "Fecha en que se bajó el archivo original (AAAA-MM-DD).",
+     "unidad": null,
+     "valores": null
+    }
+   ]
+  },
+  "bem_area_restringida": {
+   "archivo_csv": "areas_restringidas_mineria.csv",
+   "descripcion": "Áreas restringidas a la minería en agosto de 2025 por tipo de área, con su cantidad y superficie (hoja 14.2 del BEM, fuente INGEMMET).",
+   "una_fila_es": "una fila por tipo de área restringida",
+   "filas": 18,
+   "advertencias": [
+    "Una sola fotografía (agosto de 2025). No sumes las hectáreas de los tipos: la hoja no trae total de hectáreas (marca ****) y las áreas probablemente se traslapan entre tipos (SIN CONFIRMAR).",
+    "El territorio del Perú que usa la hoja es 128,521,560 hectáreas (IGN).",
+    "porcentaje_peru ya viene en porcentaje."
+   ],
+   "columnas": [
+    {
+     "nombre": "anio",
+     "descripcion": "Año.",
+     "unidad": null,
+     "valores": [
+      2025
+     ]
+    },
+    {
+     "nombre": "mes",
+     "descripcion": "Mes.",
+     "unidad": null,
+     "valores": [
+      8
+     ]
+    },
+    {
+     "nombre": "numero",
+     "descripcion": "Número de orden en la hoja.",
+     "unidad": null,
+     "valores": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18
+     ]
+    },
+    {
+     "nombre": "tipo_area",
+     "descripcion": "Tipo de área restringida.",
+     "unidad": null,
+     "valores": [
+      "CLASIFICACIÓN DIVERSA (gasoductos, oleoductos, otros)",
+      "CONCESIÓN FORESTAL",
+      "ECOSISTEMAS FRÁGILES",
+      "PAISAJE CULTURAL",
+      "PROYECTO ESPECIAL - HIDRAULICOS",
+      "PUERTO Y/O AEROPUERTO",
+      "RED VIAL NACIONAL",
+      "RESERVA INDÍGENA",
+      "RESERVA TERRITORIAL",
+      "SITIO HISTORICO DE BATALLA",
+      "SITIO RAMSAR (humedales de importancia internacional)",
+      "ZONA ARQUEOLÓGICA",
+      "ZONA DE RIESGO NO MITIGABLE (alto riesgo de habitabilidad - ley 30556)",
+      "ZONA URBANA",
+      "ÁREA DE DEFENSA NACIONAL",
+      "ÁREA DE NO ADMISIÓN DE PETITORIOS",
+      "ÁREA DE NO ADMISIÓN DE PETITORIOS INGEMMET",
+      "ÁREA NATURAL - USO INDIRECTO"
+     ]
+    },
+    {
+     "nombre": "cantidad",
+     "descripcion": "Número de áreas.",
+     "unidad": null,
+     "valores": [
+      2,
+      3,
+      6,
+      11,
+      14,
+      22,
+      28,
+      45,
+      53,
+      62,
+      83,
+      156,
+      188,
+      207,
+      1038,
+      10293
+     ]
+    },
+    {
+     "nombre": "hectareas",
+     "descripcion": "Superficie.",
+     "unidad": "hectáreas",
+     "valores": null
+    },
+    {
+     "nombre": "porcentaje_peru",
+     "descripcion": "Porcentaje del territorio del Perú.",
+     "unidad": "%",
+     "valores": null
+    },
+    {
+     "nombre": "fila_excel",
+     "descripcion": "Fila de la hoja 14.2 del Excel original.",
+     "unidad": null,
+     "valores": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+     ]
+    },
+    {
+     "nombre": "fecha_corte",
+     "descripcion": "Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_descarga",
+     "descripcion": "Fecha en que se bajó el archivo original (AAAA-MM-DD).",
+     "unidad": null,
+     "valores": null
+    }
+   ]
+  },
+  "bem_exportacion_estructura": {
+   "archivo_csv": "exportaciones_peru_estructura.csv",
+   "descripcion": "Estructura de las exportaciones peruanas por rubro (minero metálico, petróleo, pesquero, agrícola, textil, etc.), anual 2015-2024 y mensual enero-julio de 2025 (hoja 6.1 del BEM).",
+   "una_fila_es": "una fila por rubro y año (mes vacío) o mes de 2025",
+   "filas": 255,
+   "advertencias": [
+    "Corte único (BEM de agosto de 2025). Fuente original: BCRP. Las filas TOTAL EXPORTACIONES y TOTAL EXPORTACIONES MINERAS son totales: no las sumes con los rubros. Exportaciones mineras = mineros metálicos + minerales no metálicos (comprobado al cargar), y la suma de los rubros da el total del país.",
+    "Los años recientes son cifras preliminares que se revisan."
+   ],
+   "columnas": [
+    {
+     "nombre": "rubro",
+     "descripcion": "Rubro de exportación o total.",
+     "unidad": null,
+     "valores": [
+      "Agropecuarios",
+      "Agrícolas",
+      "Maderas y papeles",
+      "Metal-mecánicos",
+      "Minerales no metálicos",
+      "Mineros Metálicos",
+      "Otros",
+      "Pesqueros (Export. No Trad.)",
+      "Pesqueros (Export. Trad.)",
+      "Petróleo y gas natural",
+      "Químicos",
+      "Sidero-metalúrgicos y joyería",
+      "TOTAL EXPORTACIONES",
+      "TOTAL EXPORTACIONES MINERAS",
+      "Textiles"
+     ]
+    },
+    {
+     "nombre": "anio",
+     "descripcion": "Año.",
+     "unidad": null,
+     "valores": [
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ]
+    },
+    {
+     "nombre": "mes",
+     "descripcion": "Mes (1 a 12); vacío en las filas anuales.",
+     "unidad": null,
+     "valores": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ]
+    },
+    {
+     "nombre": "valor_musd",
+     "descripcion": "Valor exportado.",
+     "unidad": "millones de US$",
+     "valores": null
+    },
+    {
+     "nombre": "fila_excel",
+     "descripcion": "Fila de la hoja 6.1 del Excel original.",
+     "unidad": null,
+     "valores": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      21,
+      23
+     ]
     },
     {
      "nombre": "fecha_corte",
