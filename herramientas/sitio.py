@@ -118,6 +118,25 @@ def tarjeta(r, filtrable):
             f"</div></div></div>")
 
 
+def tarjetas_series():
+    """Series armonizadas (descargas/series/catalogo_series.csv, lo genera scripts/generar_series_armonizadas.py)."""
+    ruta = PORTAL / "descargas" / "series" / "catalogo_series.csv"
+    if not ruta.is_file():
+        return ""
+    cat = pd.read_csv(ruta, encoding="utf-8-sig")
+    t = []
+    for r in cat.itertuples():
+        t.append(f"<div class='card'><div class='dentro'><div class='arch'><div><div class='nombre'>{html.escape(r.archivo)}</div>"
+                 f"<p><b>{html.escape(r.titulo)}</b>. {html.escape(r.descripcion)}</p>"
+                 f"<div class='fuente'>Periodo: {html.escape(r.periodo)}. Origen: {html.escape(r.origen)}</div></div>"
+                 f"<div><div class='chips'><span class='chip-i'>{int(r.filas):,} filas</span></div>"
+                 f"<div class='acciones' style='margin-top:10px'><a class='btn neg' href='descargas/series/{html.escape(r.archivo)}' download>{ICONO_DESCARGA}Descargar</a></div></div>"
+                 f"</div></div></div>")
+    return ("<h3 class='grupo grupo-t'>Series listas para análisis</h3>"
+            "<p class='sub' style='margin:0 2px 8px'>Calculadas desde los CSV crudos de abajo, que se conservan sin cambios. Una unidad por serie y una columna <code>quiebre</code> que avisa dónde cambia el método o la unidad.</p>"
+            f"<div class='listado'>{''.join(t)}</div>")
+
+
 def grafico_cobertura(indice):
     """SVG estático: una fila por tema, una celda por año; el tono indica cuántos meses del año traen datos."""
     import json as _j
@@ -157,7 +176,7 @@ def main():
     for titulo, archivos in GRUPOS:
         tarj = "\n".join(tarjeta(por[a], a in filtrables) for a in archivos if a in por)
         bloques.append(f"<h3 class='grupo grupo-t'>{html.escape(titulo)}</h3><div class='listado'>{tarj}</div>")
-    filas = "\n".join(bloques)
+    filas = tarjetas_series() + chr(10) + chr(10).join(bloques)
     notas_txt = [(t, x.replace("{PROD_HASTA}", hasta_texto("produccion")).replace("{INV_HASTA}", hasta_texto("inversion"))) for t, x in NOTAS]
     notas = "\n".join(f"<details class='nota'><summary>{html.escape(t)}</summary><p>{html.escape(x)}</p></details>" for t, x in notas_txt)
     pagina = f"""<!doctype html>
