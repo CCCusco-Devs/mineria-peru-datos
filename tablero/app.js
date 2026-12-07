@@ -87,7 +87,8 @@ const hideTip = () => { tip.hidden = true; };
 
 // ---------- tarjeta de gráfico ----------
 const cierraTodasAmp = () => document.querySelectorAll('.card.ampliada .amp').forEach(b => b.click());
-addEventListener('hashchange', cierraTodasAmp);
+let seccionAmp = location.hash.slice(1).split('?')[0];
+addEventListener('hashchange', () => { const n = location.hash.slice(1).split('?')[0]; if (n !== seccionAmp) cierraTodasAmp(); seccionAmp = n; });
 document.addEventListener('click', ev => { if (ev.target.closest('#tabs, .menu')) cierraTodasAmp(); });
 function card(parent, { title, sub, nota, descarga, ver, span, alto, fit, scroll }) {
   if (fit === undefined) fit = !!(parent.classList && parent.classList.contains('fit-grid'));
@@ -112,6 +113,7 @@ function card(parent, { title, sub, nota, descarga, ver, span, alto, fit, scroll
   btnAmp.onclick = () => {
     if (sec.classList.contains('ampliada')) return cierraAmp();
     hueco = h('div', { class: 'hueco-amp', style: `grid-column:${getComputedStyle(sec).gridColumn};grid-row:${getComputedStyle(sec).gridRow};height:${sec.offsetHeight}px` }); sec.before(hueco);
+    { const f = document.getElementById('filtros'), c = document.getElementById('ctx'), b = (c && !c.hidden ? c : f) || document.querySelector('.barra'); document.documentElement.style.setProperty('--amp-top', Math.ceil(b.getBoundingClientRect().bottom + 6) + 'px'); }
     sec.classList.add('ampliada'); document.body.classList.add('hay-ampliada'); btnAmp.lastChild.textContent = 'Cerrar'; document.addEventListener('keydown', tecla);
   };
   const pie = h('details', { class: 'nota' }, h('summary', { text: 'Fuente y notas' }));

@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#e7e6e3">
 <script>try{document.documentElement.dataset.tema=new URLSearchParams(location.search).get('tema')||localStorage.getItem('tema2')||'claro'}catch(e){}</script>
 <link rel="icon" href="../favicon.ico" sizes="any"><link rel="icon" type="image/png" href="../logo.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="stylesheet" href="../estilo.css?v=202612080900">
+<link rel="stylesheet" href="../estilo.css?v=202612081000">
 <style>
 /* indicadores */
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0}
@@ -306,15 +306,14 @@ details.nota .note{margin:8px 0 0}
 #ctx:has(.kpis[hidden]){display:none}
 .ghost.amp{display:inline-flex;align-items:center;gap:6px}
 .hueco-amp{visibility:hidden}
-.hay-ampliada::before{content:"";position:fixed;inset:0;background:rgba(10,10,12,.55);z-index:190}
-.card.ampliada{position:fixed!important;inset:3vh 3vw;z-index:200;margin:0;height:auto!important;max-height:none!important;width:auto!important;box-shadow:0 24px 70px rgba(0,0,0,.5);background:var(--raised);overflow:hidden}
+.card.ampliada{position:fixed!important;inset:var(--amp-top,60px) 8px 8px 8px;z-index:50;margin:0;height:auto!important;max-height:none!important;width:auto!important;box-shadow:0 0 0 2px var(--sub),0 24px 70px rgba(0,0,0,.45);background:var(--raised);overflow:hidden}
 .card.ampliada>.dentro{display:flex;flex-direction:column;min-height:0;flex:1;overflow:auto}
 .card.ampliada .plot{flex:1;min-height:0;overflow:auto;max-height:none!important}
 .card.ampliada .legend{margin-top:6px}
 .card.ampliada details.nota[open] .note{position:absolute;z-index:30;right:8px;top:100%;width:min(440px,92%);background:var(--surface);border:1px solid var(--axis);border-radius:6px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
 .card.ampliada .tabla[hidden]:not(:empty){display:block!important;flex:none;max-height:34%;overflow:auto;margin-top:8px;border-top:1px solid var(--line)}
 .card.ampliada .plot{min-height:200px}
-@media (max-width:999px){.card.ampliada{inset:0}.ghost.amp span{display:none}}
+@media (max-width:999px){.card.ampliada{inset:var(--amp-top,60px) 0 0 0}.ghost.amp span{display:none}}
 </style>
 </head>
 <body>
@@ -340,6 +339,6 @@ details.nota .note{margin:8px 0 0}
     <footer id="pie"></footer>
   </section>
 </div>
-<script src="app.js?v=202612080900"></script>
+<script src="app.js?v=202612081000"></script>
 </body>
 </html>
