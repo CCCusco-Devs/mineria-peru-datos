@@ -229,6 +229,18 @@ def bloque_exportaciones(df):
     return {"fechas": fechas, "valores": por}
 
 
+def _ultimo_mes_completo(df, ultimo):
+    """El MEF trae filas de todos los meses del año en curso (diciembre con un monto casi nulo en una carga de principios de mes):
+    el último mes COMPLETO es el anterior al de la fecha de corte, salvo que el corte sea de fin de mes."""
+    sub = df[df.anio == ultimo]
+    mes = int(sub["mes"].max())
+    corte = pd.to_datetime(str(sub["fecha_corte"].max()), errors="coerce")
+    if pd.isna(corte) or corte.year != ultimo:
+        return mes
+    limite = corte.month if corte.day >= 28 else corte.month - 1
+    return max(1, min(mes, limite))
+
+
 def bloque_transferencias(df):
     f = df[(df.es_minero == 1) & (df.grupo == "RECURSOS AUTORIZADOS")].copy()
     f["departamento"] = f.departamento.fillna("").astype(str)
@@ -236,7 +248,7 @@ def bloque_transferencias(df):
     filas = [[n, d.strip() or "SIN DEPARTAMENTO", c, int(a), round(float(v))] for (n, d, c, _, a), v in g.items()]
     ultimo = int(df.anio.max())
     return {"recursos": dict(sorted({(c, n) for c, n in zip(f.recurso_codigo, f.recurso)})),
-            "ultimo_mes": int(df.loc[df.anio == ultimo, "mes"].max()), "filas": filas}
+            "ultimo_mes": _ultimo_mes_completo(df, ultimo), "filas": filas}
 
 
 def actualizar_tablero(bcrp, mef):
