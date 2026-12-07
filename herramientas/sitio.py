@@ -92,6 +92,46 @@ details.nota summary{cursor:pointer;font-weight:600;font-size:.88rem}
 details.nota p{margin:8px 0 2px;color:var(--ink2);font-size:.84rem}
 .notas-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;align-items:start}
 @media (max-width:900px){.notas-grid{grid-template-columns:minmax(0,1fr)}}
+/* marco idéntico al del tablero en pantallas anchas: la página llena la ventana y cada pestaña reparte el alto entre sus bloques */
+@media (min-width:1000px) and (min-height:560px){
+  body{padding:8px}
+  .app{height:calc(100vh - 16px);min-height:0;border-radius:14px}
+  .barra{padding:5px 14px;gap:10px;position:relative;z-index:60;border-radius:14px 14px 0 0}
+  .barra .equipo small{display:none}.barra .logo{width:38px;height:38px}.barra .logo img{width:36px;height:36px}.barra .equipo strong{font-size:.84rem}
+  .barra .chip{padding:4px 10px}
+  .principal{min-height:0;overflow:hidden}
+  .pagbar{position:relative;top:0;flex:none;padding:4px 14px;gap:4px 14px}
+  .tabs button{padding:3px 14px}.tabs.chicas button{padding:2px 11px}
+  .cuerpo{flex:1;min-height:0;overflow:hidden;padding:8px 10px;display:flex;flex-direction:column}
+  .panel{flex:1;min-height:0;gap:8px;overflow:hidden}
+  .panel>.sub,.panel>.tabs{flex:none}
+  .card{padding:3px;border-radius:13px;min-height:0}
+  .card-head{padding:2px 6px 3px 10px;flex:none}
+  .card>.dentro{padding:6px 10px 8px;border-radius:10px;min-height:0;flex:1;overflow:auto}
+  .aviso{flex:none;padding:5px 12px;font-size:.78rem;border-radius:10px}
+  /* descarga a medida: formulario compacto arriba, cobertura llenando el resto */
+  #medida{flex:none}
+  #medida .sub{margin:0 0 6px}
+  .medida-pie{margin-top:8px;padding-top:8px}
+  #med-msg{margin:4px 0 0}
+  .panel[data-p=descarga]>.card:last-child{flex:1}
+  .panel[data-p=descarga]>.card:last-child>.dentro{display:flex;flex-direction:column;overflow:hidden}
+  .panel[data-p=descarga]>.card:last-child .sub{flex:none;margin:0 0 4px;font-size:.74rem}
+  .cob{flex:1;min-height:0;height:100%}
+  /* series listas y archivos por tema: tarjetas en tres columnas que se reparten el alto */
+  .listado{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;grid-auto-rows:minmax(0,1fr)}
+  .panel[data-p=series]{display:flex}.panel[data-p=series]>.listado{flex:1;min-height:0}
+  .panel[data-p=temas]{display:flex}
+  .grupo{flex:1;min-height:0;display:flex;flex-direction:column}
+  .grupo .listado{flex:1;min-height:0;overflow-y:auto;grid-auto-rows:minmax(min-content,auto);align-content:start}
+  .grupo-t{margin:0 2px 6px;font-size:.84rem;flex:none}
+  .listado .card{overflow:hidden}
+  .arch{padding:10px 12px;gap:8px}
+  .arch p{font-size:.8rem}
+  .notas-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .panel[data-p=notas]{overflow-y:auto}
+  footer{display:none}
+}
 .btn.neg,.btn-negro{background:var(--barra);color:#fff;border-color:var(--barra)}
 .btn.neg:hover,.btn-negro:hover{opacity:.9}
 """
