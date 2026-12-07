@@ -1701,7 +1701,7 @@
    "archivo_csv": "fuentes_y_cortes.csv",
    "descripcion": "Registro de cada archivo original usado.",
    "una_fila_es": "una fila por archivo original",
-   "filas": 92,
+   "filas": 100,
    "advertencias": [
     "La huella sha256 permite comprobar que el original no cambió."
    ],
@@ -1723,7 +1723,8 @@
       "MINEM",
       "MINEM_ANUARIO",
       "MINEM_BEM",
-      "SUNAT"
+      "SUNAT",
+      "USGS"
      ]
     },
     {
@@ -1768,6 +1769,7 @@
       "2025-01-27",
       "2025-09 (consultas del 12 al 29 de set-2025 según la hoja)",
       "2025-10-28",
+      "2026-02",
       "2026-10-28",
       "2026-11-30 (según el nombre interno del archivo)",
       "2026-12-01 (según el nombre interno del archivo)",
@@ -3115,6 +3117,126 @@
      "descripcion": "Línea del archivo de lectura manual datos/generados/destino_leido_a_ojo.txt.",
      "unidad": null,
      "valores": null
+    },
+    {
+     "nombre": "fecha_corte",
+     "descripcion": "Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_descarga",
+     "descripcion": "Fecha en que se bajó el archivo original (AAAA-MM-DD).",
+     "unidad": null,
+     "valores": null
+    }
+   ]
+  },
+  "usgs_mineral_pais": {
+   "archivo_csv": "usgs_produccion_y_reservas_mundiales.csv",
+   "descripcion": "Producción minera y reservas mundiales por país de los ocho minerales principales (cobre, oro, zinc, plata, plomo, hierro, estaño y molibdeno), del Mineral Commodity Summaries 2026 del Servicio Geológico de los Estados Unidos (USGS).",
+   "una_fila_es": "una fila por mineral, país y variable (producción de mina, de refinería o reservas; con el año del dato cuando aplica)",
+   "filas": 482,
+   "advertencias": [
+    "Corte único: edición de febrero de 2026 (producción de 2024 y estimado de 2025; las reservas son las de la fecha de la edición). El USGS la actualiza cada año.",
+    "La unidad cambia por mineral y por variable (columna unidad): cobre, zinc y plomo en miles de toneladas métricas; oro, plata, estaño y molibdeno en toneladas métricas; las reservas de molibdeno en miles de toneladas; hierro en miles de toneladas (producción) y millones de toneladas (reservas). Hierro trae dos medidas: mena utilizable y contenido de hierro. Las unidades de la producción se comprobaron contra nuestra serie de Perú; las de las reservas siguen la convención del USGS (el PDF solo las escribe en molibdeno y hierro) y SIN CONFIRMAR en el resto.",
+    "Es dato de estimación del USGS, no estadística oficial de cada país: para Perú el USGS toma la producción de MINEM, y coincide con nuestra serie armonizada de 2024 a menos de 1.5% (cobre +0.14%, oro -1.46%, zinc -0.05%, plata -0.07%, plomo -0.11%, hierro -0.07%, estaño -0.05%, molibdeno -0.10%).",
+    "Las reservas son estimaciones del USGS y no se comparan año a año sin cuidado: cada edición revisa criterios (la de 2026 revisó las de Perú en cobre, oro, plata, zinc, estaño, hierro y molibdeno).",
+    "texto_original es la celda tal como viene: 'e' marca un valor estimado, '—' es cero, 'NA' o 'W' son datos no disponibles o reservados (valor vacío) y '>' indica un mínimo. El total mundial viene redondeado: no es la suma exacta de los países.",
+    "Es una tabla pequeña y de baja frecuencia (una edición al año); las filas 'Other countries' agrupan a los países que el USGS no detalla."
+   ],
+   "columnas": [
+    {
+     "nombre": "edicion",
+     "descripcion": "Edición del Mineral Commodity Summaries.",
+     "unidad": null,
+     "valores": [
+      2026
+     ]
+    },
+    {
+     "nombre": "mineral",
+     "descripcion": "Mineral.",
+     "unidad": null,
+     "valores": [
+      "COBRE",
+      "ESTAÑO",
+      "HIERRO",
+      "MOLIBDENO",
+      "ORO",
+      "PLATA",
+      "PLOMO",
+      "ZINC"
+     ]
+    },
+    {
+     "nombre": "pais",
+     "descripcion": "País en inglés tal como lo escribe el USGS; 'Other countries' y 'World total (rounded)' son filas agregadas.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "es_total",
+     "descripcion": "1 si es la fila 'World total (rounded)'.",
+     "unidad": null,
+     "valores": [
+      0,
+      1
+     ]
+    },
+    {
+     "nombre": "variable",
+     "descripcion": "produccion_mina, produccion_refineria, produccion_mena, produccion_hierro_contenido, reservas, reservas_mena o reservas_hierro_contenido.",
+     "unidad": null,
+     "valores": [
+      "produccion_hierro_contenido",
+      "produccion_mena",
+      "produccion_mina",
+      "produccion_refineria",
+      "reservas",
+      "reservas_hierro_contenido",
+      "reservas_mena"
+     ]
+    },
+    {
+     "nombre": "anio_dato",
+     "descripcion": "Año del dato de producción (2024 o 2025 estimado); vacío en las reservas.",
+     "unidad": null,
+     "valores": [
+      2024,
+      2025
+     ]
+    },
+    {
+     "nombre": "valor",
+     "descripcion": "Valor numérico; vacío si el USGS no lo da (NA o W).",
+     "unidad": "según columna unidad",
+     "valores": null
+    },
+    {
+     "nombre": "estimado",
+     "descripcion": "1 si el USGS marca el valor como estimado (e).",
+     "unidad": null,
+     "valores": [
+      0,
+      1
+     ]
+    },
+    {
+     "nombre": "texto_original",
+     "descripcion": "Celda original del PDF.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "unidad",
+     "descripcion": "Unidad del valor.",
+     "unidad": null,
+     "valores": [
+      "miles de toneladas métricas",
+      "millones de toneladas métricas",
+      "toneladas métricas"
+     ]
     },
     {
      "nombre": "fecha_corte",
