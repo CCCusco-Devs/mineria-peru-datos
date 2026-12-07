@@ -657,22 +657,31 @@ const LEY_MOD = { kalman: [{ name: 'Nivel (Kalman)', color: '--s4' }], arima: [{
 const NOTA_PROD = 'Solo etapa concentración, la que suma el Boletín Estadístico Minero; no se suman etapas distintas. Cada año tiene su fecha de corte en el catálogo de descargas (los archivos de 2001 a 2022 no la traen) y las cifras recientes se revisan. Hasta 2019 MINEM publica un Excel por mineral; el hierro de 2001 a 2013 viene en toneladas largas finas (aquí convertido a TMF). El oro de 2001-2004 y 2015-2019 incluye la estimación de productores artesanales por región que MINEM suma al total nacional, y esa parte no tiene departamento.';
 const depClave = (obj) => Object.entries(obj || {}).filter(([k]) => claveDep(k) === G.dep).reduce((a, [, v]) => a + v, 0);
 
+// serie mensual de un mineral: nacional, o la del departamento elegido (suma las claves que comparten nombre, p. ej. Lima y Lima provincia)
+const hayDep = () => G.dep && G.dep !== 'TODOS';
+function serieMensual(D, m) {
+  const P = D.produccion, mm = P.minerales[m];
+  if (!hayDep() || !mm.dep) return mm.valores;
+  const out = P.fechas.map(() => null);
+  Object.entries(mm.dep).filter(([k]) => claveDep(k) === G.dep).forEach(([, l]) => l.forEach((v, i) => { if (v != null) out[i] = (out[i] || 0) + v; }));
+  return out;
+}
 function pTendencia(c, D, m) {
-  const P = D.produccion, mm = P.minerales[m], u = mm.unidad, todo = P.fechas.map((_, i) => mm.valores[i] ?? null), ma = mediaMovil(todo);
+  const P = D.produccion, mm = P.minerales[m], u = mm.unidad, vm = serieMensual(D, m), todo = P.fechas.map((_, i) => vm[i] ?? null), ma = mediaMovil(todo), dp = hayDep();
   const n = ventanaMeses(), ini = n && P.fechas.length > n ? P.fechas.length - n : 0, lab = P.fechas.slice(ini), clave = 'produccion.' + m;
-  const modo = selectorModelo(c, 'produccion', clave, () => pTendencia(c, D, m)), fmt = v => num(v, v < 100 ? 1 : 0);
+  const modo = dp ? (selectorModelo(c, 'produccion', clave, () => pTendencia(c, D, m)), c.selModelo.hidden = true, 'no') : selectorModelo(c, 'produccion', clave, () => pTendencia(c, D, m)), fmt = v => num(v, v < 100 ? 1 : 0);
   const cap = modo === 'no' ? null : capasModelo(modo, clave, P.fechas, ini, todo, fmt);
-  c.setTitle(`Producción mensual de ${m.toLowerCase()}`);
+  c.setTitle(`Producción mensual de ${m.toLowerCase()}${dp ? ' en ' + nomDep() : ''}`);
   c.setSub(`${u}${mm.tlf_hasta ? ` (hasta ${mm.tlf_hasta}, convertido de toneladas largas finas)` : ''} · MINEM · ${mesLargo(lab[0])} a ${mesLargo(cap ? cap.labels[cap.labels.length - 1] : P.ultimo_mes)}`);
-  c.setNota(NOTA_PROD + (cap ? ' ' + cap.nota : ''));
+  c.setNota(NOTA_PROD + (dp ? ' Por departamento se suma solo lo que MINEM atribuye a cada uno (no incluye el estimado artesanal sin departamento) y los modelos estadísticos no se aplican.' : '') + (cap ? ' ' + cap.nota : ''));
   c.setLegend([{ name: 'Mensual', color: GRIS }, { name: 'Media móvil de 12 meses', color: '--ink' }, ...(cap ? LEY_MOD[modo] : [])], 'line');
   c.render(() => drawLine(c, { labels: cap ? cap.labels : lab, series: [{ name: 'Mensual', color: GRIS, values: todo.slice(ini) }, { name: 'Media móvil 12 meses', color: '--ink', values: ma.slice(ini) }, ...(cap ? cap.series : [])], bandas: cap && cap.bandas, corte: cap && cap.corte, fmt, aria: `Producción mensual de ${m.toLowerCase()} con media móvil de 12 meses${cap ? ' y ' + (modo === 'kalman' ? 'filtro de Kalman' : 'pronóstico auto-ARIMA') : ''}` }));
   c.setTable(['Mes', u], lab.map((l, i) => [mesLargo(l), num(todo[ini + i] ?? 0, 1)]).reverse());
 }
 function pHeat(c, D, m) {
-  const P = D.produccion, mm = P.minerales[m], anios = Object.keys(mm.top).sort().slice(-12);
-  const filas = anios.map(a => ({ etq: a, valores: MES.map((_, j) => { const i = P.fechas.indexOf(`${a}-${String(j + 1).padStart(2, '0')}`); return i < 0 ? null : (mm.valores[i] ?? null); }) }));
-  c.setTitle(`Estacionalidad de ${m.toLowerCase()}: mes por mes`);
+  const P = D.produccion, mm = P.minerales[m], anios = Object.keys(mm.top).sort().slice(-12), vm = serieMensual(D, m);
+  const filas = anios.map(a => ({ etq: a, valores: MES.map((_, j) => { const i = P.fechas.indexOf(`${a}-${String(j + 1).padStart(2, '0')}`); return i < 0 ? null : (vm[i] ?? null); }) }));
+  c.setTitle(`Estacionalidad de ${m.toLowerCase()}${hayDep() ? ' en ' + nomDep() : ''}: mes por mes`);
   c.setSub('cada fila es un año; más oscuro = mes sobre el promedio de su año · MINEM');
   c.setNota('Cada celda se compara con el promedio mensual de su propio año, por eso se ve el patrón de paradas, lluvias o mantenimiento y no el crecimiento de largo plazo. Pasa el cursor para ver el valor.');
   c.render(() => drawHeat(c, { filas, fmt: v => num(v, v < 100 ? 1 : 0), unidad: mm.unidad, aria: `Producción mensual de ${m.toLowerCase()} por año, comparada con el promedio del año` }));
