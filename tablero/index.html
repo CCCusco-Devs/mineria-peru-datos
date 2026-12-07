@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#e7e6e3">
 <script>try{document.documentElement.dataset.tema=new URLSearchParams(location.search).get('tema')||localStorage.getItem('tema2')||'claro'}catch(e){}</script>
 <link rel="icon" href="../favicon.ico" sizes="any"><link rel="icon" type="image/png" href="../logo.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="stylesheet" href="../estilo.css?v=202612080700">
+<link rel="stylesheet" href="../estilo.css?v=202612080900">
 <style>
 /* indicadores */
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0}
@@ -78,7 +78,7 @@ select:hover{border-color:var(--axis)}
 .dona li i{width:10px;height:10px;border-radius:3px}
 .dona li .p{color:var(--ink2);font-family:var(--mono);font-size:.74rem;min-width:44px;text-align:right}
 .dona li .v{font-family:var(--mono);font-size:.78rem;white-space:nowrap}
-.tip{position:fixed;z-index:20;pointer-events:none;background:var(--surface);border:1px solid var(--axis);border-radius:10px;padding:9px 11px;box-shadow:0 10px 30px rgba(0,0,0,.18);font-size:.8rem;max-width:280px}
+.tip{position:fixed;z-index:300;pointer-events:none;background:var(--surface);border:1px solid var(--axis);border-radius:10px;padding:9px 11px;box-shadow:0 10px 30px rgba(0,0,0,.18);font-size:.8rem;max-width:280px}
 .tip-h{color:var(--ink2);margin-bottom:4px;font-family:var(--mono);font-size:.74rem}
 .tip-r{display:flex;align-items:center;gap:8px}
 .tip-r .key{display:inline-block;width:12px;height:3px;border-radius:2px;flex:none}
@@ -312,6 +312,8 @@ details.nota .note{margin:8px 0 0}
 .card.ampliada .plot{flex:1;min-height:0;overflow:auto;max-height:none!important}
 .card.ampliada .legend{margin-top:6px}
 .card.ampliada details.nota[open] .note{position:absolute;z-index:30;right:8px;top:100%;width:min(440px,92%);background:var(--surface);border:1px solid var(--axis);border-radius:6px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.card.ampliada .tabla[hidden]:not(:empty){display:block!important;flex:none;max-height:34%;overflow:auto;margin-top:8px;border-top:1px solid var(--line)}
+.card.ampliada .plot{min-height:200px}
 @media (max-width:999px){.card.ampliada{inset:0}.ghost.amp span{display:none}}
 </style>
 </head>
@@ -338,6 +340,6 @@ details.nota .note{margin:8px 0 0}
     <footer id="pie"></footer>
   </section>
 </div>
-<script src="app.js?v=202612080800"></script>
+<script src="app.js?v=202612080900"></script>
 </body>
 </html>
