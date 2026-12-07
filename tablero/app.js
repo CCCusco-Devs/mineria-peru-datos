@@ -1539,5 +1539,5 @@ const ordenSecciones = [
   if (pq.get('ruc') && /^\d{11}$/.test(pq.get('ruc'))) { mostrar('empresas'); vivas.empresas.abrirRuc(pq.get('ruc')); }   // #empresas?ruc=20100...
   document.getElementById('pie').append(
     'Elaboración propia a partir de fuentes públicas; no es una publicación oficial. Fuentes: MINEM, BCRP, MEF, SUNAT, INGEMMET. Límites departamentales: Natural Earth (dominio público), mapa de referencia. Cada serie con su fecha de corte está en el ', h('a', { href: '../descargas/catalogo.csv', text: 'catálogo' }),
-    '. ', h('a', { href: '../', text: 'Volver a las descargas' }), '.');
+    '. ', h('a', { href: '../', text: 'Volver a las descargas' }), '. Los nombres de personas naturales vienen tal cual de las fuentes públicas; para pedir la corrección o el retiro de un dato, abre una solicitud en ', h('a', { href: 'https://github.com/CCCusco-Devs/mineria-peru-datos/issues', text: 'el repositorio' }), '.');
 })();

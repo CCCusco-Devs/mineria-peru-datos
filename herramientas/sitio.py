@@ -254,7 +254,7 @@ def main():
     notas_txt = [(t, x.replace("{PROD_HASTA}", hasta_texto("produccion")).replace("{INV_HASTA}", hasta_texto("inversion"))) for t, x in NOTAS]
     notas = "\n".join(f"<details class='nota'><summary>{html.escape(t)}</summary><p>{html.escape(x)}</p></details>" for t, x in notas_txt)
     pagina = f"""<!doctype html>
-<html lang="es" data-tema="claro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="es" data-tema="claro"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Descargas y notas · Minería del Perú</title>
 <meta name="description" content="Series de producción, inversión, empleo, exportaciones, recaudación, transferencias y catastro minero del Perú en CSV completos.">
 <script>try{{document.documentElement.dataset.tema=localStorage.getItem('tema2')||'claro'}}catch(e){{}}</script>
