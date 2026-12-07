@@ -321,7 +321,7 @@ function drawDonut(c, o) {
 }
 
 // ---------- controles ----------
-const campo = (t, ctl) => h('label', { class: 'field' }, h('span', { text: t }), ctl);
+const campo = (t, ctl) => h('label', { class: 'field', title: t }, h('span', { text: t }), ctl);
 function selector(opts, valor, on) {
   const sel = h('select');
   opts.forEach(([v, t]) => sel.append(h('option', { value: v, text: t })));
