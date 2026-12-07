@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#e7e6e3">
 <script>try{document.documentElement.dataset.tema=new URLSearchParams(location.search).get('tema')||localStorage.getItem('tema2')||'claro'}catch(e){}</script>
 <link rel="icon" href="../favicon.ico" sizes="any"><link rel="icon" type="image/png" href="../logo.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="stylesheet" href="../estilo.css?v=202612081600">
+<link rel="stylesheet" href="../estilo.css?v=202612081700">
 <style>
 /* indicadores */
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0}
@@ -315,6 +315,7 @@ details.nota .note{margin:8px 0 0}
 .card.ampliada .tabla[hidden]:not(:empty){display:block!important;flex:none;max-height:34%;overflow:auto;margin-top:8px;border-top:1px solid var(--line)}
 .card.ampliada .plot{min-height:200px}
 @media (max-width:1179px){.card.ampliada{inset:var(--amp-top,60px) 0 0 0}.ghost.amp span{display:none}}
+@media (pointer:coarse){.ghost,.chip,.seg button,.int-tabs button{min-height:36px}}
 </style>
 </head>
 <body>
@@ -340,6 +341,6 @@ details.nota .note{margin:8px 0 0}
     <footer id="pie"></footer>
   </section>
 </div>
-<script src="app.js?v=202612081600"></script>
+<script src="app.js?v=202612081700"></script>
 </body>
 </html>

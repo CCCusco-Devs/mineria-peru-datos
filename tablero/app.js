@@ -105,16 +105,16 @@ function card(parent, { title, sub, nota, descarga, ver, span, alto, fit, scroll
     btn.setAttribute('aria-expanded', String(abrir));
     btn.textContent = abrir ? 'Ocultar tabla' : 'Ver tabla';
   };
-  const btnAmp = h('button', { class: 'ghost amp', type: 'button', title: 'Ampliar el gráfico', 'aria-label': 'Ampliar el gráfico' });
+  const btnAmp = h('button', { class: 'ghost amp', type: 'button', title: 'Ampliar el gráfico', 'aria-label': 'Ampliar el gráfico', 'aria-expanded': 'false' });
   btnAmp.innerHTML = '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5l-4.5 4.5M2.5 13.5L7 9"/></svg><span>Ampliar</span>';
   let hueco = null;
-  const cierraAmp = () => { if (!sec.classList.contains('ampliada')) return; sec.classList.remove('ampliada'); document.body.classList.remove('hay-ampliada'); if (hueco) { hueco.remove(); hueco = null; } btnAmp.lastChild.textContent = 'Ampliar'; document.removeEventListener('keydown', tecla); };
+  const cierraAmp = () => { if (!sec.classList.contains('ampliada')) return; sec.classList.remove('ampliada'); document.body.classList.remove('hay-ampliada'); if (hueco) { hueco.remove(); hueco = null; } btnAmp.lastChild.textContent = 'Ampliar'; btnAmp.setAttribute('aria-expanded', 'false'); btnAmp.focus({ preventScroll: true }); document.removeEventListener('keydown', tecla); };
   const tecla = ev => { if (ev.key === 'Escape') cierraAmp(); };
   btnAmp.onclick = () => {
     if (sec.classList.contains('ampliada')) return cierraAmp();
     hueco = h('div', { class: 'hueco-amp', style: `grid-column:${getComputedStyle(sec).gridColumn};grid-row:${getComputedStyle(sec).gridRow};height:${sec.offsetHeight}px` }); sec.before(hueco);
     { const f = document.getElementById('filtros'), c = document.getElementById('ctx'), b = (c && !c.hidden ? c : f) || document.querySelector('.barra'); document.documentElement.style.setProperty('--amp-top', Math.ceil(b.getBoundingClientRect().bottom + 6) + 'px'); }
-    sec.classList.add('ampliada'); document.body.classList.add('hay-ampliada'); btnAmp.lastChild.textContent = 'Cerrar'; document.addEventListener('keydown', tecla);
+    sec.classList.add('ampliada'); document.body.classList.add('hay-ampliada'); btnAmp.lastChild.textContent = 'Cerrar'; btnAmp.setAttribute('aria-expanded', 'true'); document.addEventListener('keydown', tecla);
   };
   const pie = h('details', { class: 'nota' }, h('summary', { text: 'Fuente y notas' }));
   const cuerpoNota = h('p', { class: 'note' });
@@ -1190,7 +1190,7 @@ function secFiscal(panel, D, ctx) {
       const porRec = cod => { const dr = G.dep === 'TODOS' ? null : G.dep; return T.filas.filter(f => f[2] === cod && f[3] === a && (st.nivel === 'TODOS' || f[0] === st.nivel) && (!dr || claveDep(f[1]) === dr)).reduce((q, f) => q + f[4], 0); };
       kp.replaceChildren(tCanon(D),
         kpi(`Canon minero, ${a}`, 'S/ ' + compact(porRec('090')), `${nomDep()} · ${st.nivel === 'TODOS' ? 'todos los niveles' : sc(st.nivel.replace('GOBIERNO ', 'gobierno '))}`),
-        iS >= 0 ? kpi(`Recaudación de la minería metálica, ${a}`, 'S/ ' + compact(tot(iS)), 'SUNAT · nacional', iS > 0 ? tot(iS) : null, iS > 0 ? tot(iS - 1) : null) : kpi('Recaudación de la minería metálica', 'Sin dato', 'SUNAT publica 2015 a 2025'));
+        iS >= 0 ? kpi(`Recaudación de la minería metálica, ${a}`, 'S/ ' + compact(tot(iS)), 'SUNAT · nacional', iS > 0 ? tot(iS) : null, iS > 0 ? tot(iS - 1) : null) : (S.anios.length ? kpi(`Recaudación de la minería metálica, ${S.anios[S.anios.length - 1]}`, 'S/ ' + compact(tot(S.anios.length - 1)), `SUNAT · nacional · último año publicado (${a} aún no sale)`, S.anios.length > 1 ? tot(S.anios.length - 1) : null, S.anios.length > 1 ? tot(S.anios.length - 2) : null) : kpi('Recaudación de la minería metálica', 'Sin dato', 'SUNAT')));
       const vals = {}; T.filas.filter(f => f[3] === a && ['090', '208', '733', '196', '009'].includes(f[2]) && (st.nivel === 'TODOS' || f[0] === st.nivel)).forEach(f => { const k = claveDep(f[1]); vals[k] = (vals[k] || 0) + f[4] / 1e6; });
       mapa.pintar({ titulo: `Canon y regalías por departamento, ${a === ultC && T.ultimo_mes < 12 ? `${a} (hasta ${MES[T.ultimo_mes - 1]})` : a}`, sub: 'millones de S/ acreditados · MEF', valores: vals, fmt: v => 'S/ ' + num(v, 1) + ' M', unidad: '', sel: G.dep, onSel: ctx.setDep, aria: 'Canon y regalías por departamento' });
       pCanon(cC, D, st.nivel);
