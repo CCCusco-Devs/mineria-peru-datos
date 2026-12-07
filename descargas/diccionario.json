@@ -1701,7 +1701,7 @@
    "archivo_csv": "fuentes_y_cortes.csv",
    "descripcion": "Registro de cada archivo original usado.",
    "una_fila_es": "una fila por archivo original",
-   "filas": 85,
+   "filas": 92,
    "advertencias": [
     "La huella sha256 permite comprobar que el original no cambió."
    ],
@@ -1721,6 +1721,7 @@
       "INGEMMET",
       "MEF",
       "MINEM",
+      "MINEM_ANUARIO",
       "MINEM_BEM",
       "SUNAT"
      ]
@@ -1772,6 +1773,13 @@
       "2026-12-01 (según el nombre interno del archivo)",
       "2026-12-03",
       "cada hoja tiene su propia fecha de corte (ver hoja Alertas)",
+      "edición 2018 del Anuario; el destino viene de PROMPERÚ - Infotrade o del SIICEX según el año",
+      "edición 2019 del Anuario; el destino viene de PROMPERÚ - Infotrade o del SIICEX según el año",
+      "edición 2020 del Anuario; el destino viene de PROMPERÚ - Infotrade o del SIICEX según el año",
+      "edición 2021 del Anuario; el destino viene de PROMPERÚ - Infotrade o del SIICEX según el año",
+      "edición 2022 del Anuario; el destino viene de PROMPERÚ - Infotrade o del SIICEX según el año",
+      "edición 2023 del Anuario; el destino viene de PROMPERÚ - Infotrade o del SIICEX según el año",
+      "edición 2024 del Anuario; el destino viene de PROMPERÚ - Infotrade o del SIICEX según el año",
       "fecha de publicación del archivo (Last-Modified)",
       "fecha del .txt dentro del ZIP",
       "nota al pie del Excel",
@@ -3013,6 +3021,98 @@
     {
      "nombre": "fila_excel",
      "descripcion": "Fila de la hoja 14 del Excel original.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_corte",
+     "descripcion": "Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_descarga",
+     "descripcion": "Fecha en que se bajó el archivo original (AAAA-MM-DD).",
+     "unidad": null,
+     "valores": null
+    }
+   ]
+  },
+  "anuario_destino_exportacion": {
+   "archivo_csv": "destino_exportaciones_anuarios.csv",
+   "descripcion": "Destino de las exportaciones mineras del Perú por país, por mineral y por año (2018 a 2024), de las tablas 'Destino de las exportaciones nacionales' de los Anuarios Mineros: cobre, oro, zinc, plata, plomo, hierro, estaño y molibdeno.",
+   "una_fila_es": "una fila por año, mineral y país (más las filas OTROS y TOTAL de cada tabla)",
+   "filas": 536,
+   "advertencias": [
+    "Se leyeron a mano de la imagen de cada tabla del PDF de los Anuarios 2018 a 2024 (56 tablas) y cada una se comprobó: los porcentajes suman 100% (+-0.6 por redondeo) y los valores suman el total. No hay otra fuente para contrastar el detalle por país.",
+    "Fuente original: SIICEX en el Anuario 2018 al 2020 y PROMPERÚ-Infotrade desde el Anuario 2021 (el Anuario 2020 lo da como SIICEX y el 2023 lo marca como datos preliminares). Los años recientes son cifras preliminares que luego se revisan.",
+    "El valor_musd solo existe hasta el Anuario 2023: el de 2024 publica únicamente porcentajes y valor_musd queda vacío.",
+    "El total de cada tabla NO coincide siempre con las exportaciones del BCRP (tabla exportacion_bcrp): 2018 y 2019 coinciden a menos de 1% en cobre, oro, zinc y hierro, pero 2020 a 2023 el oro queda 16% a 26% debajo del BCRP y el cobre y el zinc de 2020-2021 entre 9% y 12%. No sumes ni compares estos totales con el BCRP.",
+    "En plata, el Anuario 2018 al 2023 trae el valor de 'plata' sin refinar y el BCRP solo publica plata refinada: no se contrastó la plata.",
+    "No sumes las filas total con las de los países. 'OTROS' agrupa a los países que cada Anuario no detalla, y el conjunto detallado cambia de un año a otro.",
+    "Los nombres de país están tal como los escribe el Anuario (en mayúsculas, 'PAÍSES BAJOS (HOLANDA)' también aparece como 'PAÍSES BAJOS' en años recientes)."
+   ],
+   "columnas": [
+    {
+     "nombre": "anio",
+     "descripcion": "Año de los datos de exportación (igual al del Anuario).",
+     "unidad": null,
+     "valores": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+     ]
+    },
+    {
+     "nombre": "mineral",
+     "descripcion": "Mineral exportado.",
+     "unidad": null,
+     "valores": [
+      "COBRE",
+      "ESTAÑO",
+      "HIERRO",
+      "MOLIBDENO",
+      "ORO",
+      "PLATA",
+      "PLOMO",
+      "ZINC"
+     ]
+    },
+    {
+     "nombre": "pais",
+     "descripcion": "País de destino, OTROS o TOTAL, tal como lo escribe el Anuario.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "tipo",
+     "descripcion": "país, otros o total.",
+     "unidad": null,
+     "valores": [
+      "otros",
+      "país",
+      "total"
+     ]
+    },
+    {
+     "nombre": "valor_musd",
+     "descripcion": "Valor exportado a ese destino. Vacío desde el Anuario 2024.",
+     "unidad": "millones de US$",
+     "valores": null
+    },
+    {
+     "nombre": "porcentaje",
+     "descripcion": "Participación del país en el valor total exportado del mineral.",
+     "unidad": "porcentaje (0 a 100)",
+     "valores": null
+    },
+    {
+     "nombre": "linea_fuente",
+     "descripcion": "Línea del archivo de lectura manual datos/generados/destino_leido_a_ojo.txt.",
      "unidad": null,
      "valores": null
     },
