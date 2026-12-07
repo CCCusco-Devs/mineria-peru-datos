@@ -139,7 +139,7 @@ function drawLine(c, o) {
   box.replaceChildren();
   const W = Math.floor(box.clientWidth);
   if (W < 60) return;
-  const vals = o.series.flatMap(x => x.values).filter(v => v != null);
+  const vals = [...o.series.flatMap(x => x.values), ...(o.bandas || []).filter(b => !b.fueraEscala).flatMap(b => [...b.lo, ...b.hi])].filter(v => v != null);
   if (!vals.length) { box.append(h('p', { class: 'vacio', text: 'Sin datos para esta selección.' })); return; }
   const H = o.h || (c.fit ? Math.max(110, box.clientHeight) : 270), m = { l: 52, r: 18, t: 16, b: 28 }, pw = W - m.l - m.r, ph = H - m.t - m.b, n = o.labels.length;
   let lo = Math.min(...vals), hi = Math.max(...vals);
@@ -166,6 +166,16 @@ function drawLine(c, o) {
     s('text', { x: X(i), y: H - 8, 'text-anchor': 'middle', class: 'tick' }, svg).textContent = o.anual ? String(o.labels[i]) : n <= 36 ? `${MES[+mm - 1]} ${yy.slice(2)}` : yy;
   });
 
+  (o.bandas || []).forEach(b => {
+    let ini = -1, pts = [];
+    const cierra = () => { if (pts.length > 1) { const cl = v => Math.max(m.t, Math.min(m.t + ph, Y(v))), a = pts.map(i => `${X(i).toFixed(1)} ${cl(b.hi[i]).toFixed(1)}`), z = pts.slice().reverse().map(i => `${X(i).toFixed(1)} ${cl(b.lo[i]).toFixed(1)}`); s('path', { d: 'M' + a.join('L') + 'L' + z.join('L') + 'Z', class: 'banda', style: `fill:var(${b.color});opacity:${b.op || .16}` }, svg); } pts = []; };
+    b.lo.forEach((v, i) => { if (v == null || b.hi[i] == null) cierra(); else pts.push(i); });
+    cierra();
+  });
+  if (o.corte != null) {
+    s('line', { x1: X(o.corte), x2: X(o.corte), y1: m.t, y2: m.t + ph, class: 'corte-pron' }, svg);
+    s('text', { x: X(o.corte) + 6, y: m.t + 10, class: 'tick' }, svg).textContent = 'pronóstico →';
+  }
   o.series.forEach(se => {
     let d = '', pen = false, ini = -1, fin = -1;
     se.values.forEach((v, i) => {
@@ -175,12 +185,12 @@ function drawLine(c, o) {
       if (ini < 0) ini = i;
       fin = i;
     });
-    if (o.series.length === 1 && ini >= 0)
+    if (o.series.length === 1 && ini >= 0 && !o.bandas)
       s('path', { d: d + `L${X(fin).toFixed(1)} ${Y(y0)}L${X(ini).toFixed(1)} ${Y(y0)}Z`, style: `fill:${degradado(svg, se.color)};stroke:none` }, svg);
-    s('path', { d, class: 'ln', style: `stroke:var(${se.color})` }, svg);
-    if (fin >= 0) {
+    s('path', { d, class: 'ln', style: `stroke:var(${se.color})` + (se.dash ? ';stroke-dasharray:6 4' : '') + (se.fino ? ';stroke-width:1.4' : '') }, svg);
+    if (fin >= 0 && !se.sinPunto) {
       s('circle', { cx: X(fin), cy: Y(se.values[fin]), r: 4, class: 'dot', style: `fill:var(${se.color})` }, svg);
-      if (o.series.length === 1)
+      if (o.series.length === 1 && !o.bandas)
         s('text', { x: X(fin) - 8, y: Y(se.values[fin]) - 10, 'text-anchor': 'end', class: 'lab' }, svg).textContent = o.fmt(se.values[fin]);
     }
   });
@@ -196,7 +206,7 @@ function drawLine(c, o) {
       if (v == null) { k.style.display = 'none'; return; }
       k.setAttribute('cx', X(i)); k.setAttribute('cy', Y(v)); k.style.display = '';
     });
-    showTip(x, y, o.anual ? String(o.labels[i]) : mesLargo(o.labels[i]), o.series.map(se => ({ name: se.name, color: se.color, value: se.values[i] == null ? '—' : o.fmt(se.values[i]) })));
+    showTip(x, y, o.anual ? String(o.labels[i]) : mesLargo(o.labels[i]), [...o.series.map(se => ({ name: se.name, color: se.color, value: se.values[i] == null ? '—' : o.fmt(se.values[i]) })), ...(o.bandas || []).filter(b => b.lo[i] != null && b.hi[i] != null && b.lo[i] !== b.hi[i]).map(b => ({ name: b.name, color: b.color, value: o.fmt(b.lo[i]) + ' a ' + o.fmt(b.hi[i]) }))]);
   };
   const hit = s('rect', { x: m.l, y: m.t, width: pw, height: ph, fill: 'transparent' }, svg);
   hit.addEventListener('pointermove', ev => {
@@ -582,6 +592,50 @@ const ventanaMeses = () => +G.ventana * 12;
 const ventanaAnios = () => +G.ventana;
 const etqAnioParcial = (a, ultA, ultM) => String(a) === ultA && ultM < 12 ? `${a} (ene–${MES[ultM - 1]})` : String(a);
 
+
+// ---------- modelos estadísticos (modelos.json: filtro de Kalman y auto-ARIMA calculados con statsmodels) ----------
+let MOD = null;
+const MODO = {};   // modo elegido por tipo de gráfico (producción, precio, exportaciones, empleo); se conserva al cambiar de mineral
+const mesSig = (l, k) => { let [y, m] = l.split('-').map(Number); m += k; y += Math.floor((m - 1) / 12); m = (m - 1) % 12 + 1; return y + '-' + String(m).padStart(2, '0'); };
+function selectorModelo(c, bloque, clave, redibuja) {
+  const M = MOD && MOD.series[clave];
+  if (!c.selModelo) {
+    const seg = h('div', { class: 'seg modelo', role: 'group', 'aria-label': 'Modelo estadístico sobre la serie' },
+      [['no', 'Sin modelo', 'Solo los datos'], ['kalman', 'Kalman', 'Nivel y tendencia por filtro de Kalman'], ['arima', 'Auto-ARIMA', 'Pronóstico a 12 meses con auto-ARIMA']].map(([k, tx, ti]) =>
+        h('button', { type: 'button', text: tx, title: ti, 'data-k': k, onclick: () => { MODO[c.bloqueModelo] = k; c.redibuja(); } })));
+    const meta = c.el.querySelector('.meta') || c.el.querySelector('.dentro');
+    meta.append(seg); c.selModelo = seg;
+  }
+  c.bloqueModelo = bloque; c.redibuja = redibuja;
+  c.selModelo.hidden = !M;
+  const modo = M ? (MODO[bloque] || 'no') : 'no';
+  [...c.selModelo.children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === modo)));
+  return M ? modo : 'no';
+}
+// capas para drawLine: la serie con sus fechas ya recortadas (ini = posición del primer mes mostrado dentro de `fechas`)
+function capasModelo(modo, clave, fechas, ini, obs, fmt) {
+  const M = MOD.series[clave], pos = fechas.indexOf(M.desde), fin = pos + M.n - 1, ultObs = fechas.indexOf(M.hasta);
+  const alinea = a => fechas.map((_, i) => (i >= pos && i <= fin ? a[i - pos] : null)).slice(ini);
+  const lab = fechas.slice(ini);
+  if (modo === 'kalman') {
+    const k = M.kalman, pc = k.pendiente_pct;
+    return { labels: lab, series: [{ name: 'Nivel (filtro de Kalman)', color: '--s4', values: alinea(k.nivel), sinPunto: true }],
+      bandas: [{ name: 'Banda 95%', color: '--s4', op: .18, fueraEscala: true, lo: alinea(k.lo), hi: alinea(k.hi) }],
+      nota: `Filtro de Kalman: modelo de nivel y tendencia local (suavizado con todos los datos), con banda al 95% de la incertidumbre del nivel. Tendencia del último mes: ${pc == null ? num(k.pendiente, 3) : (pc >= 0 ? '+' : '') + num(pc, 2) + '% por mes'}. Es un alisado estadístico de la propia serie, no un dato oficial.` };
+  }
+  const a = M.arima, H = a.media.length, labels = [...lab], pad = [];
+  for (let j = 1; j <= H; j++) labels.push(mesSig(fechas[ultObs], j));
+  const ultV = obs[ultObs], desde = ultObs - ini;
+  const arr = (v, ancla) => labels.map((_, i) => i === desde && ancla != null ? ancla : i > desde ? v[i - desde - 1] : null);
+  const corteIdx = desde, p = a.prueba;
+  return { labels, series: [{ name: 'Pronóstico (auto-ARIMA)', color: '--s4', dash: true, values: arr(a.media, ultV), sinPunto: true }],
+    bandas: [{ name: 'Rango 95%', color: '--s4', op: .12, fueraEscala: true, lo: arr(a.lo95, ultV), hi: arr(a.hi95, ultV) }, { name: 'Rango 80%', color: '--s4', op: .2, lo: arr(a.lo80, ultV), hi: arr(a.hi80, ultV) }], corte: corteIdx,
+    nota: `Auto-ARIMA: SARIMA(${a.orden.join(',')})(${a.estacional.slice(0, 3).join(',')})${a.estacional[3] ? '12' : ''} elegido entre varios por AICc${M.log ? ', ajustado sobre el logaritmo de la serie' : ''}. Pronóstico a ${H} meses con rangos al 80% y 95%.` +
+      (p ? ` Prueba con los últimos ${p.meses} meses (modelo reajustado sin ellos): error medio ${num(p.mape, 1)}%, frente a ${num(p.mape_ingenuo, 1)}% de repetir el mismo mes del año anterior${p.mape > p.mape_ingenuo ? '; en esta serie el modelo no mejora esa regla simple, tómalo con cautela' : ''}.` : '') +
+      ' Es una proyección estadística de la propia serie, no un pronóstico oficial: no conoce paradas, proyectos nuevos ni cambios de precio.' };
+}
+const LEY_MOD = { kalman: [{ name: 'Nivel (Kalman)', color: '--s4' }], arima: [{ name: 'Pronóstico auto-ARIMA', color: '--s4' }] };
+
 // =====================================================================
 // Gráficos reutilizables: cada uno lee los filtros globales (G)
 // =====================================================================
@@ -590,12 +644,14 @@ const depClave = (obj) => Object.entries(obj || {}).filter(([k]) => claveDep(k) 
 
 function pTendencia(c, D, m) {
   const P = D.produccion, mm = P.minerales[m], u = mm.unidad, todo = P.fechas.map((_, i) => mm.valores[i] ?? null), ma = mediaMovil(todo);
-  const n = ventanaMeses(), ini = n && P.fechas.length > n ? P.fechas.length - n : 0, lab = P.fechas.slice(ini);
+  const n = ventanaMeses(), ini = n && P.fechas.length > n ? P.fechas.length - n : 0, lab = P.fechas.slice(ini), clave = 'produccion.' + m;
+  const modo = selectorModelo(c, 'produccion', clave, () => pTendencia(c, D, m)), fmt = v => num(v, v < 100 ? 1 : 0);
+  const cap = modo === 'no' ? null : capasModelo(modo, clave, P.fechas, ini, todo, fmt);
   c.setTitle(`Producción mensual de ${m.toLowerCase()}`);
-  c.setSub(`${u}${mm.tlf_hasta ? ` (hasta ${mm.tlf_hasta}, convertido de toneladas largas finas)` : ''} · MINEM · ${mesLargo(lab[0])} a ${mesLargo(P.ultimo_mes)}`);
-  c.setNota(NOTA_PROD);
-  c.setLegend([{ name: 'Mensual', color: GRIS }, { name: 'Media móvil de 12 meses', color: '--ink' }], 'line');
-  c.render(() => drawLine(c, { labels: lab, series: [{ name: 'Mensual', color: GRIS, values: todo.slice(ini) }, { name: 'Media móvil 12 meses', color: '--ink', values: ma.slice(ini) }], fmt: v => num(v, v < 100 ? 1 : 0), aria: `Producción mensual de ${m.toLowerCase()} con media móvil de 12 meses` }));
+  c.setSub(`${u}${mm.tlf_hasta ? ` (hasta ${mm.tlf_hasta}, convertido de toneladas largas finas)` : ''} · MINEM · ${mesLargo(lab[0])} a ${mesLargo(cap ? cap.labels[cap.labels.length - 1] : P.ultimo_mes)}`);
+  c.setNota(NOTA_PROD + (cap ? ' ' + cap.nota : ''));
+  c.setLegend([{ name: 'Mensual', color: GRIS }, { name: 'Media móvil de 12 meses', color: '--ink' }, ...(cap ? LEY_MOD[modo] : [])], 'line');
+  c.render(() => drawLine(c, { labels: cap ? cap.labels : lab, series: [{ name: 'Mensual', color: GRIS, values: todo.slice(ini) }, { name: 'Media móvil 12 meses', color: '--ink', values: ma.slice(ini) }, ...(cap ? cap.series : [])], bandas: cap && cap.bandas, corte: cap && cap.corte, fmt, aria: `Producción mensual de ${m.toLowerCase()} con media móvil de 12 meses${cap ? ' y ' + (modo === 'kalman' ? 'filtro de Kalman' : 'pronóstico auto-ARIMA') : ''}` }));
   c.setTable(['Mes', u], lab.map((l, i) => [mesLargo(l), num(todo[ini + i] ?? 0, 1)]).reverse());
 }
 function pHeat(c, D, m) {
@@ -609,23 +665,28 @@ function pHeat(c, D, m) {
 }
 function pPrecio(c, D, m) {
   const pr = D.precios, v = pr.valores[m];
-  if (!v) { c.setTitle(`Precio: ${tc(m)}`); c.setSub(''); c.render(() => c.box.replaceChildren(h('p', { class: 'vacio', text: 'BCRP no publica un precio de exportación para este mineral.' }))); return; }
-  const n = ventanaMeses(), ini = n && pr.fechas.length > n ? pr.fechas.length - n : 0, lab = pr.fechas.slice(ini), u = pr.unidad[m], ma = mediaMovil(v);
+  if (!v) { c.setTitle(`Precio: ${tc(m)}`); c.setSub(''); selectorModelo(c, 'precios', 'precios.' + m, () => {}); c.render(() => c.box.replaceChildren(h('p', { class: 'vacio', text: 'BCRP no publica un precio de exportación para este mineral.' }))); return; }
+  const n = ventanaMeses(), ini = n && pr.fechas.length > n ? pr.fechas.length - n : 0, lab = pr.fechas.slice(ini), u = pr.unidad[m], ma = mediaMovil(v), clave = 'precios.' + m;
+  const modo = selectorModelo(c, 'precios', clave, () => pPrecio(c, D, m)), fmt = x => num(x, x < 20 ? 2 : 1);
+  const cap = modo === 'no' ? null : capasModelo(modo, clave, pr.fechas, ini, v, fmt);
   c.setTitle(`Precio de exportación: ${tc(m)}`);
   c.setSub(`${u} · mensual · BCRP`);
-  c.setNota('Son precios de exportación, no cotizaciones LME ni LBMA.');
-  c.setLegend([{ name: 'Mensual', color: GRIS }, { name: 'Media móvil de 12 meses', color: '--ink' }], 'line');
-  c.render(() => drawLine(c, { labels: lab, series: [{ name: 'Mensual', color: GRIS, values: v.slice(ini) }, { name: 'Media móvil 12 meses', color: '--ink', values: ma.slice(ini) }], fmt: x => num(x, x < 20 ? 2 : 1), aria: `Precio de exportación mensual del ${m.toLowerCase()}` }));
+  c.setNota('Son precios de exportación, no cotizaciones LME ni LBMA.' + (cap ? ' ' + cap.nota : ''));
+  c.setLegend([{ name: 'Mensual', color: GRIS }, { name: 'Media móvil de 12 meses', color: '--ink' }, ...(cap ? LEY_MOD[modo] : [])], 'line');
+  c.render(() => drawLine(c, { labels: cap ? cap.labels : lab, series: [{ name: 'Mensual', color: GRIS, values: v.slice(ini) }, { name: 'Media móvil 12 meses', color: '--ink', values: ma.slice(ini) }, ...(cap ? cap.series : [])], bandas: cap && cap.bandas, corte: cap && cap.corte, fmt, aria: `Precio de exportación mensual del ${m.toLowerCase()}` }));
   c.setTable(['Mes', u], lab.map((l, i) => [mesLargo(l), num(v[ini + i], 2)]).reverse());
 }
 function pExport(c, D, m) {
-  const ex = D.exportaciones, v = ex.valores[m];
+  const ex = D.exportaciones, v = ex.valores[m], clave = 'exportaciones.' + m;
   c.setTitle(`Exportaciones: ${tc(m)}`); c.setSub('millones de US$ FOB · mensual · BCRP');
   c.setNota('Valor FOB de las exportaciones mineras tradicionales; la serie empieza en 2012.');
-  if (!v) { c.render(() => c.box.replaceChildren(h('p', { class: 'vacio', text: 'BCRP no publica exportaciones separadas de este mineral.' }))); return; }
-  const n = ventanaMeses(), ini = n && ex.fechas.length > n ? ex.fechas.length - n : 0, lab = ex.fechas.slice(ini);
-  c.setLegend([{ name: 'Mensual', color: GRIS }, { name: 'Media móvil de 12 meses', color: '--ink' }], 'line');
-  c.render(() => drawLine(c, { labels: lab, series: [{ name: 'Mensual', color: GRIS, values: v.slice(ini) }, { name: 'Media móvil 12 meses', color: '--ink', values: mediaMovil(v).slice(ini) }], fmt: x => num(x, 1), aria: `Exportaciones mensuales de ${m.toLowerCase()}` }));
+  if (!v) { selectorModelo(c, 'exportaciones', clave, () => {}); c.render(() => c.box.replaceChildren(h('p', { class: 'vacio', text: 'BCRP no publica exportaciones separadas de este mineral.' }))); return; }
+  const n = ventanaMeses(), ini = n && ex.fechas.length > n ? ex.fechas.length - n : 0, lab = ex.fechas.slice(ini), fmt = x => num(x, 1);
+  const modo = selectorModelo(c, 'exportaciones', clave, () => pExport(c, D, m));
+  const cap = modo === 'no' ? null : capasModelo(modo, clave, ex.fechas, ini, v, fmt);
+  if (cap) c.setNota('Valor FOB de las exportaciones mineras tradicionales; la serie empieza en 2012. ' + cap.nota);
+  c.setLegend([{ name: 'Mensual', color: GRIS }, { name: 'Media móvil de 12 meses', color: '--ink' }, ...(cap ? LEY_MOD[modo] : [])], 'line');
+  c.render(() => drawLine(c, { labels: cap ? cap.labels : lab, series: [{ name: 'Mensual', color: GRIS, values: v.slice(ini) }, { name: 'Media móvil 12 meses', color: '--ink', values: mediaMovil(v).slice(ini) }, ...(cap ? cap.series : [])], bandas: cap && cap.bandas, corte: cap && cap.corte, fmt, aria: `Exportaciones mensuales de ${m.toLowerCase()}` }));
   c.setTable(['Mes', 'US$ millones'], lab.map((l, i) => [mesLargo(l), num(v[ini + i], 1)]).reverse());
 }
 function pExpDonut(c, D) {
@@ -660,11 +721,13 @@ function pInversion(c, D) {
 }
 function pEmpleo(c, D) {
   const E = D.empleo, k = G.dep === 'TODOS' ? null : Object.keys(E.valores).find(x => claveDep(x) === G.dep);
-  const vals = k ? E.valores[k] : empleoTotal(D), nombre = k ? NOMBRE_DEP(G.dep) : 'Todo el Perú';
+  const vals = k ? E.valores[k] : empleoTotal(D), nombre = k ? NOMBRE_DEP(G.dep) : 'Todo el Perú', fmt = v => num(v);
+  const modo = selectorModelo(c, 'empleo', k ? 'empleo.__' : 'empleo.NACIONAL', () => pEmpleo(c, D));
+  const cap = modo === 'no' ? null : capasModelo(modo, 'empleo.NACIONAL', E.fechas, 0, vals, fmt);
   c.setTitle(`Empleo minero directo: ${nombre}`); c.setSub('trabajadores · mensual · MINEM (ESTAMIN)');
-  c.setNota('La serie empieza en 2020, cuando MINEM pasó a usar la Declaración Estadística Mensual; no es comparable con la serie anual 2015-2019 del boletín.');
-  c.setLegend([], 'line');
-  c.render(() => drawLine(c, { labels: E.fechas, series: [{ name: nombre, color: '--s1', values: vals }], fmt: v => num(v), aria: `Empleo minero mensual: ${nombre}` }));
+  c.setNota('La serie empieza en 2020, cuando MINEM pasó a usar la Declaración Estadística Mensual; no es comparable con la serie anual 2015-2019 del boletín.' + (cap ? ' ' + cap.nota : '') + (cap ? ' Con solo unos 6 años de datos el modelo tiene poca historia: las bandas son anchas.' : ''));
+  c.setLegend(cap ? [{ name: nombre, color: '--s1' }, ...LEY_MOD[modo]] : [], 'line');
+  c.render(() => drawLine(c, { labels: cap ? cap.labels : E.fechas, series: [{ name: nombre, color: '--s1', values: vals }, ...(cap ? cap.series : [])], bandas: cap && cap.bandas, corte: cap && cap.corte, fmt, aria: `Empleo minero mensual: ${nombre}` }));
   c.setTable(['Mes', 'Trabajadores'], E.fechas.map((l, i) => [mesLargo(l), num(vals[i] ?? 0)]).reverse());
 }
 function pCanon(c, D, nivel) {
@@ -1339,6 +1402,7 @@ const ordenSecciones = [
   try {
     D = await fetch('datos.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('datos.json ' + r.status); return r.json(); });
   } catch (e) { falla(`No se pudieron cargar los datos (${e.message}). Prueba recargar con Ctrl+F5.`); return; }
+  try { MOD = await fetch('modelos.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null); } catch (e) { MOD = null; }   // opcional: sin él no aparecen los selectores de modelo
   try { GEO = await fetch('peru.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('peru.json ' + r.status); return r.json(); }); }
   catch (e) { GEO = { w: 1, h: 1, deps: {} }; falla(`No se pudo cargar el mapa (${e.message}); el resto funciona.`); }
   document.getElementById('sub').textContent = `Datos al ${D.generado} · MINEM, BCRP, MEF, SUNAT e INGEMMET`;
@@ -1383,6 +1447,7 @@ const ordenSecciones = [
   if (pq.get('d') && GEO.deps[pq.get('d')]) G.dep = pq.get('d');
   if (['3', '10', '0'].includes(pq.get('v'))) G.ventana = pq.get('v');
   if (pq.get('p') && D.extraccion.productos[pq.get('p')]) G.producto = pq.get('p');
+  if (['kalman', 'arima'].includes(pq.get('modelo'))) ['produccion', 'precios', 'exportaciones', 'empleo'].forEach(b => { MODO[b] = pq.get('modelo'); });  // #produccion?modelo=arima
   if (!G.producto) G.producto = Object.keys(D.extraccion.productos).sort((a, b) => D.extraccion.productos[b].valores.reduce((q, x) => q + (x || 0), 0) - D.extraccion.productos[a].valores.reduce((q, x) => q + (x || 0), 0))[0];
   const barra = crearBarra(D, ctx);
   document.getElementById('filtros').prepend(barra.el);
