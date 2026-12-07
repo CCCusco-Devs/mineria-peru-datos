@@ -1701,7 +1701,7 @@
    "archivo_csv": "fuentes_y_cortes.csv",
    "descripcion": "Registro de cada archivo original usado.",
    "una_fila_es": "una fila por archivo original",
-   "filas": 100,
+   "filas": 104,
    "advertencias": [
     "La huella sha256 permite comprobar que el original no cambió."
    ],
@@ -1723,6 +1723,8 @@
       "MINEM",
       "MINEM_ANUARIO",
       "MINEM_BEM",
+      "OEFA",
+      "SENACE",
       "SUNAT",
       "USGS"
      ]
@@ -1750,6 +1752,7 @@
      "descripcion": "Fecha de corte normalizada (AAAA-MM-DD).",
      "unidad": null,
      "valores": [
+      "2024-04-30",
       "2025-01-27",
       "2025-10-28",
       "2026-09-24",
@@ -1766,6 +1769,7 @@
      "descripcion": "Fecha de corte como la dice la fuente.",
      "unidad": null,
      "valores": [
+      "2024-04-30",
       "2025-01-27",
       "2025-09 (consultas del 12 al 29 de set-2025 según la hoja)",
       "2025-10-28",
@@ -3451,6 +3455,440 @@
       19,
       20
      ]
+    },
+    {
+     "nombre": "fecha_corte",
+     "descripcion": "Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_descarga",
+     "descripcion": "Fecha en que se bajó el archivo original (AAAA-MM-DD).",
+     "unidad": null,
+     "valores": null
+    }
+   ]
+  },
+  "senace_certificacion_minera": {
+   "archivo_csv": "certificaciones_ambientales_mineria_senace.csv",
+   "descripcion": "Expedientes de certificación ambiental de proyectos mineros evaluados por el SENACE (estudios de impacto ambiental, informes técnicos sustentatorios, planes de participación ciudadana, clasificaciones y términos de referencia), con titular, RUC, consultora, ubicación, estado y monto de inversión declarado: 641 expedientes de minería, ingresados entre enero de 2016 y junio de 2023.",
+   "una_fila_es": "una fila por expediente",
+   "filas": 641,
+   "advertencias": [
+    "Corte DESACTUALIZADO: el CSV de la Plataforma Nacional de Datos Abiertos no trae fecha de corte y su último ingreso es del 27 de junio de 2023 (última resolución 9 de agosto de 2023). Lo posterior no está. El portal propio del SENACE tiene versiones más recientes, pero su API exige una clave personal; no se usó.",
+    "El estado es texto libre tal como lo escribe el SENACE (Conforme, Aprobado, En Evaluación, Desistido, etc.) y varios valores significan casi lo mismo; el estado es el de la fecha de corte, no el final.",
+    "Un expediente es un trámite, no un proyecto: un mismo proyecto aparece en muchos (modificaciones, informes sustentatorios, participación ciudadana). No cuentes expedientes como proyectos, ni sumes el monto de inversión entre expedientes: se repite el mismo proyecto.",
+    "monto_inversion queda vacío cuando el SENACE puso 'No declarado' (cero en el archivo original) y aparece en US$ (248 expedientes) o soles (2). Las coordenadas son del proyecto, WGS84, tal como las da el SENACE (SIN VERIFICAR).",
+    "El RUC viene del propio archivo y todos existen en el catálogo de empresas (tabla empresa); no se cruzó por nombre. Los 641 titulares son personas jurídicas."
+   ],
+   "columnas": [
+    {
+     "nombre": "expediente",
+     "descripcion": "Número de expediente del SENACE.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "departamento",
+     "descripcion": "Departamento.",
+     "unidad": null,
+     "valores": [
+      "AMAZONAS",
+      "ANCASH",
+      "APURIMAC",
+      "AREQUIPA",
+      "AYACUCHO",
+      "CAJAMARCA",
+      "CALLAO",
+      "CUSCO",
+      "HUANCAVELICA",
+      "HUANUCO",
+      "ICA",
+      "JUNIN",
+      "LA LIBERTAD",
+      "LAMBAYEQUE",
+      "LIMA",
+      "LORETO",
+      "MADRE DE DIOS",
+      "MARCONA",
+      "MOQUEGUA",
+      "PASCO",
+      "PIURA",
+      "PUNO",
+      "TACNA",
+      "Tapairihua"
+     ]
+    },
+    {
+     "nombre": "provincia",
+     "descripcion": "Provincia.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "distrito",
+     "descripcion": "Distrito.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "ubigeo",
+     "descripcion": "Código de ubicación (INEI).",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "titular_proyecto",
+     "descripcion": "Nombre del titular del proyecto tal como lo escribe el SENACE.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "ruc_titular",
+     "descripcion": "RUC del titular, del archivo del SENACE.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "consultora",
+     "descripcion": "Empresa consultora que elaboró el estudio.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "ruc_consultora",
+     "descripcion": "RUC de la consultora.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "titulo_proyecto",
+     "descripcion": "Título del proyecto o trámite.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "unidad_proyecto",
+     "descripcion": "Unidad minera o del proyecto.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "tipo_iga",
+     "descripcion": "Tipo de instrumento de gestión ambiental (ITS, MEIA-d, PPC, EIA-d, etc.), escrito de varias formas.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "estado",
+     "descripcion": "Estado de la evaluación a la fecha de corte, texto libre.",
+     "unidad": null,
+     "valores": [
+      "Aprobado",
+      "Aprobado TdR Categoría III",
+      "Aprobado TdR Específicos",
+      "Atendido",
+      "Atendido Clasificación Anticipada TdR Comunes III",
+      "Atendido Clasificación Anticipada TdR Comunes III Entrada sin tupa",
+      "Clasificado Categoría I - DIA",
+      "Clasificado Categoría II",
+      "Clasificado EIA-d",
+      "Clasificado EIAsd",
+      "Conforme",
+      "Desaprobado",
+      "Desistido",
+      "Desistimiento",
+      "En Evaluación",
+      "En Proceso",
+      "Improcedente",
+      "Inadmisible",
+      "Ingreso",
+      "No Admitido",
+      "No Conforme",
+      "No Presentado",
+      "Presentada",
+      "Remitido a DGAAM"
+     ]
+    },
+    {
+     "nombre": "fecha_ingreso",
+     "descripcion": "Fecha de presentación del estudio.",
+     "unidad": "AAAA-MM-DD",
+     "valores": null
+    },
+    {
+     "nombre": "longitud",
+     "descripcion": "Longitud WGS84.",
+     "unidad": "grados",
+     "valores": null
+    },
+    {
+     "nombre": "latitud",
+     "descripcion": "Latitud WGS84.",
+     "unidad": "grados",
+     "valores": null
+    },
+    {
+     "nombre": "nro_rd",
+     "descripcion": "Resolución del estado final.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_rd",
+     "descripcion": "Fecha de la resolución.",
+     "unidad": "AAAA-MM-DD",
+     "valores": null
+    },
+    {
+     "nombre": "monto_inversion",
+     "descripcion": "Monto de inversión declarado en el estudio. Vacío si no declarado.",
+     "unidad": "según moneda_inversion",
+     "valores": null
+    },
+    {
+     "nombre": "moneda_inversion",
+     "descripcion": "US$ o S/ (soles), normalizada.",
+     "unidad": null,
+     "valores": [
+      "S/",
+      "US$"
+     ]
+    },
+    {
+     "nombre": "moneda_original",
+     "descripcion": "Moneda tal como viene en el archivo.",
+     "unidad": null,
+     "valores": [
+      "DOLARES",
+      "No declarado",
+      "SOLES",
+      "Soles",
+      "US$"
+     ]
+    },
+    {
+     "nombre": "fila_archivo",
+     "descripcion": "Fila del CSV original.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_corte",
+     "descripcion": "Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_descarga",
+     "descripcion": "Fecha en que se bajó el archivo original (AAAA-MM-DD).",
+     "unidad": null,
+     "valores": null
+    }
+   ]
+  },
+  "oefa_sancion_minera": {
+   "archivo_csv": "sanciones_ambientales_mineria_oefa.csv",
+   "descripcion": "Procedimientos sancionadores del OEFA (Organismo de Evaluación y Fiscalización Ambiental) a titulares mineros: infracciones, multas en UIT, medidas dictadas y recursos presentados, de 2017 a 2023 (2,345 filas del subsector Minería).",
+   "una_fila_es": "una fila por infracción dentro de un procedimiento sancionador",
+   "filas": 2345,
+   "advertencias": [
+    "Corte: 30 de abril de 2024 (columna FECHA_CORTE del archivo original). Datos de la Plataforma Nacional de Datos Abiertos; la última resolución es del 29 de diciembre de 2023.",
+    "Las multas están en UIT (Unidad Impositiva Tributaria), no en soles: el valor de la UIT cambia por año y no se convirtió. Una fila sin tipo_sancion no tiene multa (por ejemplo una medida correctiva).",
+    "multa_expediente_uit e infracciones_expediente son el total de TODO el expediente y se repiten en cada fila del mismo expediente: no los sumes. Para sumar multas usa multa_uit.",
+    "Un expediente puede tener varias infracciones y varias resoluciones (una de decisión, otra de multa, otra de recurso): cada fila lleva todas las fechas disponibles.",
+    "Solo se cargó el subsector Minería. Todos los administrados son personas jurídicas con RUC (el RUC viene del archivo y existe en el catálogo de empresas); el archivo completo trae también 17 filas de personas naturales con DNI de otros subsectores, que no se cargaron.",
+    "Los nombres se dejan tal como vienen, incluso con errores de codificación del OEFA (por ejemplo 'COMPAñIA')."
+   ],
+   "columnas": [
+    {
+     "nombre": "fila_archivo",
+     "descripcion": "Fila del CSV original.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "ruc",
+     "descripcion": "RUC del administrado, del archivo del OEFA.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "nombre_administrado",
+     "descripcion": "Nombre del titular sancionado.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "unidad_fiscalizable",
+     "descripcion": "Unidad o establecimiento fiscalizado.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "departamento",
+     "descripcion": "Departamento.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "provincia",
+     "descripcion": "Provincia.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "distrito",
+     "descripcion": "Distrito.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "nro_expediente",
+     "descripcion": "Expediente del procedimiento sancionador.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "nro_rd",
+     "descripcion": "Resolución directoral de la autoridad decisora.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_rd",
+     "descripcion": "Fecha de esa resolución.",
+     "unidad": "AAAA-MM-DD",
+     "valores": null
+    },
+    {
+     "nombre": "fecha_inicio_supervision",
+     "descripcion": "Inicio de la supervisión.",
+     "unidad": "AAAA-MM-DD",
+     "valores": null
+    },
+    {
+     "nombre": "fecha_fin_supervision",
+     "descripcion": "Fin de la supervisión.",
+     "unidad": "AAAA-MM-DD",
+     "valores": null
+    },
+    {
+     "nombre": "nro_rd_multa",
+     "descripcion": "Resolución que impone la multa.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_rd_multa",
+     "descripcion": "Fecha de la resolución de multa.",
+     "unidad": "AAAA-MM-DD",
+     "valores": null
+    },
+    {
+     "nombre": "detalle_infraccion",
+     "descripcion": "Descripción de la infracción.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "norma_tipificadora",
+     "descripcion": "Norma incumplida.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "tipo_sancion",
+     "descripcion": "Multa; vacío si no hubo sanción económica.",
+     "unidad": null,
+     "valores": [
+      "Multa"
+     ]
+    },
+    {
+     "nombre": "tipo_infraccion",
+     "descripcion": "Tipo de infracción.",
+     "unidad": null,
+     "valores": [
+      "Abandono o remediación ambiental",
+      "Actividades, componentes y/o equipos no declarados",
+      "Adopción de medidas de previsión y control ambiental",
+      "Compromisos y/o normas ambientales complejas",
+      "Compromisos y/o normas ambientales simples",
+      "Eficacia de la fiscalización",
+      "Emergencias ambientales",
+      "Excesos de Límites Máximos Permisibles y/o ECAS",
+      "Incumplimientos formales",
+      "Manejo de efluentes",
+      "Manejo de sustancias químicas",
+      "Monitoreos ambientales",
+      "No contar con IGA",
+      "No contar con equipos o sistemas de tratamientos comprometidos en su IGA",
+      "Reportes de emergencia",
+      "Residuos Sólidos"
+     ]
+    },
+    {
+     "nombre": "medida_dictada",
+     "descripcion": "Medida dictada (por ejemplo correctiva).",
+     "unidad": null,
+     "valores": [
+      "Medida Correctiva"
+     ]
+    },
+    {
+     "nombre": "tipo_recurso_impugnativo",
+     "descripcion": "Recurso presentado por el administrado.",
+     "unidad": null,
+     "valores": [
+      "APELACIÓN",
+      "RECONSIDERACIÓN"
+     ]
+    },
+    {
+     "nombre": "acto_resuelve",
+     "descripcion": "Resolución que responde al recurso.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_acto",
+     "descripcion": "Fecha de esa respuesta.",
+     "unidad": "AAAA-MM-DD",
+     "valores": null
+    },
+    {
+     "nombre": "multa_uit",
+     "descripcion": "Multa de esta infracción.",
+     "unidad": "UIT",
+     "valores": null
+    },
+    {
+     "nombre": "infracciones_expediente",
+     "descripcion": "Total de infracciones del expediente (repetido en cada fila).",
+     "unidad": "infracciones",
+     "valores": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      13,
+      14,
+      15
+     ]
+    },
+    {
+     "nombre": "multa_expediente_uit",
+     "descripcion": "Total de multas del expediente (repetido en cada fila).",
+     "unidad": "UIT",
+     "valores": null
     },
     {
      "nombre": "fecha_corte",
