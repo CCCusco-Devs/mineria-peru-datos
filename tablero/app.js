@@ -4,6 +4,14 @@ const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'set', 'oct
 const MINUSCULAS = new Set(['de', 'del', 'la', 'las', 'los', 'y', 'el']);
 const RELEASES = 'https://github.com/CCCusco-Devs/mineria-peru-datos/releases/latest';
 const GRIS = '--gray-bar';
+// escala secuencial viridis (perceptualmente uniforme, legible en daltonismo): 0 = morado oscuro, 1 = amarillo
+const VIRIDIS = ['#440154', '#482878', '#3e4a89', '#31688e', '#26828e', '#1f9e89', '#35b779', '#6ece58', '#b5de2b', '#fde725'];
+function rampa(t) {
+  t = Math.max(0, Math.min(1, t)) * (VIRIDIS.length - 1);
+  const i = Math.min(VIRIDIS.length - 2, Math.floor(t)), f = t - i, a = VIRIDIS[i], b = VIRIDIS[i + 1];
+  const ch = k => Math.round(parseInt(a.slice(k, k + 2), 16) * (1 - f) + parseInt(b.slice(k, k + 2), 16) * f);
+  return `rgb(${ch(1)},${ch(3)},${ch(5)})`;
+}
 
 // ---------- utilidades ----------
 const tc = s => s.toLowerCase().split(' ').map((w, i) => (i > 0 && MINUSCULAS.has(w)) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
@@ -76,7 +84,7 @@ function showTip(x, y, head, rows) {
 const hideTip = () => { tip.hidden = true; };
 
 // ---------- tarjeta de gráfico ----------
-function card(parent, { title, sub, nota, descarga, ver, span, alto }) {
+function card(parent, { title, sub, nota, descarga, ver, span, alto, fit, scroll }) {
   const box = h('div', { class: 'plot' });
   const legend = h('div', { class: 'legend', hidden: true });
   const tabla = h('div', { class: 'tabla', hidden: true });
@@ -86,6 +94,7 @@ function card(parent, { title, sub, nota, descarga, ver, span, alto }) {
   btn.onclick = ver ? ver : () => {
     const abrir = tabla.hidden;
     tabla.hidden = !abrir;
+    if (fit) { box.hidden = abrir; legend.hidden = abrir || legend.dataset.n < 2; if (!abrir && c.fn) c.fn(); }
     btn.setAttribute('aria-expanded', String(abrir));
     btn.textContent = abrir ? 'Ocultar tabla' : 'Ver tabla';
   };
@@ -95,18 +104,18 @@ function card(parent, { title, sub, nota, descarga, ver, span, alto }) {
   if (descarga) cuerpoNota.append('Datos completos: ', h('a', { href: descarga.url, text: descarga.nombre }), '.');
   pie.append(cuerpoNota);
   if (!nota && !descarga) pie.hidden = true;
-  const sec = h('section', { class: 'card' + (span ? ' s' + span : '') + (alto ? ' ' + alto : '') },
-    h('div', { class: 'card-head' }, titleEl, btn), h('div', { class: 'dentro' }, subEl, legend, box, pie, tabla));
+  const sec = h('section', { class: 'card' + (span ? ' s' + span : '') + (alto ? ' ' + alto : '') + (fit ? ' fit' : '') + (scroll ? ' desplaza' : '') },
+    h('div', { class: 'card-head' }, titleEl, h('div', { class: 'acciones' }, fit ? pie : null, btn)), h('div', { class: 'dentro' }, fit ? h('div', { class: 'meta' }, subEl, legend) : [subEl, legend], box, fit ? null : pie, tabla));
   parent.append(sec);
   const c = {
-    box, fn: null, el: sec,
+    box, fn: null, el: sec, fit,
     setNota: t => { cuerpoNota.textContent = t; pie.hidden = !t; },
     setTitle: t => { titleEl.textContent = t; },
     setSub: t => { subEl.textContent = t; },
     render(fn) { c.fn = fn; fn(); },
     setLegend(items, tipo) {
       legend.replaceChildren(...items.map(i => h('span', {}, h('i', { class: tipo === 'line' ? 'ln' : '', style: `background:var(${i.color})` }), i.name)));
-      legend.hidden = items.length < 2;
+      legend.dataset.n = items.length; legend.hidden = items.length < 2;
     },
     setTable(cols, filas) {
       tabla.replaceChildren(h('table', {},
@@ -114,8 +123,8 @@ function card(parent, { title, sub, nota, descarga, ver, span, alto }) {
         h('tbody', {}, filas.map(r => h('tr', {}, r.map((v, i) => h('td', { class: i ? 'num' : '', text: v })))))));
     },
   };
-  let ancho = 0;
-  new ResizeObserver(() => { const w = box.clientWidth; if (w !== ancho) { ancho = w; if (c.fn) c.fn(); } }).observe(box);
+  let ancho = 0, alt = 0;
+  new ResizeObserver(() => { const w = box.clientWidth, a = fit ? box.clientHeight : 0; if (w !== ancho || a !== alt) { ancho = w; alt = a; if (c.fn && !box.hidden) c.fn(); } }).observe(box);
   return c;
 }
 
@@ -128,7 +137,7 @@ function drawLine(c, o) {
   if (W < 60) return;
   const vals = o.series.flatMap(x => x.values).filter(v => v != null);
   if (!vals.length) { box.append(h('p', { class: 'vacio', text: 'Sin datos para esta selección.' })); return; }
-  const H = o.h || 270, m = { l: 52, r: 18, t: 16, b: 28 }, pw = W - m.l - m.r, ph = H - m.t - m.b, n = o.labels.length;
+  const H = o.h || (c.fit ? Math.max(110, box.clientHeight) : 270), m = { l: 52, r: 18, t: 16, b: 28 }, pw = W - m.l - m.r, ph = H - m.t - m.b, n = o.labels.length;
   let lo = Math.min(...vals), hi = Math.max(...vals);
   if (o.zero !== false) lo = Math.min(0, lo);
   if (hi === lo) hi = lo + 1;
@@ -215,7 +224,7 @@ function drawStack(c, o) {
   const tot = o.cats.map((_, i) => o.series.reduce((a, se) => a + Math.max(0, se.values[i] || 0), 0));
   const max = Math.max(...tot);
   if (!(max > 0)) { box.append(h('p', { class: 'vacio', text: 'Sin datos para esta selección.' })); return; }
-  const H = o.h || 300, m = { l: 52, r: 10, t: 14, b: 30 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const H = o.h || (c.fit ? Math.max(110, box.clientHeight) : 300), m = { l: 52, r: 10, t: 14, b: 30 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
   const ticks = niceTicks(0, max, 4), top = ticks[ticks.length - 1], fmtEje = ejeFmt(top);
   const Y = v => m.t + ph - v / top * ph;
   const band = pw / n, cw = Math.min(24, band * 0.7);
@@ -287,8 +296,8 @@ function drawDonut(c, o) {
   box.replaceChildren();
   const tot = o.rows.reduce((a, r) => a + r.value, 0);
   if (!(tot > 0)) { box.append(h('p', { class: 'vacio', text: 'Sin datos para esta selección.' })); return; }
-  const S = 200, R = 92, r0 = 64, cx = S / 2, cy = S / 2, hueco = 0.012;
-  const svg = s('svg', { viewBox: `0 0 ${S} ${S}`, width: S, height: S, role: 'img', 'aria-label': o.aria });
+  const S = 200, R = 92, r0 = 64, cx = S / 2, cy = S / 2, hueco = 0.012, Sp = c.fit ? Math.max(100, Math.min(200, box.clientHeight - 6)) : S;
+  const svg = s('svg', { viewBox: `0 0 ${S} ${S}`, width: Sp, height: Sp, role: 'img', 'aria-label': o.aria });
   let ang = -Math.PI / 2;
   const pt = (a, rad) => [cx + rad * Math.cos(a), cy + rad * Math.sin(a)];
   const items = h('ul');
@@ -390,7 +399,7 @@ function drawMapaPeru(box, o) {
   const sel = o.sel && o.sel !== 'TODOS' ? claveDep(o.sel) : null;
   const svg = s('svg', { viewBox: `0 0 ${GEO.w} ${GEO.h}`, role: 'group', 'aria-label': o.aria, class: 'mapa-peru' });
   const claves = Object.keys(GEO.deps).sort((a, b) => (a === sel) - (b === sel));
-  const pintaFondo = v => `color-mix(in srgb, var(--s1) ${Math.round(12 + Math.sqrt(v / max) * 88)}%, var(--surface))`;
+  const pintaFondo = v => rampa(0.04 + Math.sqrt(v / max) * 0.96);
   claves.forEach(k => {
     const v = vals[k] || 0, nombre = NOMBRE_DEP(k);
     const g = s('g', { class: 'dep-g' + (sel === k ? ' sel' : '') + (sel && sel !== k ? ' atenuado' : ''), tabindex: '0', role: 'button', 'aria-pressed': String(sel === k),
@@ -414,7 +423,7 @@ function drawMapaPeru(box, o) {
     const [cx, cy] = GEO.deps[k].c, t = s('text', { x: cx, y: cy, 'text-anchor': 'middle', class: 'dep-et' }, svg);
     t.textContent = NOMBRE_DEP(k);
   });
-  const ley = h('div', { class: 'mapa-ley' }, h('span', { text: '0' }), h('i', {}), h('span', { text: o.fmt(max) }), h('span', { class: 'sd' }, h('i', { class: 'sin' }), 'sin dato'));
+  const ley = h('div', { class: 'mapa-ley' }, h('span', { text: '0' }), h('i', { class: 'rampa' }), h('span', { text: o.fmt(max) }), h('span', { class: 'sd' }, h('i', { class: 'sin' }), 'sin dato'));
   box.append(h('div', { class: 'mapa-caja' }, svg, ley));
 }
 function rankingDep(box, o) {
@@ -425,7 +434,7 @@ function rankingDep(box, o) {
 }
 // tarjeta de mapa + ranking. vertical: mapa arriba y ranking debajo (columnas angostas); si no, lado a lado
 function tarjetaMapa(parent, o) {
-  const c = card(parent, { title: '', sub: '', nota: o.nota, descarga: o.descarga, span: o.span, alto: o.alto });
+  const c = card(parent, { title: '', sub: '', nota: o.nota, descarga: o.descarga, span: o.span, alto: o.alto, fit: o.fit });
   return {
     c,
     pintar(p) {
@@ -433,8 +442,8 @@ function tarjetaMapa(parent, o) {
       if (p.nota) c.setNota(p.nota);
       c.render(() => {
         const mapa = h('div', { class: 'mapa-col' }), rank = h('div', { class: 'rank-col' });
-        c.box.replaceChildren(h('div', { class: 'mapa-wrap' + (o.vertical ? ' vert' : '') }, mapa, rank));
-        drawMapaPeru(mapa, p); rank.append(h('p', { class: 'sub', text: p.rankTitulo || 'Mayores departamentos' })); const q = h('div'); rank.append(q); rankingDep(q, { ...p, n: o.vertical ? 6 : 9 });
+        c.box.replaceChildren(h('div', { class: 'mapa-wrap' + (o.vertical ? ' vert' : '') + (o.solo ? ' solo' : '') }, mapa, o.solo ? null : rank));
+        drawMapaPeru(mapa, p); if (o.solo) return; rank.append(h('p', { class: 'sub', text: p.rankTitulo || 'Mayores departamentos' })); const q = h('div'); rank.append(q); rankingDep(q, { ...p, n: o.vertical ? 6 : 9 });
       });
       const t = tablaDep(p.valores, p.dec ?? 0, p.unidad || ''); c.setTable(t.cols, t.filas);
     },
@@ -453,7 +462,7 @@ function drawHeat(c, o) {
   const W = Math.floor(box.clientWidth); if (W < 120) return;
   const filas = o.filas.filter(f => f.valores.some(v => v != null));
   if (!filas.length) { box.append(h('p', { class: 'vacio', text: 'Sin datos para esta selección.' })); return; }
-  const ml = 44, mt = 20, cw = (W - ml) / 12, ch = Math.min(24, Math.max(15, cw * 0.62)), H = mt + filas.length * ch + 2;
+  const ml = 44, mt = 20, cw = (W - ml) / 12, chMax = c.fit ? Math.max(9, Math.floor((box.clientHeight - mt - 30) / filas.length)) : 24, ch = Math.min(chMax, Math.max(c.fit ? 9 : 15, cw * 0.62)), H = mt + filas.length * ch + 2;
   const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': o.aria, class: 'chart' }, box);
   MES.forEach((m, j) => { s('text', { x: ml + cw * j + cw / 2, y: 12, 'text-anchor': 'middle', class: 'tick' }, svg).textContent = cw < 34 ? m[0].toUpperCase() : m; });
   filas.forEach((f, i) => {
@@ -463,13 +472,13 @@ function drawHeat(c, o) {
       const r = s('rect', { x: ml + cw * j + 1, y: mt + i * ch + 1, width: cw - 2, height: ch - 2, rx: 3, class: v == null ? 'celda-vacia' : 'celda' }, svg);
       if (v == null) return;
       const t = Math.max(0, Math.min(1, (v / media - 0.6) / 0.8));
-      r.style.fill = `color-mix(in srgb, var(--s1) ${Math.round(10 + t * 90)}%, var(--surface))`;
+      r.style.fill = rampa(t);
       const ver = (px, py) => showTip(px, py, `${MES[j]} ${f.etq}`, [{ name: o.unidad, value: o.fmt(v) }, { name: 'del promedio mensual del año', value: (v / media * 100).toFixed(0) + '%' }]);
       r.addEventListener('pointermove', ev => ver(ev.clientX, ev.clientY));
       r.addEventListener('pointerleave', hideTip);
     });
   });
-  box.append(h('div', { class: 'mapa-ley calor-ley' }, h('span', { text: 'bajo el promedio del año' }), h('i', {}), h('span', { text: 'sobre el promedio' })));
+  box.append(h('div', { class: 'mapa-ley calor-ley' }, h('span', { text: 'bajo el promedio del año' }), h('i', { class: 'rampa' }), h('span', { text: 'sobre el promedio' })));
 }
 
 // ---------- dispersión conectada: producción anual frente al precio ----------
@@ -477,7 +486,7 @@ function drawScatter(c, o) {
   const box = c.box; box.replaceChildren();
   const W = Math.floor(box.clientWidth); if (W < 120) return;
   const pts = o.puntos; if (pts.length < 3) { box.append(h('p', { class: 'vacio', text: 'No hay precio para este mineral.' })); return; }
-  const H = o.h || 300, m = { l: 56, r: 16, t: 18, b: 46 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const H = o.h || (c.fit ? Math.max(120, box.clientHeight) : 300), m = { l: 56, r: 16, t: 18, b: 46 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
   const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
   const tx = niceTicks(Math.min(...xs), Math.max(...xs), 4), ty = niceTicks(0, Math.max(...ys), 4);
   const x0 = tx[0], x1 = tx[tx.length - 1], y1 = ty[ty.length - 1], fx = ejeFmt(x1), fy = ejeFmt(y1);
@@ -566,7 +575,7 @@ function pHeat(c, D, m) {
   const P = D.produccion, mm = P.minerales[m], anios = Object.keys(mm.top).sort().slice(-12);
   const filas = anios.map(a => ({ etq: a, valores: MES.map((_, j) => { const i = P.fechas.indexOf(`${a}-${String(j + 1).padStart(2, '0')}`); return i < 0 ? null : (mm.valores[i] ?? null); }) }));
   c.setTitle(`Estacionalidad de ${m.toLowerCase()}: mes por mes`);
-  c.setSub('cada fila es un año; más oscuro = mes sobre el promedio de su año · MINEM');
+  c.setSub('cada fila es un año; más amarillo = mes sobre el promedio de su año · MINEM');
   c.setNota('Cada celda se compara con el promedio mensual de su propio año, por eso se ve el patrón de paradas, lluvias o mantenimiento y no el crecimiento de largo plazo. Pasa el cursor para ver el valor.');
   c.render(() => drawHeat(c, { filas, fmt: v => num(v, v < 100 ? 1 : 0), unidad: mm.unidad, aria: `Producción mensual de ${m.toLowerCase()} por año, comparada con el promedio del año` }));
   c.setTable(['Año', ...MES], filas.map(f => [f.etq, ...f.valores.map(v => v == null ? '—' : num(v, 0))]).reverse());
@@ -758,27 +767,57 @@ function tCanon(D) {
 const aniosProd = D => Object.keys(D.produccion.minerales.COBRE.top).sort().reverse();
 const MAPA_NOTA_PROD = 'Cada cifra va al departamento que MINEM indica para la unidad minera. No incluye el oro artesanal de 2001-2004 y 2015-2019, que MINEM publica por región. Límites: Natural Earth (dominio público), mapa de referencia a escala pequeña. Clic en un departamento para filtrar todo el tablero.';
 
+// pestañas internas de una sección: cada vista es una cuadrícula de dos filas que cabe en pantalla
+function vistas(panel, defs) {
+  const nav = h('div', { class: 'int-tabs', role: 'tablist', 'aria-label': 'Vistas del panorama' }), grids = [];
+  const mostrar = i => { grids.forEach((g, k) => { g.hidden = k !== i; nav.children[k].setAttribute('aria-selected', String(k === i)); }); try { sessionStorage.setItem('vista-' + panel.id, i); } catch (e) {} };
+  defs.forEach(([etq, tit], i) => {
+    nav.append(h('button', { role: 'tab', type: 'button', 'aria-selected': 'false', title: tit, onclick: () => mostrar(i), text: etq }));
+    const g = h('div', { class: 'fit-grid', role: 'tabpanel' }); grids.push(g);
+  });
+  panel.append(nav, ...grids);
+  let ini = 0; try { ini = Math.min(defs.length - 1, +sessionStorage.getItem('vista-' + panel.id) || 0); } catch (e) {}
+  const vt = new URLSearchParams(location.hash.split('?')[1] || '').get('vt'); if (vt != null && +vt >= 0 && +vt < defs.length) ini = +vt;  // enlace directo a una vista: #resumen?vt=2
+  mostrar(ini);
+  return grids;
+}
+
 function secPanorama(panel, D, ctx) {
   const { ultA, ultM } = ultimoPeriodo(D);
-  const g1 = acto(panel, '1', 'Panorama', 'Las cifras clave del mineral y del territorio que elegiste arriba.');
-  const frase = h('p', { class: 'titular s12' }), kp = h('div', { class: 'kpis seis s12' }); g1.append(frase, kp);
-  const g2 = acto(panel, '2', 'Dónde y cómo', 'Dónde se produce, cómo evoluciona mes a mes y qué mueve al sector.');
-  const mapa = tarjetaMapa(g2, { span: 5, alto: 'fila2', vertical: true, nota: MAPA_NOTA_PROD });
-  const cT = card(g2, { title: '', sub: '', span: 7, descarga: descargaCsv('produccion_metalica_mensual.csv', true) }), cH = card(g2, { title: '', sub: '', span: 7 });
-  const cP = card(g2, { title: '', sub: '', span: 6, descarga: descargaCsv('precios_exportacion_bcrp.csv') }), cD = card(g2, { title: '', sub: '', span: 6, descarga: descargaCsv('exportaciones_mineras_bcrp.csv') });
-  const cI = card(g2, { title: '', sub: '', span: 6, descarga: descargaCsv('inversion_minera.csv') }), cE = card(g2, { title: '', sub: '', span: 6, descarga: descargaCsv('empleo_minero.csv') });
-  const cC = card(g2, { title: '', sub: '', span: 6, descarga: descargaCsv('transferencias_mineras_mef.csv', true) }), cS = card(g2, { title: '', sub: '', span: 6, descarga: descargaCsv('recaudacion_sunat_a22.csv', true) });
-  const g3 = acto(panel, '3', 'Señales para vigilar', 'Alertas calculadas con los mismos datos: concentración, ritmo, dependencia y calidad de la cifra.');
-  const al = h('div', { class: 'alertas s12' }); g3.append(al);
+  const kp = h('div', { class: 'kpis seis compacto' });
+  const [v1, v2, v3, v4] = vistas(panel, [['Panorama general', 'Producción, precio, exportaciones y empleo'], ['Territorio e inversión', 'Mapa, estacionalidad, inversión y producción por departamento'], ['Canon y recaudación', 'Lo que la minería aporta al Estado'], ['Señales', 'Alertas calculadas con los datos']]);
+  // vista 1: fila 1 = tendencia (65%) + ranking de departamentos (35%, con su propio desplazamiento); fila 2 = precio, exportaciones, empleo
+  const cT = card(v1, { title: '', sub: '', span: 8, fit: true, descarga: descargaCsv('produccion_metalica_mensual.csv', true) });
+  const cR = card(v1, { title: '', sub: '', span: 4, fit: true, scroll: true, nota: MAPA_NOTA_PROD });
+  const cP = card(v1, { title: '', sub: '', span: 4, fit: true, descarga: descargaCsv('precios_exportacion_bcrp.csv') });
+  const cD = card(v1, { title: '', sub: '', span: 4, fit: true, descarga: descargaCsv('exportaciones_mineras_bcrp.csv') });
+  const cE = card(v1, { title: '', sub: '', span: 4, fit: true, descarga: descargaCsv('empleo_minero.csv') });
+  // vista 2: mapa + estacionalidad; inversión + producción por departamento a lo largo de los años
+  const mapa = tarjetaMapa(v2, { span: 5, vertical: true, solo: true, fit: true, nota: MAPA_NOTA_PROD });
+  const cH = card(v2, { title: '', sub: '', span: 7, fit: true });
+  const cI = card(v2, { title: '', sub: '', span: 6, fit: true, descarga: descargaCsv('inversion_minera.csv') });
+  const cDA = card(v2, { title: '', sub: '', span: 6, fit: true });
+  // vista 3: canon y SUNAT, ocupan toda la altura
+  v3.classList.add('una-fila');
+  const cC = card(v3, { title: '', sub: '', span: 6, fit: true, descarga: descargaCsv('transferencias_mineras_mef.csv', true) });
+  const cS = card(v3, { title: '', sub: '', span: 6, fit: true, descarga: descargaCsv('recaudacion_sunat_a22.csv', true) });
+  // vista 4: señales
+  v4.classList.add('una-fila', 'sola');
+  const al = h('div', { class: 'alertas' }); v4.append(h('div', { class: 'desplaza-vista' }, h('p', { class: 'titular' }), al));
+  const frase = v4.querySelector('.titular');
   return {
-    usa: ['mineral', 'anio', 'dep', 'ventana'], anios: () => aniosProd(D), etqAnio: a => etqAnioParcial(a, ultA, ultM),
+    usa: ['mineral', 'anio', 'dep', 'ventana'], anios: () => aniosProd(D), etqAnio: a => etqAnioParcial(a, ultA, ultM), ctxKpis: kp,
     update() {
       const m = G.mineral, a = G.anio, mm = D.produccion.minerales[m], u = mm.unidad, hasta = hastaDe(D, a);
       kp.replaceChildren(tProd(D), tPrecio(D), tExport(D), tInv(D), tEmpleo(D), tCanon(D));
       const y1 = prodYtd(D, m, a, hasta), y0 = prodYtd(D, m, +a - 1, hasta), pd = (D.prod_dep[m] || {})[a] || {}, tp = Object.values(pd).reduce((q, v) => q + v, 0), my = Object.entries(pd).sort((x, y) => y[1] - x[1])[0];
       frase.textContent = `${tc(m)}, ${hasta === 12 ? a : `ene–${MES[hasta - 1]} ${a}`}: ${compact(y1)} ${u}${y0 ? `, ${y1 >= y0 ? '+' : '−'}${Math.abs((y1 / y0 - 1) * 100).toFixed(1)}% frente al mismo periodo de ${+a - 1}` : ''}.${my && tp ? ` ${NOMBRE_DEP(my[0])} aporta ${(my[1] / tp * 100).toFixed(0)}% de la producción.` : ''}${G.dep === 'TODOS' ? '' : ` Los indicadores de inversión, empleo y canon corresponden a ${nomDep()}.`}`;
-      mapa.pintar({ titulo: `Producción de ${tc(m).toLowerCase()} por departamento, ${etqAnioParcial(a, ultA, ultM)}`, sub: `${u} acumuladas en el año · MINEM, etapa concentración`, valores: pd, fmt: v => num(v, 0), unidad: u, sel: G.dep, onSel: ctx.setDep, aria: `Producción de ${m.toLowerCase()} por departamento en ${a}` });
-      pTendencia(cT, D, m); pHeat(cH, D, m); pPrecio(cP, D, m); pExpDonut(cD, D); pInversion(cI, D); pEmpleo(cE, D); pCanon(cC, D, 'TODOS'); pSunat(cS, D);
+      const pm = { valores: pd, fmt: v => num(v, 0), unidad: u, sel: G.dep, onSel: ctx.setDep };
+      cR.setTitle(`${tc(m)} por departamento, ${etqAnioParcial(a, ultA, ultM)}`); cR.setSub(`${u} · clic para filtrar todo el tablero`);
+      cR.render(() => rankingDep(cR.box, { ...pm, n: 30 }));
+      const t = tablaDep(pd, 0, u); cR.setTable(t.cols, t.filas);
+      mapa.pintar({ titulo: `Producción de ${tc(m).toLowerCase()} por departamento, ${etqAnioParcial(a, ultA, ultM)}`, sub: `${u} acumuladas en el año · MINEM, etapa concentración`, ...pm, aria: `Producción de ${m.toLowerCase()} por departamento en ${a}` });
+      pTendencia(cT, D, m); pHeat(cH, D, m); pPrecio(cP, D, m); pExpDonut(cD, D); pInversion(cI, D); pEmpleo(cE, D); pDepAnios(cDA, D, m); pCanon(cC, D, 'TODOS'); pSunat(cS, D);
       pintaAlertas(al, alertasDe(D));
     },
   };
@@ -1280,6 +1319,9 @@ const ordenSecciones = [
   pintaTema();
   const ajustaBarra = () => raiz.style.setProperty('--alto-barra', document.querySelector('.barra').offsetHeight + 'px');
   ajustaBarra(); addEventListener('resize', ajustaBarra);
+  // alto que queda para el contenido bajo el contexto fijo: las vistas en cuadrícula lo llenan sin barra de desplazamiento
+  const ajustaUtil = () => { const c = document.querySelector('.cuerpo'), cs = getComputedStyle(c); raiz.style.setProperty('--alto-util', Math.max(420, c.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) + 'px'); };
+  addEventListener('resize', ajustaUtil);
   document.getElementById('btn-datos').append(icono('descargas'), 'Descargar datos');
   document.getElementById('m-tablero').append(icono('resumen'), 'Tablero');
   document.getElementById('m-descargas').append(icono('descargas'), 'Descargas y notas');
@@ -1309,7 +1351,7 @@ const ordenSecciones = [
   if (pq.get('p') && D.extraccion.productos[pq.get('p')]) G.producto = pq.get('p');
   if (!G.producto) G.producto = Object.keys(D.extraccion.productos).sort((a, b) => D.extraccion.productos[b].valores.reduce((q, x) => q + (x || 0), 0) - D.extraccion.productos[a].valores.reduce((q, x) => q + (x || 0), 0))[0];
   const barra = crearBarra(D, ctx);
-  document.getElementById('filtros').append(barra.el);
+  document.getElementById('filtros').prepend(barra.el);
 
   const mostrar = id => {
     hideTip(); actual = id;
@@ -1322,8 +1364,10 @@ const ordenSecciones = [
     document.getElementById('titulo').textContent = id === 'resumen' ? 'Panorama de la minería' : etq;
     document.title = `${etq} · Minería del Perú`;
     barra.configurar(vivas[id]);
+    const cx = document.getElementById('ctx'); cx.replaceChildren(...(vivas[id].ctxKpis ? [vivas[id].ctxKpis] : [])); cx.hidden = !vivas[id].ctxKpis;
     vivas[id].update();
     guardarHash();
+    ajustaUtil();
   };
   ordenSecciones.forEach(([id, etq, fn]) => {
     tabs.append(h('button', { role: 'tab', id: 't-' + id, 'aria-selected': 'false', 'aria-controls': 'p-' + id, onclick: () => { mostrar(id); } }, icono(id), etq));
