@@ -36,16 +36,16 @@ NOTAS = [
 CSS = """
 /* misma lógica que el tablero: una fila fija con pestañas en lugar de un scroll largo */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.pagbar{position:sticky;top:var(--alto-barra,56px);z-index:7;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 18px;background:color-mix(in srgb,var(--side) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.pagbar{position:sticky;top:var(--alto-barra,56px);z-index:7;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 18px;background:var(--tinte);border-bottom:2px solid color-mix(in srgb,var(--sub) 38%,var(--line))}
 .pagbar .pie{margin-left:auto;display:flex;align-items:center;gap:12px;color:var(--ink2);font-size:.76rem;font-family:var(--mono)}
 .pagbar .btn-negro{padding:6px 13px;font-size:.8rem;border-radius:9px}
 .tabs{display:flex;gap:4px;flex-wrap:wrap}
 .tabs button{display:inline-flex;align-items:center;gap:7px;background:none;border:1px solid transparent;border-radius:999px;color:var(--ink);padding:6px 15px;font:inherit;font-size:.9rem;font-weight:500;cursor:pointer;white-space:nowrap}
 .tabs button:hover{background:var(--hover)}
-.tabs button[aria-selected=true]{background:var(--raised);border-color:var(--line);font-weight:700;box-shadow:0 1px 2px rgba(21,21,21,.08)}
+.tabs button[aria-selected=true]{background:var(--sub);color:#fff;border-color:var(--sub);font-weight:700;box-shadow:0 2px 6px rgba(74,58,168,.35)}
 .tabs.chicas{margin:2px 0 4px}
 .tabs.chicas button{font-size:.82rem;padding:4px 12px;color:var(--ink2)}
-.tabs.chicas button[aria-selected=true]{color:var(--ink)}
+.tabs.chicas button[aria-selected=true]{color:#fff}
 .tabs .n{font:600 .68rem var(--mono);color:var(--ink2);background:var(--raised);border:1px solid var(--line);border-radius:999px;padding:0 7px}
 .panel{display:flex;flex-direction:column;gap:12px}
 .panel[hidden],.grupo[hidden]{display:none}
@@ -58,6 +58,7 @@ CSS = """
 .aviso{margin:0;padding:11px 14px;background:var(--raised);border:1px solid var(--line);border-radius:12px;font-size:.84rem;color:var(--ink2)}
 .medida-grid{display:grid;grid-template-columns:minmax(200px,1.4fr) repeat(2,minmax(110px,.6fr)) minmax(190px,1fr);gap:14px;align-items:end}
 .medida-grid .field select{width:100%}
+select{border-color:color-mix(in srgb,var(--sub) 45%,var(--line))}
 .dep{position:relative}
 .dep>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.86rem;color:var(--ink);font-family:inherit;text-transform:none;letter-spacing:0;font-weight:400}
 .dep>summary::-webkit-details-marker{display:none}
@@ -97,7 +98,7 @@ details.nota p{margin:8px 0 2px;color:var(--ink2);font-size:.84rem}
   body{padding:8px}
   .app{height:calc(100vh - 16px);min-height:0;border-radius:14px}
   .barra{padding:5px 14px;gap:10px;position:relative;z-index:60;border-radius:14px 14px 0 0}
-  .barra .equipo small{display:none}.barra .logo{width:38px;height:38px}.barra .logo img{width:36px;height:36px}.barra .equipo strong{font-size:.84rem}
+  .barra .equipo small{display:none}.barra .logo img{height:32px;width:auto}.barra .equipo strong{font-size:.84rem}
   .barra .chip{padding:4px 10px}
   .principal{min-height:0;overflow:hidden}
   .pagbar{position:relative;top:0;flex:none;padding:4px 14px;gap:4px 14px}
@@ -150,7 +151,7 @@ GRUPOS = [
 
 ICONO_TABLERO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>'
 ICONO_DESCARGA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>'
-LOGO = '<img src="logo.png" alt="" width="28" height="28">'
+LOGO = '<img src="logo-cee.png" alt="" width="131" height="36">'
 SCRIPT_TEMA = """<script>(function(){var r=document.documentElement,b=document.getElementById('tema');
 function p(){b.textContent=r.dataset.tema==='claro'?'Tema oscuro':'Tema claro'}
 b.onclick=function(){r.dataset.tema=r.dataset.tema==='claro'?'oscuro':'claro';try{localStorage.setItem('tema2',r.dataset.tema)}catch(e){}p()};p()})()</script>"""

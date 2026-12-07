@@ -5,7 +5,7 @@
   --negro:#1b1b1b;--sobre-negro:#ffffff;--sombra:0 1px 2px rgba(21,21,21,.05),0 8px 30px rgba(21,21,21,.06);
   --s1:#4a3aa8;--s2:#e8601c;--s3:#1f9e89;--s4:#a89000;--s5:#b5367a;--s6:#3a8f2e;
   --rampa:linear-gradient(90deg,#fde725,#b5de2b,#35b779,#1f9e89,#31688e,#482878,#440154);
-  --barra:#2b2470;--barra-borde:#1d184f;
+  --barra:#15124f;--barra-borde:#0d0b38;--sub:#4a3aa8;--tinte:#e9e6f7;
   --mono:ui-monospace,"JetBrains Mono","SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
 }
 [data-tema=oscuro]{
@@ -15,7 +15,7 @@
   --negro:#f1f1f3;--sobre-negro:#111;--sombra:0 1px 0 rgba(255,255,255,.03) inset;
   --s1:#8176e6;--s2:#e8601c;--s3:#25a692;--s4:#b89500;--s5:#d04a86;--s6:#52a83c;
   --rampa:linear-gradient(90deg,#fde725,#b5de2b,#35b779,#1f9e89,#26828e,#31688e);
-  --barra:#2d2679;--barra-borde:#463fa0;
+  --barra:#1a1760;--barra-borde:#34308a;--sub:#6a5ee0;--tinte:#1c1a3d;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -39,8 +39,8 @@ button{font-family:inherit}
 .menu svg,.sub-menu svg{width:16px;height:16px;flex:none}
 /* la barra superior lleva su propio color para no perderse entre el resto; sus textos van en claro */
 .barra .equipo strong{color:#fff}.barra .equipo small{color:rgba(255,255,255,.72)}
-.barra .logo{background:none;border:0;box-shadow:none;overflow:visible;width:46px;height:46px}
-.barra .logo img{width:44px;height:44px;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 1px 3px rgba(0,0,0,.35))}
+.barra .logo{background:none;border:0;box-shadow:none;overflow:visible;width:auto;height:auto;border-radius:0}
+.barra .logo img{height:36px;width:auto;display:block}
 .barra .menu a,.barra .sub-menu button{color:rgba(255,255,255,.82);font-size:.92rem;font-weight:500}
 .barra .menu a:hover,.barra .sub-menu button:hover{color:#fff;background:rgba(255,255,255,.14)}
 .barra .menu a[aria-current=page],.barra .sub-menu button[aria-selected=true]{color:var(--barra);background:#fff;border-color:#fff;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.25)}
