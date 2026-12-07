@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#e7e6e3">
 <script>try{document.documentElement.dataset.tema=new URLSearchParams(location.search).get('tema')||localStorage.getItem('tema2')||'claro'}catch(e){}</script>
 <link rel="icon" href="../favicon.ico" sizes="any"><link rel="icon" type="image/png" href="../logo.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="stylesheet" href="../estilo.css?v=202612081000">
+<link rel="stylesheet" href="../estilo.css?v=202612081200">
 <style>
 /* indicadores */
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0}
@@ -29,7 +29,7 @@ select{font:inherit;font-size:.86rem;letter-spacing:0;text-transform:none;color:
 select:hover{border-color:var(--axis)}
 .seg{max-width:100%;overflow-x:auto;display:inline-flex;gap:2px;padding:3px;background:var(--raised);border:1px solid var(--line);border-radius:6px}
 .seg button{background:none;color:var(--ink2);border:0;border-radius:4px;padding:5px 14px;font:inherit;font-size:.84rem;letter-spacing:0;text-transform:none;cursor:pointer}
-.seg button:hover{color:var(--ink)}
+.seg button:not([aria-pressed=true]):hover{color:var(--ink)}
 .seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(21,21,21,.12)}
 .grupo{margin:8px 2px 0;color:var(--ink2);font-family:var(--mono);font-size:.7rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 10px;font-size:.78rem;color:var(--ink2)}
@@ -339,6 +339,6 @@ details.nota .note{margin:8px 0 0}
     <footer id="pie"></footer>
   </section>
 </div>
-<script src="app.js?v=202612081100"></script>
+<script src="app.js?v=202612081200"></script>
 </body>
 </html>
