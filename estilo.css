@@ -35,7 +35,6 @@ button{font-family:inherit}
 .menu{display:flex;gap:4px;flex:1;min-width:0}
 .menu svg,.sub-menu svg{width:16px;height:16px;flex:none}
 /* la barra superior lleva su propio color para no perderse entre el resto; sus textos van en claro */
-.barra .equipo strong{color:#fff}.barra .equipo small{color:rgba(255,255,255,.72)}
 .barra .logo{background:none;border:0;box-shadow:none;overflow:visible;width:auto;height:auto;border-radius:0}
 .barra .logo img{height:36px;width:auto;display:block}
 .barra .chip{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.34);color:#fff}
@@ -104,7 +103,8 @@ body{font-variant-numeric:tabular-nums}
 .barra{align-items:stretch;min-height:46px;padding:0 16px!important;gap:14px}
 .barra>*{align-self:center}
 .barra .equipo{gap:12px;flex:none}
-.barra .equipo>div{border-left:1px solid rgba(255,255,255,.28);padding-left:12px}
+.barra .equipo>div{background:#fff;border-radius:4px;padding:3px 12px}
+.barra .equipo>div small,.barra .equipo>div strong{color:#14151a}
 .barra .equipo strong{font-family:var(--serif);font-size:1rem;font-weight:600;letter-spacing:.01em;white-space:nowrap}
 .barra .equipo small{font-size:.68rem}
 .barra .menu,.barra .sub-menu{align-self:stretch;align-items:stretch;display:flex;gap:0;border-left:1px solid rgba(255,255,255,.28);padding:0 0 0 12px;border-bottom:0;flex:none}

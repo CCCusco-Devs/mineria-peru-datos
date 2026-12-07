@@ -86,6 +86,9 @@ function showTip(x, y, head, rows) {
 const hideTip = () => { tip.hidden = true; };
 
 // ---------- tarjeta de gráfico ----------
+const cierraTodasAmp = () => document.querySelectorAll('.card.ampliada .amp').forEach(b => b.click());
+addEventListener('hashchange', cierraTodasAmp);
+document.addEventListener('click', ev => { if (ev.target.closest('#tabs, .menu')) cierraTodasAmp(); });
 function card(parent, { title, sub, nota, descarga, ver, span, alto, fit, scroll }) {
   if (fit === undefined) fit = !!(parent.classList && parent.classList.contains('fit-grid'));
   const box = h('div', { class: 'plot' });
@@ -101,6 +104,16 @@ function card(parent, { title, sub, nota, descarga, ver, span, alto, fit, scroll
     btn.setAttribute('aria-expanded', String(abrir));
     btn.textContent = abrir ? 'Ocultar tabla' : 'Ver tabla';
   };
+  const btnAmp = h('button', { class: 'ghost amp', type: 'button', title: 'Ampliar el gráfico', 'aria-label': 'Ampliar el gráfico' });
+  btnAmp.innerHTML = '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5l-4.5 4.5M2.5 13.5L7 9"/></svg><span>Ampliar</span>';
+  let hueco = null;
+  const cierraAmp = () => { if (!sec.classList.contains('ampliada')) return; sec.classList.remove('ampliada'); document.body.classList.remove('hay-ampliada'); if (hueco) { hueco.remove(); hueco = null; } btnAmp.lastChild.textContent = 'Ampliar'; document.removeEventListener('keydown', tecla); };
+  const tecla = ev => { if (ev.key === 'Escape') cierraAmp(); };
+  btnAmp.onclick = () => {
+    if (sec.classList.contains('ampliada')) return cierraAmp();
+    hueco = h('div', { class: 'hueco-amp', style: `grid-column:${getComputedStyle(sec).gridColumn};grid-row:${getComputedStyle(sec).gridRow};height:${sec.offsetHeight}px` }); sec.before(hueco);
+    sec.classList.add('ampliada'); document.body.classList.add('hay-ampliada'); btnAmp.lastChild.textContent = 'Cerrar'; document.addEventListener('keydown', tecla);
+  };
   const pie = h('details', { class: 'nota' }, h('summary', { text: 'Fuente y notas' }));
   const cuerpoNota = h('p', { class: 'note' });
   if (nota) cuerpoNota.append(nota + ' ');
@@ -108,11 +121,11 @@ function card(parent, { title, sub, nota, descarga, ver, span, alto, fit, scroll
   pie.append(cuerpoNota);
   if (!nota && !descarga) pie.hidden = true;
   const sec = h('section', { class: 'card' + (span ? ' s' + span : '') + (alto ? ' ' + alto : '') + (fit ? ' fit' : '') + (scroll ? ' desplaza' : '') },
-    h('div', { class: 'card-head' }, titleEl, h('div', { class: 'acciones' }, fit ? pie : null, btn)), h('div', { class: 'dentro' }, fit ? h('div', { class: 'meta' }, subEl, legend) : [subEl, legend], box, fit ? null : pie, tabla));
+    h('div', { class: 'card-head' }, titleEl, h('div', { class: 'acciones' }, fit ? pie : null, btnAmp, btn)), h('div', { class: 'dentro' }, fit ? h('div', { class: 'meta' }, subEl, legend) : [subEl, legend], box, fit ? null : pie, tabla));
   if (span) sec.dataset.span = span;
   parent.append(sec);
   const c = {
-    box, fn: null, el: sec, fit,
+    box, fn: null, el: sec, get fit() { return fit || sec.classList.contains('ampliada'); },
     setNota: t => { cuerpoNota.textContent = t; pie.hidden = !t; },
     setTitle: t => { titleEl.textContent = t; },
     setSub: t => { subEl.textContent = t; },
@@ -128,7 +141,7 @@ function card(parent, { title, sub, nota, descarga, ver, span, alto, fit, scroll
     },
   };
   let ancho = 0, alt = 0;
-  new ResizeObserver(() => { const w = box.clientWidth, a = fit ? box.clientHeight : 0; if (w !== ancho || a !== alt) { ancho = w; alt = a; if (c.fn && !box.hidden) c.fn(); } }).observe(box);
+  new ResizeObserver(() => { const w = box.clientWidth, a = c.fit ? box.clientHeight : 0; if (w !== ancho || a !== alt) { ancho = w; alt = a; if (c.fn && !box.hidden) c.fn(); } }).observe(box);
   return c;
 }
 
