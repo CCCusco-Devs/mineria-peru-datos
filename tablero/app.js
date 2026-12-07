@@ -4,11 +4,13 @@ const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'set', 'oct
 const MINUSCULAS = new Set(['de', 'del', 'la', 'las', 'los', 'y', 'el']);
 const RELEASES = 'https://github.com/CCCusco-Devs/mineria-peru-datos/releases/latest';
 const GRIS = '--gray-bar';
-// escala secuencial viridis (perceptualmente uniforme, legible en daltonismo): 0 = morado oscuro, 1 = amarillo
-const VIRIDIS = ['#440154', '#482878', '#3e4a89', '#31688e', '#26828e', '#1f9e89', '#35b779', '#6ece58', '#b5de2b', '#fde725'];
+// escala secuencial viridis invertida (legible en daltonismo): 0 = amarillo claro (poco), 1 = morado oscuro (mucho).
+// En tema oscuro el extremo "mucho" se corta en azul para que no se pierda contra el fondo.
+const VIRIDIS = ['#fde725', '#b5de2b', '#6ece58', '#35b779', '#1f9e89', '#26828e', '#31688e', '#3e4a89', '#482878', '#440154'];
 function rampa(t) {
-  t = Math.max(0, Math.min(1, t)) * (VIRIDIS.length - 1);
-  const i = Math.min(VIRIDIS.length - 2, Math.floor(t)), f = t - i, a = VIRIDIS[i], b = VIRIDIS[i + 1];
+  const oscuro = document.documentElement.dataset.tema === 'oscuro', N = oscuro ? 7 : VIRIDIS.length;
+  t = Math.max(0, Math.min(1, t)) * (N - 1);
+  const i = Math.min(N - 2, Math.floor(t)), f = t - i, a = VIRIDIS[i], b = VIRIDIS[i + 1];
   const ch = k => Math.round(parseInt(a.slice(k, k + 2), 16) * (1 - f) + parseInt(b.slice(k, k + 2), 16) * f);
   return `rgb(${ch(1)},${ch(3)},${ch(5)})`;
 }
@@ -575,7 +577,7 @@ function pHeat(c, D, m) {
   const P = D.produccion, mm = P.minerales[m], anios = Object.keys(mm.top).sort().slice(-12);
   const filas = anios.map(a => ({ etq: a, valores: MES.map((_, j) => { const i = P.fechas.indexOf(`${a}-${String(j + 1).padStart(2, '0')}`); return i < 0 ? null : (mm.valores[i] ?? null); }) }));
   c.setTitle(`Estacionalidad de ${m.toLowerCase()}: mes por mes`);
-  c.setSub('cada fila es un año; más amarillo = mes sobre el promedio de su año · MINEM');
+  c.setSub('cada fila es un año; más oscuro = mes sobre el promedio de su año · MINEM');
   c.setNota('Cada celda se compara con el promedio mensual de su propio año, por eso se ve el patrón de paradas, lluvias o mantenimiento y no el crecimiento de largo plazo. Pasa el cursor para ver el valor.');
   c.render(() => drawHeat(c, { filas, fmt: v => num(v, v < 100 ? 1 : 0), unidad: mm.unidad, aria: `Producción mensual de ${m.toLowerCase()} por año, comparada con el promedio del año` }));
   c.setTable(['Año', ...MES], filas.map(f => [f.etq, ...f.valores.map(v => v == null ? '—' : num(v, 0))]).reverse());
@@ -775,7 +777,7 @@ function vistas(panel, defs) {
     nav.append(h('button', { role: 'tab', type: 'button', 'aria-selected': 'false', title: tit, onclick: () => mostrar(i), text: etq }));
     const g = h('div', { class: 'fit-grid', role: 'tabpanel' }); grids.push(g);
   });
-  panel.append(nav, ...grids);
+  panel.classList.add('con-fit'); panel.append(nav, ...grids);
   let ini = 0; try { ini = Math.min(defs.length - 1, +sessionStorage.getItem('vista-' + panel.id) || 0); } catch (e) {}
   const vt = new URLSearchParams(location.hash.split('?')[1] || '').get('vt'); if (vt != null && +vt >= 0 && +vt < defs.length) ini = +vt;  // enlace directo a una vista: #resumen?vt=2
   mostrar(ini);
@@ -1320,8 +1322,8 @@ const ordenSecciones = [
   const ajustaBarra = () => raiz.style.setProperty('--alto-barra', document.querySelector('.barra').offsetHeight + 'px');
   ajustaBarra(); addEventListener('resize', ajustaBarra);
   // alto que queda para el contenido bajo el contexto fijo: las vistas en cuadrícula lo llenan sin barra de desplazamiento
-  const ajustaUtil = () => { const c = document.querySelector('.cuerpo'), cs = getComputedStyle(c); raiz.style.setProperty('--alto-util', Math.max(420, c.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) + 'px'); };
-  addEventListener('resize', ajustaUtil);
+  const ajustaUtil = () => { const c = document.querySelector('.cuerpo'), cs = getComputedStyle(c); raiz.style.setProperty('--alto-util', Math.max(300, c.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) + 'px'); };
+  addEventListener('resize', ajustaUtil); new ResizeObserver(ajustaUtil).observe(document.querySelector('.cuerpo'));
   document.getElementById('btn-datos').append(icono('descargas'), 'Descargar datos');
   document.getElementById('m-tablero').append(icono('resumen'), 'Tablero');
   document.getElementById('m-descargas').append(icono('descargas'), 'Descargas y notas');
