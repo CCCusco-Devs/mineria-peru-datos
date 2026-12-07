@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#e7e6e3">
 <script>try{document.documentElement.dataset.tema=new URLSearchParams(location.search).get('tema')||localStorage.getItem('tema2')||'claro'}catch(e){}</script>
 <link rel="icon" href="../favicon.ico" sizes="any"><link rel="icon" type="image/png" href="../logo.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="stylesheet" href="../estilo.css?v=202612071207">
+<link rel="stylesheet" href="../estilo.css?v=202612071217">
 <style>
 /* indicadores */
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0}
@@ -214,6 +214,10 @@ details.nota .note{margin:8px 0 0}
 .card.fit details.nota[open] .note{position:absolute;z-index:30;right:8px;top:100%;width:min(440px,92%);background:var(--surface);border:1px solid var(--axis);border-radius:10px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.18);margin:4px 0 0}
 .card.fit .acciones{flex:none}
 .card.fit .plot{min-height:250px}
+.fit-grid{grid-auto-rows:minmax(230px,1fr)}
+.fit-grid.sola-card>.card{grid-column:1/-1}
+@media (min-width:1000px){.fit-grid>.fila2{grid-row:span 2}}
+#ctx .kpis.compacto{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 @media (max-height:559px),(max-width:999px){#ctx .kpis.compacto{display:flex;overflow-x:auto;gap:8px;scrollbar-width:thin}#ctx .tile{flex:0 0 190px}#ctx .tile .pie-t{display:none}#ctx{padding:6px 14px}}
 .card.fit.desplaza .plot{max-height:420px;overflow-y:auto}
 .mapa-wrap.solo{grid-template-columns:minmax(0,1fr)}
@@ -227,15 +231,20 @@ details.nota .note{margin:8px 0 0}
   .filtros-bar{padding:5px 24px;gap:6px 16px}.filtros-bar .field{gap:1px;font-size:.6rem}.filtros-bar select{padding:3px 8px;font-size:.8rem;min-width:130px}.filtros-bar .seg button{padding:3px 12px;font-size:.78rem}.f-reset .ghost{padding:3px 10px}
   #ctx{padding:5px 24px 6px}
   .int-tabs button{padding:3px 12px}
+  .filters.local{flex:none;gap:4px 14px;align-items:flex-end;padding:0}.filters.local .field{font-size:.6rem;gap:1px}.filters.local select{padding:3px 8px;font-size:.8rem;min-width:120px}.filters.local .seg button{padding:3px 12px;font-size:.78rem}
   .card.fit .meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px;flex:none}
   .card.fit .row{padding:2px 6px}
   .card.fit .card-head h3{font-size:.66rem}
   .principal{min-height:0;overflow:hidden}
+  .principal>.sub-menu,.principal>.cab,.principal>#filtros{flex:none}
+  #filtros{position:sticky;top:0}
   .cab{padding:10px 24px 4px}.cab h2{font-size:1.3rem}.cab p{margin-top:0}
   .cuerpo{flex:1;min-height:0;overflow-y:auto;padding:10px 24px 12px}
   footer{padding:6px 24px;font-size:.7rem}
   #paneles>section.con-fit{height:var(--alto-util,600px)}
-  .fit-grid{flex:1;min-height:0;grid-template-rows:minmax(0,6fr) minmax(0,4fr)}
+  .fit-grid{flex:1;min-height:0;overflow-y:auto;grid-auto-rows:minmax(210px,1fr)}
+  .fit-grid.r64{grid-template-rows:minmax(170px,6fr) minmax(150px,4fr)}
+  .fit-grid.r64.una-fila{grid-template-rows:minmax(0,1fr)}
   @media (max-height:860px){.cab{display:none!important}footer{display:none}#ctx .tile .pie-t{display:none}.card.fit .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}}
   .fit-grid.una-fila{grid-template-rows:minmax(0,1fr)}
   .fit-grid.sola{grid-template-columns:minmax(0,1fr)}
@@ -245,7 +254,7 @@ details.nota .note{margin:8px 0 0}
   .card.fit .dentro{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:8px 12px 10px}
   .card.fit .sub{margin:0 0 4px;font-size:.74rem;flex:none}
   .card.fit .legend{margin:0 0 4px;flex:none;font-size:.72rem}
-  .card.fit .plot{flex:1;min-height:0;overflow:hidden}
+  .card.fit .plot{flex:1;min-height:0;overflow:auto}
   .card.fit.desplaza .plot{max-height:none;overflow-y:auto}
   .card.fit details.nota{flex:none;margin-top:4px;padding-top:4px}
   .card.fit .tabla{flex:1;max-height:none;min-height:0;margin-top:4px}
@@ -254,6 +263,11 @@ details.nota .note{margin:8px 0 0}
   .card.fit .dona li{padding:4px 4px;font-size:.76rem}
   .card.fit .mapa-wrap,.card.fit .mapa-col{height:100%;min-height:0;display:flex;flex-direction:column}
   .card.fit .mapa-caja{flex:1;min-height:0;height:100%}
+  .card.fit .mapa-wrap:not(.solo){flex-direction:row;gap:10px}
+  .card.fit .mapa-wrap:not(.solo) .mapa-col{flex:1 1 55%;min-width:0}
+  .card.fit .mapa-wrap:not(.solo) .rank-col{flex:1 1 45%;min-width:0;overflow-y:auto;height:100%}
+  .card.fit .rank-col .sub{display:block}
+  .card.fit .rank-col .row{grid-template-columns:minmax(64px,36%) 1fr;gap:6px}.card.fit .rank-col .bw{gap:6px;min-width:0}.card.fit .rank-col .row .b{max-width:38%!important}
   .card.fit .mapa-peru{flex:1 1 0;min-height:0;max-width:none;max-height:none;height:0;width:100%}
   .card.fit .mapa-ley{flex:none}
 }
@@ -282,6 +296,6 @@ details.nota .note{margin:8px 0 0}
     <footer id="pie"></footer>
   </section>
 </div>
-<script src="app.js?v=202612071207"></script>
+<script src="app.js?v=202612071217"></script>
 </body>
 </html>

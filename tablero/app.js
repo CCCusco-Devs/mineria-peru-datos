@@ -87,6 +87,7 @@ const hideTip = () => { tip.hidden = true; };
 
 // ---------- tarjeta de gráfico ----------
 function card(parent, { title, sub, nota, descarga, ver, span, alto, fit, scroll }) {
+  if (fit === undefined) fit = !!(parent.classList && parent.classList.contains('fit-grid'));
   const box = h('div', { class: 'plot' });
   const legend = h('div', { class: 'legend', hidden: true });
   const tabla = h('div', { class: 'tabla', hidden: true });
@@ -381,9 +382,32 @@ const tablaDep = (v, dec, unidad) => {
   const tot = Object.values(v).reduce((a, x) => a + x, 0);
   return { cols: ['Departamento', unidad, '% del total'], filas: Object.entries(v).sort((a, b) => b[1] - a[1]).map(([d, x]) => [NOMBRE_DEP(d), num(x, dec), (x / tot * 100).toFixed(1) + '%']) };
 };
+// cada "acto" de una sección es una vista (pestaña interna) con su cuadrícula de dos filas que cabe en pantalla
+function mostrarVista(panel, g) {
+  const vs = panel._vs; vs.items.forEach(i => { i.g.hidden = i.g !== g; i.b.setAttribute('aria-selected', String(i.g === g)); });
+  try { sessionStorage.setItem('vista-' + panel.id, vs.items.findIndex(i => i.g === g)); } catch (e) {}
+}
 function acto(panel, n, titulo, lead) {
-  panel.append(h('div', { class: 'acto' }, h('span', { class: 'acto-n', text: n }), h('div', {}, h('h2', { text: titulo }), lead ? h('p', { text: lead }) : null)));
-  const g = h('div', { class: 'bento' }); panel.append(g); return g;
+  if (!panel._vs) { panel._vs = { nav: h('div', { class: 'int-tabs', role: 'tablist', 'aria-label': 'Vistas de la sección' }), items: [] }; panel.classList.add('con-fit'); panel.append(panel._vs.nav); }
+  const g = h('div', { class: 'fit-grid', role: 'tabpanel' }), b = h('button', { role: 'tab', type: 'button', 'aria-selected': 'false', title: lead || '', text: titulo, onclick: () => mostrarVista(panel, g) });
+  panel._vs.nav.append(b); panel._vs.items.push({ b, g }); panel.append(g); return g;
+}
+// al terminar de armar la sección: los indicadores pasan a la franja fija de arriba, se quitan las vistas vacías y se reparte la altura
+function finalizaPanel(panel, viva) {
+  const vs = panel._vs; if (!vs) return;
+  const kps = [...panel.querySelectorAll('.kpis')];
+  if (kps.length && !viva.ctxKpis) { viva.ctxKpis = kps[0]; kps[0].className = 'kpis compacto'; kps[0].remove(); }
+  vs.items = vs.items.filter(i => { if (i.g.children.length) return true; i.g.remove(); i.b.remove(); return false; });
+  vs.items.forEach(i => {
+    const hijos = [...i.g.children], f2 = hijos.some(c => c.classList.contains('fila2'));
+    const filas = f2 ? 2 : Math.ceil(hijos.reduce((q, c) => q + (+((c.className.match(/s(\d+)/) || [])[1]) || 12), 0) / 12);
+    if (filas === 2) i.g.classList.add('r64'); else if (filas === 1) i.g.classList.add('una-fila');
+    if (hijos.length === 1) i.g.classList.add('sola-card');
+  });
+  if (vs.items.length < 2) vs.nav.hidden = true;
+  let ini = 0; try { ini = +sessionStorage.getItem('vista-' + panel.id) || 0; } catch (e) {}
+  const vt = new URLSearchParams(location.hash.split('?')[1] || '').get('vt'); if (vt != null) ini = +vt;
+  mostrarVista(panel, vs.items[Math.min(Math.max(ini, 0), vs.items.length - 1)].g);
 }
 const mediaMovil = (v, n = 12) => v.map((_, i) => {
   if (i < n - 1) return null;
@@ -775,7 +799,7 @@ function vistas(panel, defs) {
   const mostrar = i => { grids.forEach((g, k) => { g.hidden = k !== i; nav.children[k].setAttribute('aria-selected', String(k === i)); }); try { sessionStorage.setItem('vista-' + panel.id, i); } catch (e) {} };
   defs.forEach(([etq, tit], i) => {
     nav.append(h('button', { role: 'tab', type: 'button', 'aria-selected': 'false', title: tit, onclick: () => mostrar(i), text: etq }));
-    const g = h('div', { class: 'fit-grid', role: 'tabpanel' }); grids.push(g);
+    const g = h('div', { class: 'fit-grid' + (i < 2 ? ' r64' : ''), role: 'tabpanel' }); grids.push(g);
   });
   panel.classList.add('con-fit'); panel.append(nav, ...grids);
   let ini = 0; try { ini = Math.min(defs.length - 1, +sessionStorage.getItem('vista-' + panel.id) || 0); } catch (e) {}
@@ -1066,7 +1090,8 @@ function secFiscal(panel, D, ctx) {
   const g2 = acto(panel, '2', 'Dónde y cómo');
   const mapa = tarjetaMapa(g2, { span: 5, alto: 'fila2', vertical: true, nota: 'Transferencias del MEF a gobiernos locales, regionales y nacional por departamento. Clic en un departamento para filtrar. Límites: Natural Earth (dominio público).' });
   const cC = card(g2, { title: '', sub: '', span: 7, descarga: descargaCsv('transferencias_mineras_mef.csv', true) }), cR = card(g2, { title: '', sub: '', span: 7 });
-  const cS = card(panel, { title: '', sub: '', descarga: descargaCsv('recaudacion_sunat_a22.csv', true) });
+  const g3 = acto(panel, '3', 'Recaudación SUNAT', 'Lo que recauda la SUNAT de la minería metálica.');
+  const cS = card(g3, { title: '', sub: '', span: 12, descarga: descargaCsv('recaudacion_sunat_a22.csv', true) });
   const selNivel = selector([['TODOS', 'Todos'], ['GOBIERNO LOCAL', 'Gobiernos locales'], ['GOBIERNO REGIONAL', 'Gobiernos regionales'], ['GOBIERNO NACIONAL', 'Gobierno nacional']], st.nivel, v => { st.nivel = v; ctx.cambiado(); });
   panel.prepend(h('div', { class: 'filters local' }, campo('Nivel de gobierno', selNivel)));
   return {
@@ -1375,7 +1400,7 @@ const ordenSecciones = [
     tabs.append(h('button', { role: 'tab', id: 't-' + id, 'aria-selected': 'false', 'aria-controls': 'p-' + id, onclick: () => { mostrar(id); } }, icono(id), etq));
     const panel = h('section', { id: 'p-' + id, role: 'tabpanel', hidden: true });
     paneles.append(panel);
-    vivas[id] = fn(panel, D, ctx);
+    vivas[id] = fn(panel, D, ctx); finalizaPanel(panel, vivas[id]);
   });
   const ini = ALIAS_HASH[idH] || idH;
   mostrar(ordenSecciones.some(([k]) => k === ini) ? ini : 'resumen');
