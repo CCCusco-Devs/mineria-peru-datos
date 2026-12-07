@@ -523,9 +523,9 @@ function drawHeat(c, o) {
     f.valores.forEach((v, j) => {
       const r = s('rect', { x: ml + cw * j + 1, y: mt + i * ch + 1, width: cw - 2, height: ch - 2, rx: 3, class: v == null ? 'celda-vacia' : 'celda' }, svg);
       if (v == null) return;
-      const t = Math.max(0, Math.min(1, (v / media - 0.6) / 0.8));
+      const t = media > 0 ? Math.max(0, Math.min(1, (v / media - 0.6) / 0.8)) : 0.5;   // año entero en cero (p. ej. un departamento sin producción de ese mineral): sin promedio
       r.style.fill = rampa(t);
-      const ver = (px, py) => showTip(px, py, `${MES[j]} ${f.etq}`, [{ name: o.unidad, value: o.fmt(v) }, { name: 'del promedio mensual del año', value: (v / media * 100).toFixed(0) + '%' }]);
+      const ver = (px, py) => showTip(px, py, `${MES[j]} ${f.etq}`, [{ name: o.unidad, value: o.fmt(v) }, { name: 'del promedio mensual del año', value: media > 0 ? (v / media * 100).toFixed(0) + '%' : '—' }]);
       r.addEventListener('pointermove', ev => ver(ev.clientX, ev.clientY));
       r.addEventListener('pointerleave', hideTip);
     });
@@ -972,13 +972,13 @@ function secProduccion(panel, D, ctx) {
     usa: ['mineral', 'anio', 'dep', 'ventana'], anios: () => aniosProd(D), etqAnio: a => etqAnioParcial(a, ultA, ultM),
     update() {
       const m = G.mineral, a = G.anio, mm = D.produccion.minerales[m], u = mm.unidad, hasta = hastaDe(D, a), P = D.produccion;
-      const tot = prodAnio(D, m, a), top = mm.top[a] || [], sh3 = tot > 0 && top.length >= 3 ? top.slice(0, 3).reduce((q, x) => q + x[1], 0) / tot * 100 : null;
+      const tot = prodAnio(D, m, a), top = mm.top[a] || [], nTop = Math.min(3, top.length), sh3 = tot > 0 && nTop >= 1 ? top.slice(0, nTop).reduce((q, x) => q + x[1], 0) / tot * 100 : null;
       const fa = P.fechas, iM = fa.indexOf(`${a}-${pad2(hasta)}`), iP = fa.indexOf(`${+a - 1}-${pad2(hasta)}`);
       const pd = (D.prod_dep[m] || {})[a] || {}, tp = Object.values(pd).reduce((q, v) => q + v, 0), mayor = Object.entries(pd).sort((x, y) => y[1] - x[1])[0], vd = depClave(pd);
       kp.replaceChildren(tProd(D),
         kpi(iM >= 0 ? `Último mes: ${mesLargo(fa[iM])}` : 'Último mes', iM >= 0 ? `${compact(mm.valores[iM] ?? 0)} ${u}` : 'Sin dato', iP >= 0 ? `frente a ${mesLargo(fa[iP])}` : '', iM >= 0 && iP >= 0 ? mm.valores[iM] : null, mm.valores[iP]),
         G.dep === 'TODOS'
-          ? kpi('Concentración: 3 mayores titulares', sh3 == null ? 'Sin dato' : sh3.toFixed(0) + '%', 'de la producción del año', null, null)
+          ? kpi(nTop >= 3 || nTop === 0 ? 'Concentración: 3 mayores titulares' : `Concentración: ${nTop === 1 ? 'único titular' : nTop + ' titulares'}`, sh3 == null ? 'Sin dato' : sh3.toFixed(0) + '%', 'de la producción del año', null, null)
           : kpi(`Peso de ${nomDep()}`, tp ? (vd / tp * 100).toFixed(1) + '%' : '—', mayor ? `mayor departamento: ${NOMBRE_DEP(mayor[0])}` : '', null, null));
       // medidor: lo producido en el año frente al año anterior completo; la marca indica lo esperado según los meses transcurridos
       const prev = prodAnio(D, m, String(+a - 1)), y1 = prodYtd(D, m, a, hasta), completo = hasta === 12;
@@ -1471,7 +1471,7 @@ const ordenSecciones = [
 
   const tabs = document.getElementById('tabs'), paneles = document.getElementById('paneles'), vivas = {};
   // en pantallas amplias las secciones van en la misma fila que el logo, para ganar altura
-  const mqFit = matchMedia('(min-width:1000px) and (min-height:560px)');
+  const mqFit = matchMedia('(min-width:1180px) and (min-height:560px)');
   const colocaTabs = () => { if (mqFit.matches) document.querySelector('.barra').insertBefore(tabs, document.getElementById('tema')); else document.querySelector('.principal').prepend(tabs); ajustaBarra(); ajustaUtil(); };
   mqFit.addEventListener('change', colocaTabs); colocaTabs();
   let actual = 'resumen';
@@ -1537,6 +1537,7 @@ const ordenSecciones = [
   const ini = ALIAS_HASH[idH] || idH;
   mostrar(ordenSecciones.some(([k]) => k === ini) ? ini : 'resumen');
   if (pq.get('ruc') && /^\d{11}$/.test(pq.get('ruc'))) { mostrar('empresas'); vivas.empresas.abrirRuc(pq.get('ruc')); }   // #empresas?ruc=20100...
+  addEventListener('hashchange', () => location.reload());   // enlace pegado o editado a mano en la barra (el panel mismo usa replaceState y no lo dispara)
   document.getElementById('pie').append(
     'Elaboración propia a partir de fuentes públicas; no es una publicación oficial. Fuentes: MINEM, BCRP, MEF, SUNAT, INGEMMET. Límites departamentales: Natural Earth (dominio público), mapa de referencia. Cada serie con su fecha de corte está en el ', h('a', { href: '../descargas/catalogo.csv', text: 'catálogo' }),
     '. ', h('a', { href: '../', text: 'Volver a las descargas' }), '. Los nombres de personas naturales vienen tal cual de las fuentes públicas; para pedir la corrección o el retiro de un dato, abre una solicitud en ', h('a', { href: 'https://github.com/CCCusco-Devs/mineria-peru-datos/issues', text: 'el repositorio' }), '.');

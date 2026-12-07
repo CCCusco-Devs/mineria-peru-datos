@@ -84,7 +84,7 @@ details.nota p{margin:8px 0 2px;color:var(--ink2);font-size:.84rem}
 .notas-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;align-items:start}
 @media (max-width:900px){.notas-grid{grid-template-columns:minmax(0,1fr)}}
 /* marco idéntico al del tablero en pantallas anchas: la página llena la ventana y cada pestaña reparte el alto entre sus bloques */
-@media (min-width:1000px) and (min-height:560px){
+@media (min-width:1180px) and (min-height:560px){
   body{padding:8px}
   .app{height:calc(100vh - 16px);min-height:0;border-radius:14px}
   .principal{min-height:0;overflow:hidden}
