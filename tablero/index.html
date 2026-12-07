@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#e7e6e3">
 <script>try{document.documentElement.dataset.tema=new URLSearchParams(location.search).get('tema')||localStorage.getItem('tema2')||'claro'}catch(e){}</script>
 <link rel="icon" href="../favicon.ico" sizes="any"><link rel="icon" type="image/png" href="../logo.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="stylesheet" href="../estilo.css?v=202612071217">
+<link rel="stylesheet" href="../estilo.css?v=202612071224">
 <style>
 /* indicadores */
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0}
@@ -225,10 +225,16 @@ details.nota .note{margin:8px 0 0}
 .desplaza-vista{display:flex;flex-direction:column;gap:14px}
 @media (min-width:1000px) and (min-height:560px){
   .app{height:calc(100vh - 40px);min-height:0}
-  .sub-menu{padding:4px 18px}.sub-menu button{padding:4px 12px}
-  .cab{padding:6px 24px 2px!important;flex-wrap:nowrap;align-items:center}.cab>div{display:flex;align-items:baseline;gap:14px;min-width:0}.cab h2{font-size:1.15rem!important;white-space:nowrap}.cab p{margin:0!important;font-size:.78rem}
-  .btn-negro{padding:5px 12px;font-size:.78rem}
-  .filtros-bar{padding:5px 24px;gap:6px 16px}.filtros-bar .field{gap:1px;font-size:.6rem}.filtros-bar select{padding:3px 8px;font-size:.8rem;min-width:130px}.filtros-bar .seg button{padding:3px 12px;font-size:.78rem}.f-reset .ghost{padding:3px 10px}
+  .barra{padding:5px 14px;gap:10px;position:relative;z-index:60}
+  .barra .equipo small{display:none}.barra .logo{width:30px;height:30px}.barra .logo img{width:24px;height:24px}.barra .equipo strong{font-size:.84rem}
+  .barra .sub-menu{flex:1;min-width:0;padding:0;border:0;gap:2px}.barra .sub-menu button{padding:5px 11px;font-size:.82rem}
+  .barra .sub-menu svg{display:none}.barra .sub-menu button{padding:5px 9px!important}
+  .barra .menu{flex:none}.barra .menu a{padding:5px 11px;font-size:.82rem}#m-tablero{display:none}
+  .barra .chip{padding:4px 10px}
+  .cab{display:none!important}
+  .filtros-bar .field{flex-direction:row;align-items:center;gap:6px}
+  .filtros-bar .corte{margin-left:auto;color:var(--ink2);font-size:.72rem;font-family:var(--mono);white-space:nowrap}.f-reset{margin-left:0}
+  .filtros-bar{padding:4px 18px;gap:4px 14px;align-items:center}.filtros-bar .field{gap:6px;font-size:.6rem}.filtros-bar select{padding:3px 8px;font-size:.8rem;min-width:130px}.filtros-bar .seg button{padding:3px 12px;font-size:.78rem}.f-reset .ghost{padding:3px 10px}
   #ctx{padding:5px 24px 6px}
   .int-tabs button{padding:3px 12px}
   .filters.local{flex:none;gap:4px 14px;align-items:flex-end;padding:0}.filters.local .field{font-size:.6rem;gap:1px}.filters.local select{padding:3px 8px;font-size:.8rem;min-width:120px}.filters.local .seg button{padding:3px 12px;font-size:.78rem}
@@ -296,6 +302,6 @@ details.nota .note{margin:8px 0 0}
     <footer id="pie"></footer>
   </section>
 </div>
-<script src="app.js?v=202612071217"></script>
+<script src="app.js?v=202612071224"></script>
 </body>
 </html>

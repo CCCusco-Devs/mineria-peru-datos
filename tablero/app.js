@@ -1302,7 +1302,7 @@ function crearBarra(D, ctx) {
   const opsV = [['3', '3 años'], ['10', '10 años'], ['0', 'Todo']], seg = segmento(opsV, G.ventana, v => { G.ventana = v; ctx.cambiado(); });
   const fM = campo('Mineral', selM), fP = campo('Producto', selP), fA = campo('Año', selA), fD = campo('Departamento', selD), fV = campo('Periodo de las series', seg);
   const reset = h('button', { type: 'button', class: 'ghost', text: 'Restablecer', onclick: () => { G.mineral = 'COBRE'; G.dep = 'TODOS'; G.ventana = '10'; G.producto = productos[0]; G.anio = null; ctx.cambiado(true); } });
-  const el = h('div', { class: 'filtros-bar', role: 'region', 'aria-label': 'Filtros globales' }, fM, fP, fA, fD, fV, h('div', { class: 'f-reset' }, reset));
+  const el = h('div', { class: 'filtros-bar', role: 'region', 'aria-label': 'Filtros globales' }, fM, fP, fA, fD, fV, h('span', { class: 'corte', id: 'corte' }), h('div', { class: 'f-reset' }, reset));
   const uso = (f, si) => { f.hidden = !si; };
   let sec = null;
   const sync = () => { selM.value = G.mineral; selP.value = G.producto || productos[0]; selD.value = G.dep; if (G.anio) selA.value = G.anio; [...seg.children].forEach((b, i) => b.setAttribute('aria-pressed', String(opsV[i][0] === G.ventana))); reset.hidden = false; };
@@ -1340,6 +1340,7 @@ const ordenSecciones = [
   try { GEO = await fetch('peru.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('peru.json ' + r.status); return r.json(); }); }
   catch (e) { GEO = { w: 1, h: 1, deps: {} }; falla(`No se pudo cargar el mapa (${e.message}); el resto funciona.`); }
   document.getElementById('sub').textContent = `Datos al ${D.generado} · MINEM, BCRP, MEF, SUNAT e INGEMMET`;
+  const corteEl = () => document.getElementById('corte'); setTimeout(() => { const c = corteEl(); if (c) { c.textContent = `Datos al ${D.generado}`; c.title = 'MINEM, BCRP, MEF, SUNAT e INGEMMET'; } }, 0);
   const bTema = document.getElementById('tema'), raiz = document.documentElement;
   const pintaTema = () => { bTema.textContent = raiz.dataset.tema === 'claro' ? 'Tema oscuro' : 'Tema claro'; document.querySelector('meta[name=theme-color]').content = raiz.dataset.tema === 'claro' ? '#e7e6e3' : '#0a0a0b'; };
   bTema.onclick = () => { raiz.dataset.tema = raiz.dataset.tema === 'claro' ? 'oscuro' : 'claro'; try { localStorage.setItem('tema2', raiz.dataset.tema); } catch (e) {} pintaTema(); vivas[actual] && vivas[actual].update(); };
@@ -1354,6 +1355,10 @@ const ordenSecciones = [
   document.getElementById('m-descargas').append(icono('descargas'), 'Descargas y notas');
 
   const tabs = document.getElementById('tabs'), paneles = document.getElementById('paneles'), vivas = {};
+  // en pantallas amplias las secciones van en la misma fila que el logo, para ganar altura
+  const mqFit = matchMedia('(min-width:1000px) and (min-height:560px)');
+  const colocaTabs = () => { if (mqFit.matches) document.querySelector('.barra').insertBefore(tabs, document.querySelector('.menu')); else document.querySelector('.principal').prepend(tabs); ajustaBarra(); ajustaUtil(); };
+  mqFit.addEventListener('change', colocaTabs); colocaTabs();
   let actual = 'resumen';
   const guardarHash = () => {
     const p = new URLSearchParams();
