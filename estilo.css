@@ -3,19 +3,19 @@
   --page:#e7e6e3;--surface:#ffffff;--raised:#f4f3f1;--side:#f7f6f4;--ink:#151515;--ink2:#716f6a;--grid:#ebe9e5;--axis:#cfccc5;
   --line:#e4e2dd;--ring:rgba(21,21,21,.07);--hover:rgba(21,21,21,.045);--good:#0e8a4b;--bad:#c8372d;--gray-bar:#c9c6bf;--link:#1757ac;
   --negro:#1b1b1b;--sobre-negro:#ffffff;--sombra:0 1px 2px rgba(21,21,21,.05),0 8px 30px rgba(21,21,21,.06);
-  --s1:#4a3aa8;--s2:#e8601c;--s3:#1f9e89;--s4:#a89000;--s5:#b5367a;--s6:#3a8f2e;
+  --s1:#2b5f99;--s2:#e8601c;--s3:#1f9e89;--s4:#a89000;--s5:#b5367a;--s6:#3a8f2e;
   --rampa:linear-gradient(90deg,#fde725,#b5de2b,#35b779,#1f9e89,#31688e,#482878,#440154);
-  --barra:#15124f;--barra-borde:#0d0b38;--sub:#4a3aa8;--tinte:#e9e6f7;
-  --mono:ui-monospace,"JetBrains Mono","SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  --barra:#2b2e33;--barra-borde:#1c1e21;--sub:#33363b;--tinte:#e3e2de;
+  --mono:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;--num:ui-monospace,"Cascadia Mono",Consolas,monospace;--serif:Georgia,"Iowan Old Style","Times New Roman",serif;--sub-ink:#fff;
 }
 [data-tema=oscuro]{
   color-scheme:dark;
   --page:#0a0a0b;--surface:#1a1a1d;--raised:#121214;--side:#101012;--ink:#f1f1f3;--ink2:#9a9aa3;--grid:#27272c;--axis:#3d3d45;
   --line:#26262b;--ring:rgba(255,255,255,.08);--hover:rgba(255,255,255,.06);--good:#4ade80;--bad:#f87171;--gray-bar:#4a4a55;--link:#8ab8f5;
   --negro:#f1f1f3;--sobre-negro:#111;--sombra:0 1px 0 rgba(255,255,255,.03) inset;
-  --s1:#8176e6;--s2:#e8601c;--s3:#25a692;--s4:#b89500;--s5:#d04a86;--s6:#52a83c;
+  --s1:#6f9bd6;--s2:#e8601c;--s3:#25a692;--s4:#b89500;--s5:#d04a86;--s6:#52a83c;
   --rampa:linear-gradient(90deg,#fde725,#b5de2b,#35b779,#1f9e89,#26828e,#31688e);
-  --barra:#1a1760;--barra-borde:#34308a;--sub:#6a5ee0;--tinte:#1c1a3d;
+  --barra:#2c2e33;--barra-borde:#3d4046;--sub:#e4e5e8;--tinte:#1e1f23;--sub-ink:#14151a;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -33,17 +33,11 @@ button{font-family:inherit}
 .equipo small{display:block;color:var(--ink2);font-size:.7rem;line-height:1.1}
 .equipo strong{display:block;font-size:.92rem;font-weight:650;line-height:1.25;color:var(--ink)}
 .menu{display:flex;gap:4px;flex:1;min-width:0}
-.menu a{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border:1px solid transparent;border-radius:999px;color:var(--ink2);text-decoration:none;font-size:.88rem;white-space:nowrap}
-.menu a:hover{color:var(--ink);background:var(--hover)}
-.menu a[aria-current=page]{color:var(--ink);background:var(--surface);border-color:var(--line);box-shadow:0 1px 2px rgba(21,21,21,.06);font-weight:600}
 .menu svg,.sub-menu svg{width:16px;height:16px;flex:none}
 /* la barra superior lleva su propio color para no perderse entre el resto; sus textos van en claro */
 .barra .equipo strong{color:#fff}.barra .equipo small{color:rgba(255,255,255,.72)}
 .barra .logo{background:none;border:0;box-shadow:none;overflow:visible;width:auto;height:auto;border-radius:0}
 .barra .logo img{height:36px;width:auto;display:block}
-.barra .menu a,.barra .sub-menu button{color:rgba(255,255,255,.82);font-size:.92rem;font-weight:500}
-.barra .menu a:hover,.barra .sub-menu button:hover{color:#fff;background:rgba(255,255,255,.14)}
-.barra .menu a[aria-current=page],.barra .sub-menu button[aria-selected=true]{color:var(--barra);background:#fff;border-color:#fff;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .barra .chip{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.34);color:#fff}
 .barra .chip:hover{background:rgba(255,255,255,.24)}
 .principal{min-width:0;display:flex;flex-direction:column;flex:1}
@@ -84,3 +78,61 @@ footer{margin-top:auto;padding:14px 24px;border-top:1px solid var(--line);color:
 select{font:inherit;font-size:.86rem;letter-spacing:0;text-transform:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:170px;max-width:100%}
 select:hover{border-color:var(--axis)}
 @media (max-width:560px){.menu{overflow-x:auto;scrollbar-width:none}.menu a{padding:6px 10px;font-size:.82rem}.menu svg{display:none}.barra .chip{padding:6px 9px}}
+
+body{font-variant-numeric:tabular-nums}
+
+/* títulos y etiquetas: texto normal, sin mayúsculas forzadas */
+.card h3,.grupo-t,.card.fit .card-head h3{font-family:inherit;font-size:.86rem;font-weight:650;letter-spacing:0;text-transform:none;color:var(--ink)}
+.field,.filtros-bar .field,.tile .l,.grupo,.tabla thead th,details.nota summary,.al-e{font-family:inherit;letter-spacing:0;text-transform:none}
+.field{font-size:.74rem}.tile .l{font-size:.72rem}.tile .v{font-weight:650}
+
+/* radios pequeños: nada de cápsulas */
+.card{border-radius:10px}.card.fit{border-radius:9px}
+.card>.dentro,.card.fit .dentro{border-radius:7px}
+.seg,.seg button,.int-tabs button,.sub-menu button,.tabs button,.tabs .n,.chip-i,.al-e{border-radius:6px}
+.chip,.btn,.btn-negro,.ghost,select{border-radius:6px}
+.tabs .n{border-radius:4px}
+
+/* activos en gris grafito (en oscuro, gris claro) */
+.int-tabs button[aria-selected=true],.seg button[aria-pressed=true],.tabs button[aria-selected=true],.tabs.chicas button[aria-selected=true]{background:var(--sub);color:var(--sub-ink);border-color:var(--sub);box-shadow:none}
+.filtros-bar,#filtros .filtros-bar,.pagbar{background:var(--tinte);border-bottom:2px solid color-mix(in srgb,var(--sub) 30%,var(--line))}
+.filtros-bar select{border-color:color-mix(in srgb,var(--sub) 35%,var(--line))}
+.seg{border-color:color-mix(in srgb,var(--sub) 28%,var(--line))}
+
+/* barra superior única (tablero y descargas): marca | páginas | secciones de la página | tema.
+   Pestañas con subrayado; las secciones se desplazan en horizontal si no caben, nunca se cortan. */
+.barra{align-items:stretch;min-height:46px;padding:0 16px!important;gap:14px}
+.barra>*{align-self:center}
+.barra .equipo{gap:12px;flex:none}
+.barra .equipo>div{border-left:1px solid rgba(255,255,255,.28);padding-left:12px}
+.barra .equipo strong{font-family:var(--serif);font-size:1rem;font-weight:600;letter-spacing:.01em;white-space:nowrap}
+.barra .equipo small{font-size:.68rem}
+.barra .menu,.barra .sub-menu{align-self:stretch;align-items:stretch;display:flex;gap:0;border-left:1px solid rgba(255,255,255,.28);padding:0 0 0 12px;border-bottom:0;flex:none}
+.barra .sub-menu{flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+.barra .sub-menu::-webkit-scrollbar{display:none}
+.barra .menu a,.barra .sub-menu button{display:inline-flex;align-items:center;gap:7px;border-radius:0;background:none;border:0;border-bottom:3px solid transparent;padding:0 11px;margin:0;box-shadow:none;color:rgba(255,255,255,.78);font:inherit;font-size:.88rem;font-weight:500;white-space:nowrap;text-decoration:none;cursor:pointer}
+.barra .menu a:hover,.barra .sub-menu button:hover{background:rgba(255,255,255,.08);color:#fff}
+.barra .menu a[aria-current=page],.barra .sub-menu button[aria-selected=true]{background:none;color:#fff;border-bottom-color:#fff;font-weight:700}
+.barra .sub-menu svg{display:none}
+.barra .chip{border-radius:6px;flex:none;margin-left:auto}
+@media (max-width:1620px){.barra .sub-menu button,.barra .menu a{padding:0 8px;font-size:.84rem}.barra{gap:10px}.barra .equipo small{display:none}.barra .menu a svg{display:none}}
+@media (max-width:1280px){.barra .equipo>div{display:none}.barra .menu,.barra .sub-menu{padding-left:6px}.barra .sub-menu button,.barra .menu a{padding:0 6px;font-size:.8rem}.barra .chip{padding:4px 8px;font-size:.76rem}.barra .logo img{height:26px!important}.barra{gap:6px;padding:0 10px!important}}
+@media (max-width:760px){.barra .menu,.barra .sub-menu{border-left:0;padding-left:0}}
+
+/* barra de filtros / de información bajo la barra superior (tablero y descargas) */
+.filtros-bar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;padding:11px 24px;background:var(--tinte);border-bottom:2px solid color-mix(in srgb,var(--sub) 30%,var(--line));border-top:1px solid var(--line)}
+.filtros-bar .corte{margin-left:auto;color:var(--ink2);font-size:.76rem;white-space:nowrap}
+/* sub-pestañas dentro de una página */
+.int-tabs,.tabs{display:flex;gap:2px;flex:none;overflow-x:auto;scrollbar-width:none;flex-wrap:wrap}
+.int-tabs button,.tabs button{display:inline-flex;align-items:center;gap:7px;background:none;border:1px solid transparent;color:var(--ink);padding:5px 13px;font:inherit;font-size:.84rem;font-weight:500;cursor:pointer;white-space:nowrap}
+.int-tabs button:hover,.tabs button:hover{background:var(--hover)}
+.int-tabs button[aria-selected=true],.tabs button[aria-selected=true]{font-weight:700}
+.tabs .n{font-size:.68rem;color:var(--ink2);background:var(--raised);border:1px solid var(--line);padding:0 6px}
+
+/* secciones en pantallas pequeñas (fuera de la barra superior): fila con subrayado, desplazable */
+.principal>.sub-menu{display:flex;gap:0;overflow-x:auto;scrollbar-width:none;padding:0 8px;background:var(--tinte);border-bottom:1px solid var(--line)}
+.principal>.sub-menu::-webkit-scrollbar{display:none}
+.principal>.sub-menu button{display:inline-flex;align-items:center;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--ink);padding:10px 12px;font:inherit;font-size:.88rem;font-weight:500;white-space:nowrap;cursor:pointer}
+.principal>.sub-menu button svg{display:none}
+.principal>.sub-menu button[aria-selected=true]{border-bottom-color:var(--sub);font-weight:700}
+@media (max-width:560px){.barra{gap:6px;padding:0 8px!important}.barra .logo img{height:22px!important}.barra .menu{flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;padding-left:4px}.barra .menu a{padding:0 6px;font-size:.8rem}.barra .chip{padding:4px 7px;font-size:.72rem}}

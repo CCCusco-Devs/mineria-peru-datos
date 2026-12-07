@@ -3,27 +3,17 @@
 <title>Descargas y notas · Minería del Perú</title>
 <meta name="description" content="Series de producción, inversión, empleo, exportaciones, recaudación, transferencias y catastro minero del Perú en CSV completos.">
 <script>try{document.documentElement.dataset.tema=localStorage.getItem('tema2')||'claro'}catch(e){}</script>
-<link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" href="logo.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="estilo.css?v=202612071547">
+<link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" href="logo.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="estilo.css?v=202612071559">
 <style>
 /* misma lógica que el tablero: una fila fija con pestañas en lugar de un scroll largo */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.pagbar{position:sticky;top:var(--alto-barra,56px);z-index:7;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 18px;background:var(--tinte);border-bottom:2px solid color-mix(in srgb,var(--sub) 38%,var(--line))}
-.pagbar .pie{margin-left:auto;display:flex;align-items:center;gap:12px;color:var(--ink2);font-size:.76rem;font-family:var(--mono)}
-.pagbar .btn-negro{padding:6px 13px;font-size:.8rem;border-radius:9px}
-.tabs{display:flex;gap:4px;flex-wrap:wrap}
-.tabs button{display:inline-flex;align-items:center;gap:7px;background:none;border:1px solid transparent;border-radius:999px;color:var(--ink);padding:6px 15px;font:inherit;font-size:.9rem;font-weight:500;cursor:pointer;white-space:nowrap}
-.tabs button:hover{background:var(--hover)}
-.tabs button[aria-selected=true]{background:var(--sub);color:#fff;border-color:var(--sub);font-weight:700;box-shadow:0 2px 6px rgba(74,58,168,.35)}
 .tabs.chicas{margin:2px 0 4px}
-.tabs.chicas button{font-size:.82rem;padding:4px 12px;color:var(--ink2)}
-.tabs.chicas button[aria-selected=true]{color:#fff}
-.tabs .n{font:600 .68rem var(--mono);color:var(--ink2);background:var(--raised);border:1px solid var(--line);border-radius:999px;padding:0 7px}
 .panel{display:flex;flex-direction:column;gap:12px}
 .panel[hidden],.grupo[hidden]{display:none}
 .arch .nombre{color:var(--s1)}[data-tema=oscuro] .arch .nombre{color:var(--ink)}
 .grupo-t{margin:4px 2px 8px;font-size:.95rem}
 .cuerpo{padding-top:12px}
-@media (max-width:760px){.pagbar{padding:8px 12px}.pagbar .pie span{display:none}}
+@media (max-width:760px){.pagbar{padding:8px 12px}}
 .cob{width:100%;height:auto;display:block}.cob-g{stroke:var(--grid);stroke-width:1}.cob-t,.cob-r{font:11px var(--mono);fill:var(--ink2)}.cob-n{font:12px system-ui,sans-serif;fill:var(--ink)}.cob-c{fill:var(--s1)}.cob-c:hover{fill:var(--s2)}
 .lead{margin:0 0 10px;color:var(--ink2)}
 .aviso{margin:0;padding:11px 14px;background:var(--raised);border:1px solid var(--line);border-radius:12px;font-size:.84rem;color:var(--ink2)}
@@ -68,12 +58,9 @@ details.nota p{margin:8px 0 2px;color:var(--ink2);font-size:.84rem}
 @media (min-width:1000px) and (min-height:560px){
   body{padding:8px}
   .app{height:calc(100vh - 16px);min-height:0;border-radius:14px}
-  .barra{padding:5px 14px;gap:10px;position:relative;z-index:60;border-radius:14px 14px 0 0}
-  .barra .equipo small{display:none}.barra .logo img{height:32px;width:auto}.barra .equipo strong{font-size:.84rem}
-  .barra .chip{padding:4px 10px}
   .principal{min-height:0;overflow:hidden}
-  .pagbar{position:relative;top:0;flex:none;padding:4px 14px;gap:4px 14px}
-  .tabs button{padding:3px 14px}.tabs.chicas button{padding:2px 11px}
+  .pagbar{flex:none;padding:4px 14px;gap:4px 14px;align-items:center}
+  .tabs button{padding:3px 12px}
   .cuerpo{flex:1;min-height:0;overflow:hidden;padding:8px 10px;display:flex;flex-direction:column}
   .panel{flex:1;min-height:0;gap:8px;overflow:hidden}
   .panel>.sub,.panel>.tabs{flex:none}
@@ -104,26 +91,24 @@ details.nota p{margin:8px 0 2px;color:var(--ink2);font-size:.84rem}
   .panel[data-p=notas]{overflow-y:auto}
   footer{display:none}
 }
-.btn.neg,.btn-negro{background:var(--barra);color:#fff;border-color:var(--barra)}
+.btn.neg,.btn-negro{background:var(--negro);color:var(--sobre-negro);border-color:var(--negro)}
 .btn.neg:hover,.btn-negro:hover{opacity:.9}
 </style></head><body>
 <div class="app">
 <header class="barra">
 <a class="equipo" href="./"><span class="logo" aria-hidden="true"><img src="logo-cee.png" alt="" width="131" height="36"></span><div><small>Estadísticas públicas</small><strong>Minería del Perú</strong></div></a>
 <nav class="menu" aria-label="Páginas"><a href="tablero/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Tablero</a><a href="./" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Descargas y notas</a></nav>
-<button class="chip" id="tema" type="button" aria-label="Cambiar entre tema claro y oscuro">Tema</button>
-</header>
-<section class="principal">
-<h2 class="sr">Descargas y notas</h2>
-<div class="pagbar">
-<div class="tabs" role="tablist" aria-label="Secciones de la página" id="pestanas">
+<nav class="sub-menu" role="tablist" aria-label="Secciones de la página" id="pestanas">
 <button type="button" role="tab" data-p="descarga" aria-selected="true">Descarga a medida</button>
 <button type="button" role="tab" data-p="series" aria-selected="false">Series listas</button>
 <button type="button" role="tab" data-p="temas" aria-selected="false">Archivos por tema</button>
 <button type="button" role="tab" data-p="notas" aria-selected="false">Notas y citas</button>
-</div>
-<div class="pie"><span>CSV completos · actualizado el 2026-12-07</span><a class="btn-negro" href="tablero/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Abrir el tablero</a></div>
-</div>
+</nav>
+<button class="chip" id="tema" type="button" aria-label="Cambiar entre tema claro y oscuro">Tema</button>
+</header>
+<section class="principal">
+<h2 class="sr">Descargas y notas</h2>
+<div class="filtros-bar pagbar"><span class="corte">CSV completos · actualizado el 2026-12-07</span></div>
 <div class="cuerpo">
 <section class="panel" data-p="descarga" role="tabpanel">
 <p class="aviso">Recopilación de elaboración propia a partir de fuentes públicas (MINEM, BCRP, MEF, SUNAT, INGEMMET). No es una publicación oficial. Cita siempre la fuente indicada en cada archivo.</p>
@@ -225,5 +210,5 @@ g.forEach(function(b){b.onclick=function(){g.forEach(function(x){x.setAttribute(
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-filtrar]'))ir('descarga',true)},true);
 ir(location.hash.slice(1),true);
 })()</script>
-<script src="descargar.js?v=202612071547"></script>
+<script src="descargar.js?v=202612071559"></script>
 </body></html>

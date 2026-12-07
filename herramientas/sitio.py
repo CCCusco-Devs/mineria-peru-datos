@@ -36,23 +36,13 @@ NOTAS = [
 CSS = """
 /* misma lógica que el tablero: una fila fija con pestañas en lugar de un scroll largo */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.pagbar{position:sticky;top:var(--alto-barra,56px);z-index:7;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 18px;background:var(--tinte);border-bottom:2px solid color-mix(in srgb,var(--sub) 38%,var(--line))}
-.pagbar .pie{margin-left:auto;display:flex;align-items:center;gap:12px;color:var(--ink2);font-size:.76rem;font-family:var(--mono)}
-.pagbar .btn-negro{padding:6px 13px;font-size:.8rem;border-radius:9px}
-.tabs{display:flex;gap:4px;flex-wrap:wrap}
-.tabs button{display:inline-flex;align-items:center;gap:7px;background:none;border:1px solid transparent;border-radius:999px;color:var(--ink);padding:6px 15px;font:inherit;font-size:.9rem;font-weight:500;cursor:pointer;white-space:nowrap}
-.tabs button:hover{background:var(--hover)}
-.tabs button[aria-selected=true]{background:var(--sub);color:#fff;border-color:var(--sub);font-weight:700;box-shadow:0 2px 6px rgba(74,58,168,.35)}
 .tabs.chicas{margin:2px 0 4px}
-.tabs.chicas button{font-size:.82rem;padding:4px 12px;color:var(--ink2)}
-.tabs.chicas button[aria-selected=true]{color:#fff}
-.tabs .n{font:600 .68rem var(--mono);color:var(--ink2);background:var(--raised);border:1px solid var(--line);border-radius:999px;padding:0 7px}
 .panel{display:flex;flex-direction:column;gap:12px}
 .panel[hidden],.grupo[hidden]{display:none}
 .arch .nombre{color:var(--s1)}[data-tema=oscuro] .arch .nombre{color:var(--ink)}
 .grupo-t{margin:4px 2px 8px;font-size:.95rem}
 .cuerpo{padding-top:12px}
-@media (max-width:760px){.pagbar{padding:8px 12px}.pagbar .pie span{display:none}}
+@media (max-width:760px){.pagbar{padding:8px 12px}}
 .cob{width:100%;height:auto;display:block}.cob-g{stroke:var(--grid);stroke-width:1}.cob-t,.cob-r{font:11px var(--mono);fill:var(--ink2)}.cob-n{font:12px system-ui,sans-serif;fill:var(--ink)}.cob-c{fill:var(--s1)}.cob-c:hover{fill:var(--s2)}
 .lead{margin:0 0 10px;color:var(--ink2)}
 .aviso{margin:0;padding:11px 14px;background:var(--raised);border:1px solid var(--line);border-radius:12px;font-size:.84rem;color:var(--ink2)}
@@ -97,12 +87,9 @@ details.nota p{margin:8px 0 2px;color:var(--ink2);font-size:.84rem}
 @media (min-width:1000px) and (min-height:560px){
   body{padding:8px}
   .app{height:calc(100vh - 16px);min-height:0;border-radius:14px}
-  .barra{padding:5px 14px;gap:10px;position:relative;z-index:60;border-radius:14px 14px 0 0}
-  .barra .equipo small{display:none}.barra .logo img{height:32px;width:auto}.barra .equipo strong{font-size:.84rem}
-  .barra .chip{padding:4px 10px}
   .principal{min-height:0;overflow:hidden}
-  .pagbar{position:relative;top:0;flex:none;padding:4px 14px;gap:4px 14px}
-  .tabs button{padding:3px 14px}.tabs.chicas button{padding:2px 11px}
+  .pagbar{flex:none;padding:4px 14px;gap:4px 14px;align-items:center}
+  .tabs button{padding:3px 12px}
   .cuerpo{flex:1;min-height:0;overflow:hidden;padding:8px 10px;display:flex;flex-direction:column}
   .panel{flex:1;min-height:0;gap:8px;overflow:hidden}
   .panel>.sub,.panel>.tabs{flex:none}
@@ -133,7 +120,7 @@ details.nota p{margin:8px 0 2px;color:var(--ink2);font-size:.84rem}
   .panel[data-p=notas]{overflow-y:auto}
   footer{display:none}
 }
-.btn.neg,.btn-negro{background:var(--barra);color:#fff;border-color:var(--barra)}
+.btn.neg,.btn-negro{background:var(--negro);color:var(--sobre-negro);border-color:var(--negro)}
 .btn.neg:hover,.btn-negro:hover{opacity:.9}
 """
 
@@ -277,19 +264,17 @@ def main():
 <header class="barra">
 <a class="equipo" href="./"><span class="logo" aria-hidden="true">{LOGO}</span><div><small>Estadísticas públicas</small><strong>Minería del Perú</strong></div></a>
 <nav class="menu" aria-label="Páginas"><a href="tablero/">{ICONO_TABLERO}Tablero</a><a href="./" aria-current="page">{ICONO_DESCARGA}Descargas y notas</a></nav>
-<button class="chip" id="tema" type="button" aria-label="Cambiar entre tema claro y oscuro">Tema</button>
-</header>
-<section class="principal">
-<h2 class="sr">Descargas y notas</h2>
-<div class="pagbar">
-<div class="tabs" role="tablist" aria-label="Secciones de la página" id="pestanas">
+<nav class="sub-menu" role="tablist" aria-label="Secciones de la página" id="pestanas">
 <button type="button" role="tab" data-p="descarga" aria-selected="true">Descarga a medida</button>
 <button type="button" role="tab" data-p="series" aria-selected="false">Series listas</button>
 <button type="button" role="tab" data-p="temas" aria-selected="false">Archivos por tema</button>
 <button type="button" role="tab" data-p="notas" aria-selected="false">Notas y citas</button>
-</div>
-<div class="pie"><span>CSV completos · actualizado el {date.today().isoformat()}</span><a class="btn-negro" href="tablero/">{ICONO_TABLERO}Abrir el tablero</a></div>
-</div>
+</nav>
+<button class="chip" id="tema" type="button" aria-label="Cambiar entre tema claro y oscuro">Tema</button>
+</header>
+<section class="principal">
+<h2 class="sr">Descargas y notas</h2>
+<div class="filtros-bar pagbar"><span class="corte">CSV completos · actualizado el {date.today().isoformat()}</span></div>
 <div class="cuerpo">
 <section class="panel" data-p="descarga" role="tabpanel">
 <p class="aviso">Recopilación de elaboración propia a partir de fuentes públicas (MINEM, BCRP, MEF, SUNAT, INGEMMET). No es una publicación oficial. Cita siempre la fuente indicada en cada archivo.</p>
