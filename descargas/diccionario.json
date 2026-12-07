@@ -2406,9 +2406,9 @@
    "archivo_csv": "accidentes_mortales_mineria.csv",
    "descripcion": "Accidentes mortales en el sector minero por mes, desde enero de 2000 hasta agosto de 2025 (BEM).",
    "una_fila_es": "una fila por año y mes",
-   "filas": 308,
+   "filas": 312,
    "advertencias": [
-    "Corte único (BEM de agosto de 2025). La hoja se titula 'Accidentes mortales en el sector minero', pero los picos de junio de 2021 (28), agosto de 2021 (19) y mayo de 2023 (27) sugerían que cuenta víctimas mortales y no eventos; se confirmó: el Anuario Minero 2025 publica estas mismas cifras (116 meses, 2016 a agosto de 2025, sin diferencias) con el título 'cantidad de víctimas mortales en minería'. Léelo como víctimas, no como eventos. El Anuario 2025 trae además septiembre a diciembre de 2025 (1, 2, 7 y 4), que esta tabla aún no tiene.",
+    "Hasta agosto de 2025 viene del BEM de agosto de 2025; septiembre a diciembre de 2025 vienen del Anuario Minero 2025 (hoja 'Fatales', cargar_anuario_anexos.py; se comprobó que los demás meses coinciden). La hoja se titula 'Accidentes mortales en el sector minero', pero los picos de junio de 2021 (28), agosto de 2021 (19) y mayo de 2023 (27) sugerían que cuenta víctimas mortales y no eventos; se confirmó: el Anuario Minero 2025 publica estas mismas cifras (116 meses, 2016 a agosto de 2025, sin diferencias) con el título 'cantidad de víctimas mortales en minería'. Léelo como víctimas, no como eventos. El Anuario 2025 trae además septiembre a diciembre de 2025 (1, 2, 7 y 4), que esta tabla aún no tiene.",
     "No distingue empresa, unidad ni causa. Los meses de setiembre a diciembre de 2025 no existen todavía y no tienen fila.",
     "Fuente original: Dirección General de Minería, MINEM."
    ],
@@ -2463,7 +2463,7 @@
     },
     {
      "nombre": "fila_excel",
-     "descripcion": "Fila de la hoja 10 del Excel original.",
+     "descripcion": "Fila de la hoja 10 del Excel del BEM (hasta ago-2025) o de la hoja 'Fatales' del Anuario 2025 (sep-dic 2025); la carga_id dice cuál.",
      "unidad": null,
      "valores": null
     },
@@ -3457,6 +3457,215 @@
       19,
       20
      ]
+    },
+    {
+     "nombre": "fecha_corte",
+     "descripcion": "Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_descarga",
+     "descripcion": "Fecha en que se bajó el archivo original (AAAA-MM-DD).",
+     "unidad": null,
+     "valores": null
+    }
+   ]
+  },
+  "reserva_nacional_dac": {
+   "archivo_csv": "reservas_metalicas_dac_nacional.csv",
+   "descripcion": "Reservas metálicas probadas y probables del Perú por producto y año (2015 a 2024), según la Declaración Anual Consolidada (DAC) que presentan las empresas mineras, publicadas en el Anuario Minero 2025.",
+   "una_fila_es": "una fila por producto y año",
+   "filas": 80,
+   "advertencias": [
+    "Son reservas declaradas por las empresas (probadas + probables), no recursos ni producción. Cambian por nuevos hallazgos, por el precio con que se calculan y por cómo declara cada empresa: no leas una variación como hallazgo o agotamiento sin verlo.",
+    "El año 2024 es preliminar (el Anuario lo marca). Cada Anuario puede corregir los años anteriores; esta tabla usa solo el Anuario 2025.",
+    "La unidad depende del producto (miles de TMF en cobre, zinc, plomo, hierro, estaño y molibdeno; TMF en oro y plata): mira la columna unidad. No es comparable con las reservas mundiales del USGS (otra definición y otro año de corte)."
+   ],
+   "columnas": [
+    {
+     "nombre": "anio",
+     "descripcion": "Año de la declaración (DAC de ese año).",
+     "unidad": null,
+     "valores": [
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+     ]
+    },
+    {
+     "nombre": "producto",
+     "descripcion": "Producto minero.",
+     "unidad": null,
+     "valores": [
+      "COBRE",
+      "ESTAÑO",
+      "HIERRO",
+      "MOLIBDENO",
+      "ORO",
+      "PLATA",
+      "PLOMO",
+      "ZINC"
+     ]
+    },
+    {
+     "nombre": "unidad",
+     "descripcion": "MILES DE TMF o TMF según el producto.",
+     "unidad": null,
+     "valores": [
+      "MILES DE TMF",
+      "TMF"
+     ]
+    },
+    {
+     "nombre": "valor",
+     "descripcion": "Reservas probadas y probables.",
+     "unidad": "según columna unidad",
+     "valores": null
+    },
+    {
+     "nombre": "preliminar",
+     "descripcion": "1 si el Anuario marca el dato como preliminar (2024).",
+     "unidad": null,
+     "valores": [
+      0,
+      1
+     ]
+    },
+    {
+     "nombre": "fila_excel",
+     "descripcion": "Fila de la hoja 'Reservas' del Excel de anexos del Anuario 2025.",
+     "unidad": null,
+     "valores": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ]
+    },
+    {
+     "nombre": "fecha_corte",
+     "descripcion": "Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_descarga",
+     "descripcion": "Fecha en que se bajó el archivo original (AAAA-MM-DD).",
+     "unidad": null,
+     "valores": null
+    }
+   ]
+  },
+  "reserva_departamento_dac": {
+   "archivo_csv": "reservas_metalicas_dac_departamento_2024.csv",
+   "descripcion": "Reservas metálicas probadas y probables del Perú por departamento en 2024, según la DAC, publicadas en el Anuario Minero 2025.",
+   "una_fila_es": "una fila por producto y departamento",
+   "filas": 92,
+   "advertencias": [
+    "Corte único: DAC 2024 (preliminar). Probables + probadas dan el total en cada fila y los departamentos suman el total del producto, y este coincide con la tabla reserva_nacional_dac (comprobado al cargar).",
+    "Los valores son los que publica MINEM: por ejemplo, 98% de las reservas de oro quedan asignadas a Puno. No se corrigió ni se contrastó con otra fuente (SIN CONFIRMAR).",
+    "No incluye la fila TOTAL ni la participación recalculada: participacion viene de la hoja (fracción de 0 a 1)."
+   ],
+   "columnas": [
+    {
+     "nombre": "anio",
+     "descripcion": "Año de la DAC (2024).",
+     "unidad": null,
+     "valores": [
+      2024
+     ]
+    },
+    {
+     "nombre": "producto",
+     "descripcion": "Producto minero.",
+     "unidad": null,
+     "valores": [
+      "COBRE",
+      "ESTAÑO",
+      "HIERRO",
+      "MOLIBDENO",
+      "ORO",
+      "PLATA",
+      "PLOMO",
+      "ZINC"
+     ]
+    },
+    {
+     "nombre": "unidad",
+     "descripcion": "Unidad del producto (miles de TMF o TMF).",
+     "unidad": null,
+     "valores": [
+      "MILES DE TMF",
+      "TMF"
+     ]
+    },
+    {
+     "nombre": "departamento",
+     "descripcion": "Departamento tal como lo escribe el Anuario.",
+     "unidad": null,
+     "valores": [
+      "APURÍMAC",
+      "AREQUIPA",
+      "AYACUCHO",
+      "CAJAMARCA",
+      "CUSCO",
+      "HUANCAVELICA",
+      "HUÁNUCO",
+      "ICA",
+      "JUNÍN",
+      "LA LIBERTAD",
+      "LAMBAYEQUE",
+      "LIMA",
+      "MADRE DE DIOS",
+      "MOQUEGUA",
+      "PASCO",
+      "PIURA",
+      "PUNO",
+      "TACNA",
+      "ÁNCASH"
+     ]
+    },
+    {
+     "nombre": "probables",
+     "descripcion": "Reservas probables.",
+     "unidad": "según columna unidad",
+     "valores": null
+    },
+    {
+     "nombre": "probadas",
+     "descripcion": "Reservas probadas.",
+     "unidad": "según columna unidad",
+     "valores": null
+    },
+    {
+     "nombre": "total",
+     "descripcion": "Probables + probadas.",
+     "unidad": "según columna unidad",
+     "valores": null
+    },
+    {
+     "nombre": "participacion",
+     "descripcion": "Parte del departamento en el total del producto (0 a 1).",
+     "unidad": "fracción",
+     "valores": null
+    },
+    {
+     "nombre": "fila_excel",
+     "descripcion": "Fila de la hoja 'Reservas nacionales' del Excel de anexos.",
+     "unidad": null,
+     "valores": null
     },
     {
      "nombre": "fecha_corte",

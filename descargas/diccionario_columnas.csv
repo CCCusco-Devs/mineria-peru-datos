@@ -200,7 +200,7 @@ bem_empleo_departamento_genero.csv,bem_empleo_departamento,fecha_descarga,Fecha 
 accidentes_mortales_mineria.csv,accidente_mortal,anio,Año.,,
 accidentes_mortales_mineria.csv,accidente_mortal,mes,Mes (1 a 12).,,1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
 accidentes_mortales_mineria.csv,accidente_mortal,accidentes,Cifra de accidentes mortales del mes tal como la publica el MINEM (son víctimas mortales; ver advertencias).,según la fuente,0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 13 | 14 | 18 | 19 | 27 | 28
-accidentes_mortales_mineria.csv,accidente_mortal,fila_excel,Fila de la hoja 10 del Excel original.,,
+accidentes_mortales_mineria.csv,accidente_mortal,fila_excel,Fila de la hoja 10 del Excel del BEM (hasta ago-2025) o de la hoja 'Fatales' del Anuario 2025 (sep-dic 2025); la carga_id dice cuál.,,
 accidentes_mortales_mineria.csv,accidente_mortal,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
 accidentes_mortales_mineria.csv,accidente_mortal,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
 cartera_proyectos_inversion.csv,cartera_proyecto_inversion,proyecto,Nombre del proyecto.,,
@@ -289,6 +289,25 @@ desarrollo_sostenible_region_2023.csv,anuario_desarrollo_sostenible_region,activ
 desarrollo_sostenible_region_2023.csv,anuario_desarrollo_sostenible_region,linea_fuente,Línea del archivo de lectura manual datos/generados/desarrollo_sostenible_region_leido.txt.,,2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20
 desarrollo_sostenible_region_2023.csv,anuario_desarrollo_sostenible_region,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
 desarrollo_sostenible_region_2023.csv,anuario_desarrollo_sostenible_region,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
+reservas_metalicas_dac_nacional.csv,reserva_nacional_dac,anio,Año de la declaración (DAC de ese año).,,2015 | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024
+reservas_metalicas_dac_nacional.csv,reserva_nacional_dac,producto,Producto minero.,,COBRE | ESTAÑO | HIERRO | MOLIBDENO | ORO | PLATA | PLOMO | ZINC
+reservas_metalicas_dac_nacional.csv,reserva_nacional_dac,unidad,MILES DE TMF o TMF según el producto.,,MILES DE TMF | TMF
+reservas_metalicas_dac_nacional.csv,reserva_nacional_dac,valor,Reservas probadas y probables.,según columna unidad,
+reservas_metalicas_dac_nacional.csv,reserva_nacional_dac,preliminar,1 si el Anuario marca el dato como preliminar (2024).,,0 | 1
+reservas_metalicas_dac_nacional.csv,reserva_nacional_dac,fila_excel,Fila de la hoja 'Reservas' del Excel de anexos del Anuario 2025.,,5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
+reservas_metalicas_dac_nacional.csv,reserva_nacional_dac,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
+reservas_metalicas_dac_nacional.csv,reserva_nacional_dac,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
+reservas_metalicas_dac_departamento_2024.csv,reserva_departamento_dac,anio,Año de la DAC (2024).,,2024
+reservas_metalicas_dac_departamento_2024.csv,reserva_departamento_dac,producto,Producto minero.,,COBRE | ESTAÑO | HIERRO | MOLIBDENO | ORO | PLATA | PLOMO | ZINC
+reservas_metalicas_dac_departamento_2024.csv,reserva_departamento_dac,unidad,Unidad del producto (miles de TMF o TMF).,,MILES DE TMF | TMF
+reservas_metalicas_dac_departamento_2024.csv,reserva_departamento_dac,departamento,Departamento tal como lo escribe el Anuario.,,APURÍMAC | AREQUIPA | AYACUCHO | CAJAMARCA | CUSCO | HUANCAVELICA | HUÁNUCO | ICA | JUNÍN | LA LIBERTAD | LAMBAYEQUE | LIMA | MADRE DE DIOS | MOQUEGUA | PASCO | PIURA | PUNO | TACNA | ÁNCASH
+reservas_metalicas_dac_departamento_2024.csv,reserva_departamento_dac,probables,Reservas probables.,según columna unidad,
+reservas_metalicas_dac_departamento_2024.csv,reserva_departamento_dac,probadas,Reservas probadas.,según columna unidad,
+reservas_metalicas_dac_departamento_2024.csv,reserva_departamento_dac,total,Probables + probadas.,según columna unidad,
+reservas_metalicas_dac_departamento_2024.csv,reserva_departamento_dac,participacion,Parte del departamento en el total del producto (0 a 1).,fracción,
+reservas_metalicas_dac_departamento_2024.csv,reserva_departamento_dac,fila_excel,Fila de la hoja 'Reservas nacionales' del Excel de anexos.,,
+reservas_metalicas_dac_departamento_2024.csv,reserva_departamento_dac,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
+reservas_metalicas_dac_departamento_2024.csv,reserva_departamento_dac,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
 certificaciones_ambientales_mineria_senace.csv,senace_certificacion_minera,expediente,Número de expediente del SENACE.,,
 certificaciones_ambientales_mineria_senace.csv,senace_certificacion_minera,departamento,Departamento.,,AMAZONAS | ANCASH | APURIMAC | AREQUIPA | AYACUCHO | CAJAMARCA | CALLAO | CUSCO | HUANCAVELICA | HUANUCO | ICA | JUNIN | LA LIBERTAD | LAMBAYEQUE | LIMA | LORETO | MADRE DE DIOS | MARCONA | MOQUEGUA | PASCO | PIURA | PUNO | TACNA | Tapairihua
 certificaciones_ambientales_mineria_senace.csv,senace_certificacion_minera,provincia,Provincia.,,
