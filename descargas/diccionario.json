@@ -1701,7 +1701,7 @@
    "archivo_csv": "fuentes_y_cortes.csv",
    "descripcion": "Registro de cada archivo original usado.",
    "una_fila_es": "una fila por archivo original",
-   "filas": 104,
+   "filas": 105,
    "advertencias": [
     "La huella sha256 permite comprobar que el original no cambió."
    ],
@@ -1786,6 +1786,7 @@
       "edición 2022 del Anuario; el destino viene de PROMPERÚ - Infotrade o del SIICEX según el año",
       "edición 2023 del Anuario; el destino viene de PROMPERÚ - Infotrade o del SIICEX según el año",
       "edición 2024 del Anuario; el destino viene de PROMPERÚ - Infotrade o del SIICEX según el año",
+      "edición 2025 del Anuario; el destino viene de PROMPERÚ - Infotrade o del SIICEX según el año",
       "fecha de publicación del archivo (Last-Modified)",
       "fecha del .txt dentro del ZIP",
       "nota al pie del Excel",
@@ -2407,7 +2408,7 @@
    "una_fila_es": "una fila por año y mes",
    "filas": 308,
    "advertencias": [
-    "Corte único (BEM de agosto de 2025). La hoja se titula 'Accidentes mortales en el sector minero', pero los picos de junio de 2021 (28), agosto de 2021 (19) y mayo de 2023 (27) sugieren que cuenta víctimas mortales y no eventos (SIN CONFIRMAR con MINEM): no lo leas como número de accidentes sin confirmarlo.",
+    "Corte único (BEM de agosto de 2025). La hoja se titula 'Accidentes mortales en el sector minero', pero los picos de junio de 2021 (28), agosto de 2021 (19) y mayo de 2023 (27) sugerían que cuenta víctimas mortales y no eventos; se confirmó: el Anuario Minero 2025 publica estas mismas cifras (116 meses, 2016 a agosto de 2025, sin diferencias) con el título 'cantidad de víctimas mortales en minería'. Léelo como víctimas, no como eventos. El Anuario 2025 trae además septiembre a diciembre de 2025 (1, 2, 7 y 4), que esta tabla aún no tiene.",
     "No distingue empresa, unidad ni causa. Los meses de setiembre a diciembre de 2025 no existen todavía y no tienen fila.",
     "Fuente original: Dirección General de Minería, MINEM."
    ],
@@ -2439,7 +2440,7 @@
     },
     {
      "nombre": "accidentes",
-     "descripcion": "Cifra de accidentes mortales del mes tal como la publica el MINEM (puede contar víctimas; ver advertencias).",
+     "descripcion": "Cifra de accidentes mortales del mes tal como la publica el MINEM (son víctimas mortales; ver advertencias).",
      "unidad": "según la fuente",
      "valores": [
       0,
@@ -3046,13 +3047,13 @@
   },
   "anuario_destino_exportacion": {
    "archivo_csv": "destino_exportaciones_anuarios.csv",
-   "descripcion": "Destino de las exportaciones mineras del Perú por país, por mineral y por año (2018 a 2024), de las tablas 'Destino de las exportaciones nacionales' de los Anuarios Mineros: cobre, oro, zinc, plata, plomo, hierro, estaño y molibdeno.",
+   "descripcion": "Destino de las exportaciones mineras del Perú por país, por mineral y por año (2018 a 2025), de las tablas 'Destino de las exportaciones nacionales' de los Anuarios Mineros: cobre, oro, zinc, plata, plomo, hierro, estaño y molibdeno.",
    "una_fila_es": "una fila por año, mineral y país (más las filas OTROS y TOTAL de cada tabla)",
-   "filas": 536,
+   "filas": 623,
    "advertencias": [
-    "Se leyeron a mano de la imagen de cada tabla del PDF de los Anuarios 2018 a 2024 (56 tablas) y cada una se comprobó: los porcentajes suman 100% (+-0.6 por redondeo) y los valores suman el total. No hay otra fuente para contrastar el detalle por país.",
+    "Los años 2018 a 2024 se leyeron a mano de la imagen de cada tabla del PDF de los Anuarios (56 tablas); el 2025 se lee directo del Excel de anexos del Anuario 2025 (8 tablas). Cada tabla se comprobó: los porcentajes suman 100% (+-0.6 por redondeo) y los valores suman el total. No hay otra fuente para contrastar el detalle por país.",
     "Fuente original: SIICEX en el Anuario 2018 al 2020 y PROMPERÚ-Infotrade desde el Anuario 2021 (el Anuario 2020 lo da como SIICEX y el 2023 lo marca como datos preliminares). Los años recientes son cifras preliminares que luego se revisan.",
-    "El valor_musd solo existe hasta el Anuario 2023: el de 2024 publica únicamente porcentajes y valor_musd queda vacío.",
+    "El valor_musd no existe en el Anuario 2024 (solo porcentajes) y queda vacío; el Anuario 2025 sí lo trae.",
     "El total de cada tabla NO coincide siempre con las exportaciones del BCRP (tabla exportacion_bcrp): 2018 y 2019 coinciden a menos de 1% en cobre, oro, zinc y hierro, pero 2020 a 2023 el oro queda 16% a 26% debajo del BCRP y el cobre y el zinc de 2020-2021 entre 9% y 12%. No sumes ni compares estos totales con el BCRP.",
     "En plata, el Anuario 2018 al 2023 trae el valor de 'plata' sin refinar y el BCRP solo publica plata refinada: no se contrastó la plata.",
     "No sumes las filas total con las de los países. 'OTROS' agrupa a los países que cada Anuario no detalla, y el conjunto detallado cambia de un año a otro.",
@@ -3070,7 +3071,8 @@
       2021,
       2022,
       2023,
-      2024
+      2024,
+      2025
      ]
     },
     {
@@ -3106,7 +3108,7 @@
     },
     {
      "nombre": "valor_musd",
-     "descripcion": "Valor exportado a ese destino. Vacío desde el Anuario 2024.",
+     "descripcion": "Valor exportado a ese destino. Vacío solo en el Anuario 2024.",
      "unidad": "millones de US$",
      "valores": null
     },
@@ -3118,7 +3120,7 @@
     },
     {
      "nombre": "linea_fuente",
-     "descripcion": "Línea del archivo de lectura manual datos/generados/destino_leido_a_ojo.txt.",
+     "descripcion": "Anuarios 2018 a 2024: línea del archivo de lectura manual datos/generados/destino_leido_a_ojo.txt. Anuario 2025: fila de la hoja *-Destino del Excel de anexos.",
      "unidad": null,
      "valores": null
     },
