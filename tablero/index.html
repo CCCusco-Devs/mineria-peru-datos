@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#e7e6e3">
 <script>try{document.documentElement.dataset.tema=new URLSearchParams(location.search).get('tema')||localStorage.getItem('tema2')||'claro'}catch(e){}</script>
 <link rel="icon" href="../favicon.ico" sizes="any"><link rel="icon" type="image/png" href="../logo.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="stylesheet" href="../estilo.css?v=202612071228">
+<link rel="stylesheet" href="../estilo.css?v=202612071235">
 <style>
 /* indicadores */
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0}
@@ -249,7 +249,7 @@ details.nota .note{margin:8px 0 0}
   footer{padding:6px 24px;font-size:.7rem}
   #paneles>section.con-fit{height:var(--alto-util,600px)}
   .fit-grid{flex:1;min-height:0;overflow-y:auto;grid-auto-rows:minmax(210px,1fr)}
-  .fit-grid.r64{grid-template-rows:minmax(170px,6fr) minmax(150px,4fr)}
+  .fit-grid.r64{grid-template-rows:minmax(110px,6fr) minmax(100px,4fr);overflow:hidden}
   .fit-grid.r64.una-fila{grid-template-rows:minmax(0,1fr)}
   @media (max-height:860px){.cab{display:none!important}footer{display:none}.card.fit .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}}
   .fit-grid.una-fila{grid-template-rows:minmax(0,1fr)}
@@ -279,7 +279,7 @@ details.nota .note{margin:8px 0 0}
 }
 @media (min-width:1000px) and (min-height:560px){
   #filtros{display:flex;flex-wrap:wrap;align-items:center;background:color-mix(in srgb,var(--side) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-  #filtros .filtros-bar{flex:0 0 auto;border:0;background:none;backdrop-filter:none;padding:4px 8px 4px 18px;flex-wrap:nowrap}
+  #filtros .filtros-bar{flex:0 0 auto;border:0;background:none;backdrop-filter:none;padding:4px 8px 4px 18px;flex-wrap:wrap}
   #filtros .filtros-bar .f-reset{margin:0}.filtros-bar .corte{display:none}
   #filtros .filtros-bar select{min-width:105px}
   #filtros .filtros-bar .field>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -304,6 +304,16 @@ details.nota .note{margin:8px 0 0}
   .int-tabs button{padding:2px 12px}
 }
 @media (min-width:1000px) and (min-height:560px) and (max-height:959px){footer{display:none}}
+@media (min-width:1000px) and (min-height:560px){
+  #filtros .filtros-bar .int-tabs{margin-left:auto;overflow:visible}
+  #filtros .filtros-bar .filters.local{display:flex;gap:4px 12px;align-items:center;padding:0;flex:none}
+  #filtros .filtros-bar .filters.local .field{flex-direction:row;align-items:center;gap:6px}
+  #filtros .filtros-bar .filters.local .field>span{position:static;width:auto;height:auto;overflow:visible;clip:auto;font-size:.58rem}
+}
+@media (min-width:1000px) and (min-height:560px){
+  .card.fit .gauge-caja{height:100%;justify-content:center}
+  .card.fit .gauge{width:94%;max-width:560px;height:auto}
+}
 </style>
 </head>
 <body>
@@ -329,6 +339,6 @@ details.nota .note{margin:8px 0 0}
     <footer id="pie"></footer>
   </section>
 </div>
-<script src="app.js?v=202612071228"></script>
+<script src="app.js?v=202612071235"></script>
 </body>
 </html>

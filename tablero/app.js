@@ -109,6 +109,7 @@ function card(parent, { title, sub, nota, descarga, ver, span, alto, fit, scroll
   if (!nota && !descarga) pie.hidden = true;
   const sec = h('section', { class: 'card' + (span ? ' s' + span : '') + (alto ? ' ' + alto : '') + (fit ? ' fit' : '') + (scroll ? ' desplaza' : '') },
     h('div', { class: 'card-head' }, titleEl, h('div', { class: 'acciones' }, fit ? pie : null, btn)), h('div', { class: 'dentro' }, fit ? h('div', { class: 'meta' }, subEl, legend) : [subEl, legend], box, fit ? null : pie, tabla));
+  if (span) sec.dataset.span = span;
   parent.append(sec);
   const c = {
     box, fn: null, el: sec, fit,
@@ -400,7 +401,7 @@ function finalizaPanel(panel, viva) {
   vs.items = vs.items.filter(i => { if (i.g.children.length) return true; i.g.remove(); i.b.remove(); return false; });
   vs.items.forEach(i => {
     const hijos = [...i.g.children], f2 = hijos.some(c => c.classList.contains('fila2'));
-    const filas = f2 ? 2 : Math.ceil(hijos.reduce((q, c) => q + (+((c.className.match(/s(\d+)/) || [])[1]) || 12), 0) / 12);
+    const filas = f2 ? 2 : Math.ceil(hijos.reduce((q, c) => q + (+c.dataset.span || 12), 0) / 12);
     if (filas === 2) i.g.classList.add('r64'); else if (filas === 1) i.g.classList.add('una-fila');
     if (hijos.length === 1) i.g.classList.add('sola-card');
   });
@@ -469,7 +470,7 @@ function tarjetaMapa(parent, o) {
       c.render(() => {
         const mapa = h('div', { class: 'mapa-col' }), rank = h('div', { class: 'rank-col' });
         c.box.replaceChildren(h('div', { class: 'mapa-wrap' + (o.vertical ? ' vert' : '') + (o.solo ? ' solo' : '') }, mapa, o.solo ? null : rank));
-        drawMapaPeru(mapa, p); if (o.solo) return; rank.append(h('p', { class: 'sub', text: p.rankTitulo || 'Mayores departamentos' })); const q = h('div'); rank.append(q); rankingDep(q, { ...p, n: o.vertical ? 6 : 9 });
+        drawMapaPeru(mapa, p); if (o.solo) return; rank.append(h('p', { class: 'sub', text: p.rankTitulo || 'Mayores departamentos' })); const q = h('div'); rank.append(q); rankingDep(q, { ...p, n: c.fit ? 14 : o.vertical ? 6 : 9 });
       });
       const t = tablaDep(p.valores, p.dec ?? 0, p.unidad || ''); c.setTable(t.cols, t.filas);
     },
@@ -819,7 +820,7 @@ function secPanorama(panel, D, ctx) {
   const cD = card(v1, { title: '', sub: '', span: 4, fit: true, descarga: descargaCsv('exportaciones_mineras_bcrp.csv') });
   const cE = card(v1, { title: '', sub: '', span: 4, fit: true, descarga: descargaCsv('empleo_minero.csv') });
   // vista 2: mapa + estacionalidad; inversión + producción por departamento a lo largo de los años
-  const mapa = tarjetaMapa(v2, { span: 5, vertical: true, solo: true, fit: true, nota: MAPA_NOTA_PROD });
+  const mapa = tarjetaMapa(v2, { span: 5, vertical: true, fit: true, nota: MAPA_NOTA_PROD });
   const cH = card(v2, { title: '', sub: '', span: 7, fit: true });
   const cI = card(v2, { title: '', sub: '', span: 6, fit: true, descarga: descargaCsv('inversion_minera.csv') });
   const cDA = card(v2, { title: '', sub: '', span: 6, fit: true });
@@ -873,12 +874,13 @@ function secProduccion(panel, D, ctx) {
   const { ultA, ultM } = ultimoPeriodo(D);
   const g1 = acto(panel, '1', 'Resumen del año', 'Cuánto se produjo, a qué ritmo y qué tan concentrado está.');
   const kp = h('div', { class: 'kpis tres s8' }), cG = card(g1, { title: 'Ritmo del año', sub: '', span: 4 }); g1.prepend(kp);
+  const cH = card(g1, { title: '', sub: '', span: 8 });
   const g2 = acto(panel, '2', 'Dónde y cuándo', 'Territorio, tendencia y estacionalidad.');
   const mapa = tarjetaMapa(g2, { span: 5, alto: 'fila2', vertical: true, nota: MAPA_NOTA_PROD });
-  const cT = card(g2, { title: '', sub: '', span: 7, descarga: descargaCsv('produccion_metalica_mensual.csv', true) }), cH = card(g2, { title: '', sub: '', span: 7 });
+  const cT = card(g2, { title: '', sub: '', span: 7, descarga: descargaCsv('produccion_metalica_mensual.csv', true) }), cDA = card(g2, { title: '', sub: '', span: 7 });
   const g3 = acto(panel, '3', 'Quiénes y por qué', 'Titulares, evolución territorial, relación con el precio y la serie larga.');
-  const cTop = card(g3, { title: '', sub: '', span: 6, nota: 'Los titulares que son personas naturales aparecen tal como los publica MINEM.' }), cDA = card(g3, { title: '', sub: '', span: 6 });
-  const cSc = card(g3, { title: '', sub: '', span: 6 }), cHi = card(g3, { title: '', sub: '', span: 6, descarga: descargaCsv('produccion_metalica_nacional_anual.csv') });
+  const cTop = card(g3, { title: '', sub: '', span: 6, nota: 'Los titulares que son personas naturales aparecen tal como los publica MINEM.' }), cSc = card(g3, { title: '', sub: '', span: 6 });
+  const cHi = card(g3, { title: '', sub: '', span: 12, descarga: descargaCsv('produccion_metalica_nacional_anual.csv') });
   return {
     usa: ['mineral', 'anio', 'dep', 'ventana'], anios: () => aniosProd(D), etqAnio: a => etqAnioParcial(a, ultA, ultM),
     update() {
@@ -1385,6 +1387,17 @@ const ordenSecciones = [
   const barra = crearBarra(D, ctx);
   document.getElementById('filtros').prepend(barra.el);
 
+  // en pantallas amplias las pestañas de vista y los filtros propios de la sección suben a la barra de filtros
+  let movidos = [];
+  const alBarra = id => {
+    movidos.reverse().forEach(([el, par]) => par.prepend(el)); movidos = [];
+    if (!mqFit.matches) return;
+    const panel = document.getElementById('p-' + id), ref = barra.el.querySelector('#corte');
+    [...panel.querySelectorAll(':scope > .filters.local')].forEach(el => { movidos.push([el, panel]); barra.el.insertBefore(el, ref); });
+    const nav = panel.querySelector(':scope > .int-tabs');
+    if (nav && !nav.hidden) { movidos.push([nav, panel]); barra.el.insertBefore(nav, ref); }
+  };
+  mqFit.addEventListener('change', () => alBarra(actual));
   const mostrar = id => {
     hideTip(); actual = id;
     ordenSecciones.forEach(([k]) => {
@@ -1395,7 +1408,7 @@ const ordenSecciones = [
     const etq = ordenSecciones.find(([k]) => k === id)[1];
     document.getElementById('titulo').textContent = id === 'resumen' ? 'Panorama de la minería' : etq;
     document.title = `${etq} · Minería del Perú`;
-    barra.configurar(vivas[id]);
+    barra.configurar(vivas[id]); alBarra(id);
     const cx = document.getElementById('ctx'); cx.replaceChildren(...(vivas[id].ctxKpis ? [vivas[id].ctxKpis] : [])); cx.hidden = !vivas[id].ctxKpis;
     vivas[id].update();
     guardarHash();
