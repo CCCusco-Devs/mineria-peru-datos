@@ -34,7 +34,26 @@ NOTAS = [
 ]
 
 CSS = """
-.cob{width:100%;height:auto;display:block}.cob-g{stroke:var(--grid);stroke-width:1}.cob-t,.cob-r{font:11px var(--mono);fill:var(--ink2)}.cob-n{font:12px system-ui,sans-serif;fill:var(--ink)}.cob-c{fill:var(--ink)}.cob-c:hover{fill:var(--s1)}
+/* misma lógica que el tablero: una fila fija con pestañas en lugar de un scroll largo */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pagbar{position:sticky;top:var(--alto-barra,56px);z-index:7;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 18px;background:color-mix(in srgb,var(--side) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.pagbar .pie{margin-left:auto;display:flex;align-items:center;gap:12px;color:var(--ink2);font-size:.76rem;font-family:var(--mono)}
+.pagbar .btn-negro{padding:6px 13px;font-size:.8rem;border-radius:9px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{display:inline-flex;align-items:center;gap:7px;background:none;border:1px solid transparent;border-radius:999px;color:var(--ink);padding:6px 15px;font:inherit;font-size:.9rem;font-weight:500;cursor:pointer;white-space:nowrap}
+.tabs button:hover{background:var(--hover)}
+.tabs button[aria-selected=true]{background:var(--raised);border-color:var(--line);font-weight:700;box-shadow:0 1px 2px rgba(21,21,21,.08)}
+.tabs.chicas{margin:2px 0 4px}
+.tabs.chicas button{font-size:.82rem;padding:4px 12px;color:var(--ink2)}
+.tabs.chicas button[aria-selected=true]{color:var(--ink)}
+.tabs .n{font:600 .68rem var(--mono);color:var(--ink2);background:var(--raised);border:1px solid var(--line);border-radius:999px;padding:0 7px}
+.panel{display:flex;flex-direction:column;gap:12px}
+.panel[hidden],.grupo[hidden]{display:none}
+.arch .nombre{color:var(--s1)}[data-tema=oscuro] .arch .nombre{color:var(--ink)}
+.grupo-t{margin:4px 2px 8px;font-size:.95rem}
+.cuerpo{padding-top:12px}
+@media (max-width:760px){.pagbar{padding:8px 12px}.pagbar .pie span{display:none}}
+.cob{width:100%;height:auto;display:block}.cob-g{stroke:var(--grid);stroke-width:1}.cob-t,.cob-r{font:11px var(--mono);fill:var(--ink2)}.cob-n{font:12px system-ui,sans-serif;fill:var(--ink)}.cob-c{fill:var(--s1)}.cob-c:hover{fill:var(--s2)}
 .lead{margin:0 0 10px;color:var(--ink2)}
 .aviso{margin:0;padding:11px 14px;background:var(--raised);border:1px solid var(--line);border-radius:12px;font-size:.84rem;color:var(--ink2)}
 .medida-grid{display:grid;grid-template-columns:minmax(200px,1.4fr) repeat(2,minmax(110px,.6fr)) minmax(190px,1fr);gap:14px;align-items:end}
@@ -71,18 +90,22 @@ CSS = """
 details.nota{border:1px solid var(--line);border-radius:10px;padding:9px 14px;margin:6px 0;background:var(--surface)}
 details.nota summary{cursor:pointer;font-weight:600;font-size:.88rem}
 details.nota p{margin:8px 0 2px;color:var(--ink2);font-size:.84rem}
+.notas-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;align-items:start}
+@media (max-width:900px){.notas-grid{grid-template-columns:minmax(0,1fr)}}
+.btn.neg,.btn-negro{background:var(--barra);color:#fff;border-color:var(--barra)}
+.btn.neg:hover,.btn-negro:hover{opacity:.9}
 """
 
 GRUPOS = [
-    ("Producción minera", ["produccion_metalica_mensual.csv", "produccion_oro_artesanal_region.csv", "produccion_metalica_nacional_anual.csv", "extraccion_no_metalica_carbonifera.csv"]),
-    ("Actividad: inversión y empleo", ["inversion_minera.csv", "empleo_minero.csv"]),
-    ("Mercado (BCRP)", ["exportaciones_mineras_bcrp.csv", "precios_exportacion_bcrp.csv"]),
-    ("Ingresos del Estado", ["transferencias_mineras_mef.csv", "recaudacion_sunat_a22.csv"]),
-    ("Catastro y empresas", ["catastro_minero_atributos.csv", "empresas_mineras.csv", "cruce_nombre_ruc.csv"]),
-    ("Proyectos, empleo y contexto del sector (Boletín Estadístico Minero)", ["cartera_proyectos_inversion.csv", "cartera_proyectos_exploracion.csv", "bem_empleo_empleador_genero.csv", "bem_empleo_departamento_genero.csv", "accidentes_mortales_mineria.csv", "bem_macroeconomicas.csv", "bem_cotizaciones_metales.csv", "bem_inversion_empresa.csv", "exportaciones_peru_estructura.csv", "petitorios_y_titulos_ingemmet.csv", "actividad_minera_situacion.csv", "areas_restringidas_mineria.csv"]),
-    ("Anuarios Mineros y USGS: destino de exportaciones, reservas mundiales y desarrollo sostenible", ["destino_exportaciones_anuarios.csv", "usgs_produccion_y_reservas_mundiales.csv", "desarrollo_sostenible_mineria.csv", "desarrollo_sostenible_region_2023.csv", "reservas_metalicas_dac_nacional.csv", "reservas_metalicas_dac_departamento_2024.csv"]),
-    ("Ambiental (SENACE y OEFA)", ["certificaciones_ambientales_mineria_senace.csv", "sanciones_ambientales_mineria_oefa.csv"]),
-    ("Referencia", ["fuentes_y_cortes.csv"]),
+    ("Producción minera", "Producción", ["produccion_metalica_mensual.csv", "produccion_oro_artesanal_region.csv", "produccion_metalica_nacional_anual.csv", "extraccion_no_metalica_carbonifera.csv"]),
+    ("Actividad: inversión y empleo", "Inversión y empleo", ["inversion_minera.csv", "empleo_minero.csv"]),
+    ("Mercado (BCRP)", "Mercado", ["exportaciones_mineras_bcrp.csv", "precios_exportacion_bcrp.csv"]),
+    ("Ingresos del Estado", "Ingresos del Estado", ["transferencias_mineras_mef.csv", "recaudacion_sunat_a22.csv"]),
+    ("Catastro y empresas", "Catastro y empresas", ["catastro_minero_atributos.csv", "empresas_mineras.csv", "cruce_nombre_ruc.csv"]),
+    ("Proyectos, empleo y contexto del sector (Boletín Estadístico Minero)", "Boletín Estadístico Minero", ["cartera_proyectos_inversion.csv", "cartera_proyectos_exploracion.csv", "bem_empleo_empleador_genero.csv", "bem_empleo_departamento_genero.csv", "accidentes_mortales_mineria.csv", "bem_macroeconomicas.csv", "bem_cotizaciones_metales.csv", "bem_inversion_empresa.csv", "exportaciones_peru_estructura.csv", "petitorios_y_titulos_ingemmet.csv", "actividad_minera_situacion.csv", "areas_restringidas_mineria.csv"]),
+    ("Anuarios Mineros y USGS: destino de exportaciones, reservas mundiales y desarrollo sostenible", "Anuarios y USGS", ["destino_exportaciones_anuarios.csv", "usgs_produccion_y_reservas_mundiales.csv", "desarrollo_sostenible_mineria.csv", "desarrollo_sostenible_region_2023.csv", "reservas_metalicas_dac_nacional.csv", "reservas_metalicas_dac_departamento_2024.csv"]),
+    ("Ambiental (SENACE y OEFA)", "Ambiental", ["certificaciones_ambientales_mineria_senace.csv", "sanciones_ambientales_mineria_oefa.csv"]),
+    ("Referencia", "Referencia", ["fuentes_y_cortes.csv"]),
 ]
 
 ICONO_TABLERO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>'
@@ -91,6 +114,23 @@ LOGO = '<img src="logo.png" alt="" width="28" height="28">'
 SCRIPT_TEMA = """<script>(function(){var r=document.documentElement,b=document.getElementById('tema');
 function p(){b.textContent=r.dataset.tema==='claro'?'Tema oscuro':'Tema claro'}
 b.onclick=function(){r.dataset.tema=r.dataset.tema==='claro'?'oscuro':'claro';try{localStorage.setItem('tema2',r.dataset.tema)}catch(e){}p()};p()})()</script>"""
+
+
+SCRIPT_PESTANAS = """<script>(function(){
+var $=function(s,r){return [].slice.call((r||document).querySelectorAll(s))},raiz=document.documentElement;
+function altoBarra(){var b=document.querySelector('.barra');if(b)raiz.style.setProperty('--alto-barra',b.offsetHeight+'px')}
+altoBarra();addEventListener('resize',altoBarra);
+var tabs=$('#pestanas button'),paneles=$('.panel');
+function ir(id,sinHash){var ok=tabs.some(function(b){return b.dataset.p===id});if(!ok)id='descarga';
+tabs.forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.p===id))});
+paneles.forEach(function(p){p.hidden=p.dataset.p!==id});
+if(!sinHash)history.replaceState(null,'','#'+id);}
+tabs.forEach(function(b){b.onclick=function(){ir(b.dataset.p);scrollTo({top:0})}});
+var g=$('#grupos button');
+g.forEach(function(b){b.onclick=function(){g.forEach(function(x){x.setAttribute('aria-selected',String(x===b))});$('.grupo').forEach(function(d){d.hidden=d.dataset.g!==b.dataset.g})}});
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-filtrar]'))ir('descarga',true)},true);
+ir(location.hash.slice(1),true);
+})()</script>"""
 
 
 MESES_TEXTO = "enero febrero marzo abril mayo junio julio agosto setiembre octubre noviembre diciembre".split()
@@ -135,8 +175,7 @@ def tarjetas_series():
                  f"<div><div class='chips'><span class='chip-i'>{int(r.filas):,} filas</span></div>"
                  f"<div class='acciones' style='margin-top:10px'><a class='btn neg' href='descargas/series/{html.escape(r.archivo)}' download>{ICONO_DESCARGA}Descargar</a></div></div>"
                  f"</div></div></div>")
-    return ("<h3 class='grupo grupo-t'>Series listas para análisis</h3>"
-            "<p class='sub' style='margin:0 2px 8px'>Calculadas desde los CSV crudos de abajo, que se conservan sin cambios. Una unidad por serie y una columna <code>quiebre</code> que avisa dónde cambia el método o la unidad.</p>"
+    return ("<p class='sub' style='margin:0 2px 2px'>Calculadas desde los CSV crudos de la pestaña «Archivos por tema», que se conservan sin cambios. Una unidad por serie y una columna <code>quiebre</code> que avisa dónde cambia el método o la unidad.</p>"
             f"<div class='listado'>{''.join(t)}</div>")
 
 
@@ -146,7 +185,7 @@ def grafico_cobertura(indice):
     filas = [(t["titulo"], t["anios"]) for t in indice]
     todos = [int(a) for _, an in filas for a in an if a.isdigit()]
     a0, a1 = min(todos), max(todos)
-    W, izq, alto, sep = 1000, 250, 22, 14
+    W, izq, alto, sep = 1000, 330, 16, 9
     ancho = (W - izq - 10) / (a1 - a0 + 1)
     H = 28 + len(filas) * (alto + sep) + 8
     o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="Cobertura de cada tema por año, de {a0} a {a1}" class="cob">']
@@ -156,7 +195,7 @@ def grafico_cobertura(indice):
     for i, (titulo, an) in enumerate(filas):
         y = 24 + i * (alto + sep)
         ys = sorted(int(a) for a in an if a.isdigit())
-        o.append(f'<text x="{izq-10}" y="{y+alto/2-1}" text-anchor="end" class="cob-n">{html.escape(titulo)}</text><text x="{izq-10}" y="{y+alto/2+13}" text-anchor="end" class="cob-r">{ys[0]}–{ys[-1]}</text>')
+        o.append(f'<text x="{izq-10}" y="{y+alto/2+4}" text-anchor="end" class="cob-n">{html.escape(titulo)} <tspan class="cob-r" dx="6">{ys[0]}–{ys[-1]}</tspan></text>')
         for a in ys:
             d = an[str(a)]
             m = d.get("m")
@@ -176,10 +215,14 @@ def main():
     cobertura = grafico_cobertura(indice_partes)
     por = {r.archivo: r for r in cat.itertuples()}
     bloques = []
-    for titulo, archivos in GRUPOS:
+    pills = []
+    for k, (titulo, corto, archivos) in enumerate(GRUPOS):
         tarj = "\n".join(tarjeta(por[a], a in filtrables) for a in archivos if a in por)
-        bloques.append(f"<h3 class='grupo grupo-t'>{html.escape(titulo)}</h3><div class='listado'>{tarj}</div>")
-    filas = tarjetas_series() + chr(10) + chr(10).join(bloques)
+        n = sum(a in por for a in archivos)
+        bloques.append(f"<div class='grupo' data-g='{k}'{' hidden' if k else ''}><h3 class='grupo-t'>{html.escape(titulo)}</h3><div class='listado'>{tarj}</div></div>")
+        pills.append(f"<button type='button' role='tab' data-g='{k}' aria-selected='{'true' if k == 0 else 'false'}'>{html.escape(corto)} <span class='n'>{n}</span></button>")
+    filas_series = tarjetas_series()
+    filas_temas = f"<div class='tabs chicas' role='tablist' aria-label='Tema de los archivos' id='grupos'>{''.join(pills)}</div>" + chr(10).join(bloques)
     notas_txt = [(t, x.replace("{PROD_HASTA}", hasta_texto("produccion")).replace("{INV_HASTA}", hasta_texto("inversion"))) for t, x in NOTAS]
     notas = "\n".join(f"<details class='nota'><summary>{html.escape(t)}</summary><p>{html.escape(x)}</p></details>" for t, x in notas_txt)
     pagina = f"""<!doctype html>
@@ -196,9 +239,18 @@ def main():
 <button class="chip" id="tema" type="button" aria-label="Cambiar entre tema claro y oscuro">Tema</button>
 </header>
 <section class="principal">
-<div class="cab"><div><h2>Descargas y notas</h2><p>Series completas en CSV, listas para análisis. Actualizado el {date.today().isoformat()}.</p></div>
-<a class="btn-negro" href="tablero/">{ICONO_TABLERO}Abrir el tablero</a></div>
+<h2 class="sr">Descargas y notas</h2>
+<div class="pagbar">
+<div class="tabs" role="tablist" aria-label="Secciones de la página" id="pestanas">
+<button type="button" role="tab" data-p="descarga" aria-selected="true">Descarga a medida</button>
+<button type="button" role="tab" data-p="series" aria-selected="false">Series listas</button>
+<button type="button" role="tab" data-p="temas" aria-selected="false">Archivos por tema</button>
+<button type="button" role="tab" data-p="notas" aria-selected="false">Notas y citas</button>
+</div>
+<div class="pie"><span>CSV completos · actualizado el {date.today().isoformat()}</span><a class="btn-negro" href="tablero/">{ICONO_TABLERO}Abrir el tablero</a></div>
+</div>
 <div class="cuerpo">
+<section class="panel" data-p="descarga" role="tabpanel">
 <p class="aviso">Recopilación de elaboración propia a partir de fuentes públicas (MINEM, BCRP, MEF, SUNAT, INGEMMET). No es una publicación oficial. Cita siempre la fuente indicada en cada archivo.</p>
 <div class="card" id="medida"><div class="card-head"><h3>Descarga a medida</h3></div><div class="dentro">
 <p class="sub">Elige el tema, los años y, si el tema los tiene, los departamentos. El archivo se arma en tu navegador y trae las mismas columnas que el completo.</p>
@@ -217,18 +269,27 @@ def main():
 <p class="sub">Qué años trae cada tema. Tono pleno: el año tiene los 12 meses; tono claro: año incompleto (el último o uno con huecos). Pasa el cursor sobre un año para ver sus filas y meses. El catastro, las empresas y el cruce de RUC son fotografías actuales, sin serie.</p>
 {cobertura}
 </div></div>
-<p class="sub" style="margin:4px 2px 0">Qué significa cada columna, su unidad y sus advertencias: <a href="descargas/diccionario_columnas.csv" download>diccionario_columnas.csv</a> (para personas) y <a href="descargas/diccionario.json" download>diccionario.json</a> (para programas y chatbots). Los CSV usan UTF-8 con marca de orden de bytes para que Excel abra bien las tildes; los de más de {LIMITE_MB} MB se bajan desde <a href="https://github.com/{REPO}/releases">Releases</a>.</p>
-{filas}
+</section>
+<section class="panel" data-p="series" role="tabpanel" hidden>
+{filas_series}
+</section>
+<section class="panel" data-p="temas" role="tabpanel" hidden>
+<p class="sub" style="margin:0 2px">Qué significa cada columna, su unidad y sus advertencias: <a href="descargas/diccionario_columnas.csv" download>diccionario_columnas.csv</a> (para personas) y <a href="descargas/diccionario.json" download>diccionario.json</a> (para programas y chatbots). Los CSV usan UTF-8 con marca de orden de bytes para que Excel abra bien las tildes; los de más de {LIMITE_MB} MB se bajan desde <a href="https://github.com/{REPO}/releases">Releases</a>.</p>
+{filas_temas}
+</section>
+<section class="panel" data-p="notas" role="tabpanel" hidden>
 <div class="card"><div class="card-head"><h3>Antes de usar los datos</h3></div><div class="dentro">
-{notas}
+<div class="notas-grid">{notas}</div>
 </div></div>
 <div class="card"><div class="card-head"><h3>Citar y reportar errores</h3></div><div class="dentro">
 <p class="sub" style="margin:0">Cita a cada fuente (INGEMMET exige citarlo como titular de los derechos de propiedad intelectual del catastro). Si encuentras un error, abre un <a href="https://github.com/{REPO}/issues">issue</a>.</p>
 </div></div>
+</section>
 </div>
 <footer>Elaboración propia a partir de fuentes públicas; no es una publicación oficial.</footer>
 </section></div>
 {SCRIPT_TEMA}
+{SCRIPT_PESTANAS}
 <script src="descargar.js?v={datetime.now():%Y%m%d%H%M}"></script>
 </body></html>
 """
