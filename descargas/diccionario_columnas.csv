@@ -274,6 +274,21 @@ usgs_produccion_y_reservas_mundiales.csv,usgs_mineral_pais,texto_original,Celda 
 usgs_produccion_y_reservas_mundiales.csv,usgs_mineral_pais,unidad,Unidad del valor.,,miles de toneladas métricas | millones de toneladas métricas | toneladas métricas
 usgs_produccion_y_reservas_mundiales.csv,usgs_mineral_pais,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
 usgs_produccion_y_reservas_mundiales.csv,usgs_mineral_pais,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
+desarrollo_sostenible_mineria.csv,anuario_desarrollo_sostenible,anio,Año.,,2007 | 2008 | 2009 | 2010 | 2011 | 2012 | 2013 | 2014 | 2015 | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023
+desarrollo_sostenible_mineria.csv,anuario_desarrollo_sostenible,rubro,"Rubro de la inversión social, o TOTAL.",,DESARROLLO Y FORTALECIMIENTO DE LAS CAPACIDADES DE GESTIÓN DE INSTITUCIONES LOCALES | ECONOMÍA LOCAL | EDUCACIÓN | EMPLEO LOCAL | GESTIÓN AMBIENTAL | INFRAESTRUCTURA BÁSICA | NUTRICIÓN | PROMOCIÓN DE LA CULTURA | SALUD | TOTAL
+desarrollo_sostenible_mineria.csv,anuario_desarrollo_sostenible,es_total,1 si es la fila TOTAL del año.,,0 | 1
+desarrollo_sostenible_mineria.csv,anuario_desarrollo_sostenible,actividades,Cantidad de actividades de desarrollo sostenible declaradas. Vacío en 2007-2012.,actividades,
+desarrollo_sostenible_mineria.csv,anuario_desarrollo_sostenible,inversion_millones_soles,Inversión ejecutada en desarrollo sostenible.,millones de soles,
+desarrollo_sostenible_mineria.csv,anuario_desarrollo_sostenible,linea_fuente,Línea del archivo de lectura manual datos/generados/desarrollo_sostenible_leido.txt.,,
+desarrollo_sostenible_mineria.csv,anuario_desarrollo_sostenible,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
+desarrollo_sostenible_mineria.csv,anuario_desarrollo_sostenible,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
+desarrollo_sostenible_region_2023.csv,anuario_desarrollo_sostenible_region,anio,Año (2023).,,2023
+desarrollo_sostenible_region_2023.csv,anuario_desarrollo_sostenible_region,region,"Región tal como la escribe el Anuario, o TOTAL.",,APURÍMAC | AREQUIPA | AYACUCHO | CAJAMARCA | CUSCO | HUANCAVELICA | HUÁNUCO | ICA | JUNÍN | LA LIBERTAD | LIMA | MOQUEGUA | PASCO | PIURA | PUNO | SAN MARTÍN | TACNA | TOTAL | ÁNCASH
+desarrollo_sostenible_region_2023.csv,anuario_desarrollo_sostenible_region,es_total,1 si es la fila TOTAL.,,0 | 1
+desarrollo_sostenible_region_2023.csv,anuario_desarrollo_sostenible_region,actividades,Actividades de inversión social ejecutadas.,actividades,5 | 43 | 52 | 63 | 75 | 108 | 185 | 208 | 239 | 250 | 262 | 299 | 308 | 423 | 446 | 451 | 475 | 504 | 4396
+desarrollo_sostenible_region_2023.csv,anuario_desarrollo_sostenible_region,linea_fuente,Línea del archivo de lectura manual datos/generados/desarrollo_sostenible_region_leido.txt.,,2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20
+desarrollo_sostenible_region_2023.csv,anuario_desarrollo_sostenible_region,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
+desarrollo_sostenible_region_2023.csv,anuario_desarrollo_sostenible_region,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
 actividad_minera_situacion.csv,bem_actividad_minera,anio,Año.,,2025
 actividad_minera_situacion.csv,bem_actividad_minera,mes,Mes.,,8
 actividad_minera_situacion.csv,bem_actividad_minera,situacion,"Situación de la actividad (exploración, explotación, beneficio...).",,BENEFICIO | CATEO Y PROSPECCIÓN | CIERRE FINAL* | CIERRE POST-CIERRE (DEFINITIVO) | CIERRE PROGRESIVO* | CONCESIONES y/o UNIDADES ECONÓMICAS ADMINISTRATIVAS (UEAs) EN ACTIVIDAD | EXPLORACIÓN | EXPLOTACIÓN | PREPARACIÓN Y DESARROLLO*
