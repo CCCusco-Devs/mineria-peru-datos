@@ -403,6 +403,7 @@ let GEO = null;   // límites departamentales (peru.json)
 const kpi = (l, v, pie, a, b, serie) => h('div', { class: 'tile fijo' },
   h('span', { class: 'cima' }, h('span', {}, h('span', { class: 'l', text: l }), h('span', { class: 'v', text: v })), serie ? spark(serie) : null),
   h('span', { class: 'pie-t' }, h('span', { text: pie }), (a != null && b) ? h('b', { class: 'pill' + (a >= b ? '' : ' baja'), text: varPct(a, b) }) : null));
+const nacSi = () => (G.dep === 'TODOS' ? '' : ' · dato nacional, no por departamento');
 const miniKpi = (l, v, pie) => kpi(l, v, pie || '');
 const tablaDep = (v, dec, unidad) => {
   const tot = Object.values(v).reduce((a, x) => a + x, 0);
@@ -694,7 +695,7 @@ function pPrecio(c, D, m) {
   const modo = selectorModelo(c, 'precios', clave, () => pPrecio(c, D, m)), fmt = x => num(x, x < 20 ? 2 : 1);
   const cap = modo === 'no' ? null : capasModelo(modo, clave, pr.fechas, ini, v, fmt);
   c.setTitle(`Precio de exportación: ${tc(m)}`);
-  c.setSub(`${u} · mensual · BCRP`);
+  c.setSub(`${u} · mensual · BCRP${nacSi()}`);
   c.setNota('Son precios de exportación, no cotizaciones LME ni LBMA.' + (cap ? ' ' + cap.nota : ''));
   c.setLegend([{ name: 'Mensual', color: GRIS }, { name: 'Media móvil de 12 meses', color: '--ink' }, ...(cap ? LEY_MOD[modo] : [])], 'line');
   c.render(() => drawLine(c, { labels: cap ? cap.labels : lab, series: [{ name: 'Mensual', color: GRIS, values: v.slice(ini) }, { name: 'Media móvil 12 meses', color: '--ink', values: ma.slice(ini) }, ...(cap ? cap.series : [])], bandas: cap && cap.bandas, corte: cap && cap.corte, fmt, aria: `Precio de exportación mensual del ${m.toLowerCase()}` }));
@@ -702,7 +703,7 @@ function pPrecio(c, D, m) {
 }
 function pExport(c, D, m) {
   const ex = D.exportaciones, v = ex.valores[m], clave = 'exportaciones.' + m;
-  c.setTitle(`Exportaciones: ${tc(m)}`); c.setSub('millones de US$ FOB · mensual · BCRP');
+  c.setTitle(`Exportaciones: ${tc(m)}`); c.setSub('millones de US$ FOB · mensual · BCRP' + nacSi());
   c.setNota('Valor FOB de las exportaciones mineras tradicionales; la serie empieza en 2012.');
   if (!v) { selectorModelo(c, 'exportaciones', clave, () => {}); c.render(() => c.box.replaceChildren(h('p', { class: 'vacio', text: 'BCRP no publica exportaciones separadas de este mineral.' }))); return; }
   const n = ventanaMeses(), ini = n && ex.fechas.length > n ? ex.fechas.length - n : 0, lab = ex.fechas.slice(ini), fmt = x => num(x, 1);
@@ -718,7 +719,7 @@ function pExpDonut(c, D) {
   const por = Object.keys(ex.valores).filter(k => k !== 'TOTAL MINEROS' && k !== 'RESTO DE MINEROS').map(k => [k, sumaPeriodo(ex.fechas, ex.valores[k], a, hasta)]).filter(x => x[1] > 0).sort((x, y) => y[1] - x[1]);
   const grandes = por.slice(0, 5), resto = por.slice(5).reduce((q, x) => q + x[1], 0) + sumaPeriodo(ex.fechas, ex.valores['RESTO DE MINEROS'], a, hasta);
   const rows = [...grandes.map(([k, v], i) => ({ name: tc(k), value: v, color: '--s' + (i + 1) })), { name: 'Resto', value: resto, color: GRIS }];
-  c.setTitle(`Exportaciones por mineral, ${a}`); c.setSub(`US$ FOB · ene–${MES[hasta - 1]} · BCRP`);
+  c.setTitle(`Exportaciones por mineral, ${a}`); c.setSub(`US$ FOB · ene–${MES[hasta - 1]} · BCRP${nacSi()}`);
   c.setNota('Serie desde 2012.');
   c.render(() => a < 2012 ? c.box.replaceChildren(h('p', { class: 'vacio', text: 'Las exportaciones por mineral empiezan en 2012.' })) : drawDonut(c, { rows, fmt: v => 'US$ ' + compact(v * 1e6), centro: compact(rows.reduce((q, r) => q + r.value, 0) * 1e6), centroEtq: 'US$ exportados', aria: 'Reparto de las exportaciones mineras por mineral' }));
   c.setTable(['Mineral', 'US$ millones'], rows.map(r => [r.name, num(r.value, 1)]));
@@ -767,7 +768,7 @@ function pCanon(c, D, nivel) {
 }
 function pSunat(c, D) {
   const S = D.sunat, series = sunatSeries(D);
-  c.setTitle('Recaudación de la minería metálica'); c.setSub('millones de S/ por año · SUNAT, tributos internos');
+  c.setTitle('Recaudación de la minería metálica'); c.setSub('millones de S/ por año · SUNAT, tributos internos' + nacSi());
   c.setNota('Actividad declarada por los contribuyentes en su RUC (CIIU Rev. 3 códigos 1310 y 1320). Queda por debajo del Boletín Estadístico Minero; si se suma el código 1429 (otras minas y canteras) se acerca a menos de 1.5% de diferencia, pero MINEM no documenta qué códigos usa. Los montos están en soles; el Excel de SUNAT los muestra en miles. Es nacional: SUNAT no publica este cuadro por departamento.');
   c.setLegend(series.map(x => ({ name: x.name, color: x.color })), 'sq');
   c.render(() => drawStack(c, { cats: S.anios, series, fmt: v => num(v, 0), catLabel: String, aria: 'Recaudación anual de la minería metálica por concepto' }));
@@ -842,13 +843,13 @@ function tPrecio(D) {
   let i = pr.fechas.indexOf(`${a}-${pad2(hasta)}`); if (i < 0) i = pr.fechas.reduce((q, l, j) => l <= `${a}-${pad2(hasta)}` ? j : q, -1);
   if (i < 0) return kpi(`Precio de ${tc(m).toLowerCase()}`, 'Sin dato', '');
   const u = pr.unidad[m];
-  return kpi(`Precio de ${tc(m).toLowerCase()}, ${mesLargo(pr.fechas[i])}`, `${u.startsWith('¢') ? '¢' : 'US$ '}${num(v[i], v[i] < 20 ? 2 : 0)}`, `${u.replace('¢US$', 'US¢')} · frente a ${i >= 12 ? mesLargo(pr.fechas[i - 12]) : '—'}`, i >= 12 ? v[i] : null, v[i - 12], v.slice(Math.max(0, i - 23), i + 1));
+  return kpi(`Precio de ${tc(m).toLowerCase()}${G.dep === 'TODOS' ? '' : ' (nacional)'}, ${mesLargo(pr.fechas[i])}`, `${u.startsWith('¢') ? '¢' : 'US$ '}${num(v[i], v[i] < 20 ? 2 : 0)}`, `${u.replace('¢US$', 'US¢')} · frente a ${i >= 12 ? mesLargo(pr.fechas[i - 12]) : '—'}${G.dep === 'TODOS' ? '' : ' · nacional'}`, i >= 12 ? v[i] : null, v[i - 12], v.slice(Math.max(0, i - 23), i + 1));
 }
 function tExport(D) {
   const m = G.mineral, a = +G.anio, ex = D.exportaciones, v = ex.valores[m];
   if (!v || a < 2012) return kpi(`Exportaciones de ${tc(m).toLowerCase()}`, 'Sin dato', a < 2012 ? 'La serie empieza en 2012' : 'BCRP no las separa');
   const ult = ex.fechas[ex.fechas.length - 1], hasta = String(a) === ult.slice(0, 4) ? +ult.slice(5) : 12, e1 = sumaPeriodo(ex.fechas, v, a, hasta), e0 = sumaPeriodo(ex.fechas, v, a - 1, hasta);
-  return kpi(`Exportaciones de ${tc(m).toLowerCase()}, ${hasta === 12 ? a : `ene–${MES[hasta - 1]} ${a}`}`, 'US$ ' + compact(e1 * 1e6), `frente a ${hasta === 12 ? a - 1 : `ene–${MES[hasta - 1]} ${a - 1}`}`, a - 1 >= 2012 ? e1 : null, e0);
+  return kpi(`Exportaciones de ${tc(m).toLowerCase()}${G.dep === 'TODOS' ? '' : ' (nacional)'}, ${hasta === 12 ? a : `ene–${MES[hasta - 1]} ${a}`}`, 'US$ ' + compact(e1 * 1e6), `frente a ${hasta === 12 ? a - 1 : `ene–${MES[hasta - 1]} ${a - 1}`}${G.dep === 'TODOS' ? '' : ' · nacional'}`, a - 1 >= 2012 ? e1 : null, e0);
 }
 const depInvKey = D => G.dep === 'TODOS' ? 'TODOS' : (Object.keys(D.inversion.datos).find(k => claveDep(k) === G.dep) || 'TODOS');
 function invTotal(D, a) { const s_ = invSeries(D, depInvKey(D), 0), i = s_.anios.indexOf(+a); return i < 0 ? null : s_.series.reduce((q, x) => q + x.values[i], 0) * 1e6; }
