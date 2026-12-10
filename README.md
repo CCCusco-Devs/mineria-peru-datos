@@ -7,4 +7,4 @@ Series completas en CSV a partir de fuentes públicas (MINEM, BCRP, MEF, SUNAT, 
 - Los archivos de más de 25 MB están en [Releases](https://github.com/CCCusco-Devs/mineria-peru-datos/releases).
 - `descargas/catalogo.csv` describe cada archivo, su fuente y su fecha de corte.
 
-Recopilación de elaboración propia; no es una publicación oficial. Cada fuente tiene sus propias condiciones de uso: cítala.
+Recopilación de elaboración propia; no es una publicación oficial. Cada fuente tiene sus propias condiciones de uso: cítala. El código es MIT ([LICENSE](LICENSE)); la recopilación de datos se reutiliza citando la fuente y a este centro ([LICENCIA-DATOS.md](LICENCIA-DATOS.md)).

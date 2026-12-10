@@ -31,6 +31,7 @@ NOTAS = [
     ("Catastro", "Solo atributos de las zonas 17, 18 y 19 (sin geometría). Hay unos 13,700 derechos con fechas imposibles, derechos sin titular y ubicaciones múltiples separadas por \" / \"; se dejaron tal cual. La hectárea de cada derecho (HASDATUM) viene en notación científica (2.00000000000e+002 = 200 ha) y las fechas de denuncio como 20251230 (aaaammdd); Excel las muestra raras. Sumar las hectáreas de todos los derechos no da la superficie ocupada, porque los derechos se superponen."),
     ("Nombres de personas", "Los titulares que son personas naturales aparecen tal como los publica cada fuente; no se agregó ningún otro dato sobre ellas."),
     ("Actualización automática", "Cada semana un proceso automático revisa BCRP y MEF y actualiza sus archivos y el tablero si hubo cambios. Los datos de MINEM, SUNAT e INGEMMET se cargan a mano. Cada fila de los archivos de BCRP y MEF trae su fecha de descarga y, en MEF, la fecha de publicación del archivo de origen."),
+    ("Licencia y reutilización", "Puedes copiar y usar los archivos, también con fines comerciales, citando la fuente original de cada dato y a este centro, e indicando si los modificaste (equivale a CC BY 4.0 sobre lo que aporta esta recopilación). Los datos originales conservan las condiciones de sus entidades: INGEMMET exige citarlo; de MINEM, MEF, SUNAT, SENACE y OEFA no se encontró licencia explícita. El código es MIT. Detalle en LICENCIA-DATOS.md del repositorio."),
     ("Qué es esto", "Es una recopilación de elaboración propia a partir de fuentes públicas. No es una publicación oficial de ninguna de las entidades citadas. Los errores de transformación son nuestros."),
 ]
 
@@ -330,7 +331,7 @@ def main():
         f"- Tablero interactivo: https://{REPO.split('/')[0].lower()}.github.io/{REPO.split('/')[1]}/tablero/\n"
         f"- Los archivos de más de {LIMITE_MB} MB están en [Releases](https://github.com/{REPO}/releases).\n"
         f"- `descargas/catalogo.csv` describe cada archivo, su fuente y su fecha de corte.\n\n"
-        "Recopilación de elaboración propia; no es una publicación oficial. Cada fuente tiene sus propias condiciones de uso: cítala.\n",
+        "Recopilación de elaboración propia; no es una publicación oficial. Cada fuente tiene sus propias condiciones de uso: cítala. El código es MIT ([LICENSE](LICENSE)); la recopilación de datos se reutiliza citando la fuente y a este centro ([LICENCIA-DATOS.md](LICENCIA-DATOS.md)).\n",
         encoding="utf-8", newline="\n")
     print("portal generado:", (PORTAL / "index.html").stat().st_size, "bytes; etiqueta del release:", ETIQUETA)
 

@@ -1,0 +1,11 @@
+MIT License
+
+Copyright (c) 2026 Centro de Estudios Empresariales (CCCusco-Devs)
+
+Se concede permiso, libre de cargo, a cualquier persona que obtenga una copia de este software y de los archivos de documentación asociados (el "Software"), para tratar el Software sin restricción, incluyendo sin limitación los derechos de usar, copiar, modificar, fusionar, publicar, distribuir, sublicenciar y/o vender copias del Software, con la condición de incluir el aviso de derechos de autor anterior y este aviso de permiso en todas las copias o partes sustanciales del Software.
+
+EL SOFTWARE SE ENTREGA "TAL CUAL", SIN GARANTÍA DE NINGÚN TIPO, EXPRESA O IMPLÍCITA, INCLUIDAS LAS GARANTÍAS DE COMERCIABILIDAD, IDONEIDAD PARA UN FIN PARTICULAR Y NO INFRACCIÓN. EN NINGÚN CASO LOS AUTORES SERÁN RESPONSABLES POR RECLAMACIONES, DAÑOS U OTRAS RESPONSABILIDADES DERIVADAS DEL USO DEL SOFTWARE.
+
+(Este es el texto de la licencia MIT, traducido; la versión original en inglés es la de https://opensource.org/license/mit y prevalece.)
+
+Aplica al código: carpetas herramientas/ y tablero/ y las páginas HTML, CSS y JS. Los datos tienen otras condiciones: ver LICENCIA-DATOS.md.
