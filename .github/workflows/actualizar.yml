@@ -47,6 +47,11 @@ jobs:
             git commit -m "Actualización automática de datos (BCRP y MEF)"
             git push
           fi
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+      - name: Probar el tablero publicado (interfaz, sin errores de JavaScript ni desbordes)
+        run: node herramientas/prueba_tablero.mjs --rapido
       - name: Avisar si algo falló
         if: failure()
         env:
@@ -54,7 +59,7 @@ jobs:
         run: |
           titulo="El robot semanal falló"
           if [ -z "$(gh issue list --state open --search "$titulo in:title" --json number --jq '.[0].number')" ]; then
-            gh issue create --title "$titulo ($(date +%F))" --body "La actualización automática de BCRP y MEF terminó con error. Detalle: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. Los datos publicados siguen siendo los de la última corrida buena. Se cierra a mano cuando se resuelva."
+            gh issue create --title "$titulo ($(date +%F))" --body "La actualización automática de BCRP y MEF, o la prueba de la interfaz del tablero, terminó con error. Detalle: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. Los datos publicados siguen siendo los de la última corrida buena. Se cierra a mano cuando se resuelva."
           else
             echo "Ya hay un aviso abierto"
           fi

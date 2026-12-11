@@ -36,7 +36,8 @@ const BASE = `http://127.0.0.1:${srv.address().port}`;
 
 const PUERTO = 9400 + Math.floor(Math.random() * 500);
 const perfil = fs.mkdtempSync(path.join(os.tmpdir(), 'prueba-tablero-'));
-const proc = spawn(NAV, ['--headless=new', '--disable-gpu', '--no-first-run', `--remote-debugging-port=${PUERTO}`, `--user-data-dir=${perfil}`, 'about:blank'], { stdio: 'ignore' });
+const SIN_SANDBOX = process.env.CI ? ['--no-sandbox'] : []; // en los runners de GitHub el sandbox de Chrome suele estar bloqueado
+const proc = spawn(NAV, ['--headless=new', '--disable-gpu', '--no-first-run', ...SIN_SANDBOX, `--remote-debugging-port=${PUERTO}`, `--user-data-dir=${perfil}`, 'about:blank'], { stdio: 'ignore' });
 let tabs;
 for (let i = 0; i < 60; i++) { try { tabs = await (await fetch(`http://127.0.0.1:${PUERTO}/json`)).json(); if (tabs.length) break; } catch { /* aún no abre */ } await esperar(250); }
 if (!tabs) { console.error('El navegador no abrió el puerto de depuración.'); proc.kill(); process.exit(2); }
