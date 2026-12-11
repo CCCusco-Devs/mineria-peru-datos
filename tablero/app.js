@@ -1059,11 +1059,15 @@ function secActividad(panel, D, ctx) {
   const g4 = acto(panel, '4', 'Contratistas, género y seguridad', 'Datos nacionales del Boletín Estadístico Minero (corte de agosto de 2025): no cambian con el departamento elegido.');
   const cTipo = card(g4, { title: '', sub: '', span: 6, descarga: descargaCsv('bem_empleo_empleador_genero.csv') }), cGen = card(g4, { title: '', sub: '', span: 6, descarga: descargaCsv('bem_empleo_empleador_genero.csv') });
   const cAcc = card(g4, { title: '', sub: '', span: 12, descarga: descargaCsv('accidentes_mortales_mineria.csv') });
-  const selMapa = segmento([['inv', 'Inversión'], ['emp', 'Empleo']], st.mapa, v => { st.mapa = v; pintaMapa(); });
+  const selMapa = segmento([['inv', 'Inversión'], ['emp', 'Empleo'], ['proc', 'Procedencia']], st.mapa, v => { st.mapa = v; pintaMapa(); });
   const local = h('div', { class: 'filters local' }, campo('Mapa y ranking', selMapa)); panel.prepend(local);
   function pintaMapa() {
     const a = +G.anio, vals = {};
-    if (st.mapa === 'inv') {
+    if (st.mapa === 'proc') {
+      const EP = D.empleo_procedencia;
+      mapa.pintar({ titulo: `Trabajadores de la propia región, ${EP.anio}`, sub: '% de los trabajadores que son del mismo departamento · MINEM', valores: EP.datos, fmt: v => num(v, 1) + '%', unidad: '', dec: 1, sel: G.dep, onSel: ctx.setDep, aria: 'Porcentaje de trabajadores mineros de la propia región por departamento', rankTitulo: 'Mayor % de trabajadores locales',
+        nota: 'Cada departamento muestra qué parte de sus trabajadores mineros es de la región y qué parte llega de otra (el 2025 es preliminar). No depende del año elegido. El Excel del MINEM rotula a los de otra región como «foreign»: aquí significa de otro departamento (SIN CONFIRMAR con MINEM).' });
+    } else if (st.mapa === 'inv') {
       Object.keys(I.datos).forEach(d => { const i = I.anios.indexOf(a); if (i >= 0) vals[d] = Object.values(I.datos[d]).reduce((q, arr) => q + (arr[i] || 0), 0) / 1e6; });
       mapa.pintar({ titulo: `Inversión minera por departamento, ${a === ultI ? `${a} (hasta ${mesLargo(I.ultimo_mes)})` : a}`, sub: 'millones de US$ · MINEM', valores: vals, fmt: v => 'US$ ' + num(v, 1) + ' M', unidad: '', sel: G.dep, onSel: ctx.setDep, aria: 'Inversión minera por departamento' });
     } else {
@@ -1128,8 +1132,11 @@ function secProyectos(panel, D, ctx) {
   const g3 = acto(panel, '3', 'Quiénes y qué proyectos');
   const cOp = card(g3, { title: '', sub: '', span: 6 }), cEx = card(g3, { title: '', sub: '', span: 6, descarga: descargaCsv('cartera_proyectos_exploracion.csv') });
   const cLista = card(g3, { title: '', sub: '', span: 12, nota: 'La cartera de inversión (CPIM 2025) recopila información pública y, donde no hay referencias oficiales, estimaciones del propio MINEM. El CAPEX es la inversión estimada del proyecto, no inversión ya ejecutada. Corte único: anexos del Boletín Estadístico Minero de agosto de 2025; la de exploración es del 25 de agosto de 2025.' });
+  const g4 = acto(panel, '4', 'Permisos ambientales aprobados', 'Certificaciones ambientales de minería aprobadas por SENACE (servicio público, al día). Respetan el periodo y el departamento elegidos; no el producto.');
+  const cAmb = card(g4, { title: '', sub: '', span: 12, descarga: descargaCsv('certificaciones_aprobadas_senace.csv') });
+  const SN = D.senace, TIPOS_SN = ['DIA', 'ITS', 'EIA-sd', 'EIA-d', 'MEIA-sd', 'MEIA-d', 'Otros'];
   const selProd = selector([['TODOS', 'Todos los productos'], ...productos.map(p => [p, p])], st.prod, v => { st.prod = v; update(); });
-  const selMapa = segmento([['inv', 'Inversión (CAPEX)'], ['exp', 'Exploración']], st.mapa, v => { st.mapa = v; update(); });
+  const selMapa = segmento([['inv', 'Inversión (CAPEX)'], ['exp', 'Exploración'], ['amb', 'Permisos ambientales']], st.mapa, v => { st.mapa = v; update(); });
   panel.prepend(h('div', { class: 'filters local' }, campo('Producto', selProd), campo('Mapa y ranking', selMapa)));
   const okProd = x => st.prod === 'TODOS' || x.producto === st.prod, okDep = x => G.dep === 'TODOS' || claveDep(x.dep) === G.dep;
   const suma = (l, k) => l.reduce((a, x) => a + (x[k] || 0), 0), usd = v => 'US$ ' + num(v, 0) + ' M';
@@ -1140,8 +1147,21 @@ function secProyectos(panel, D, ctx) {
       kpi('En ejecución', num(ejec.length), `${usd(suma(ejec, 'capex'))} de CAPEX · ya iniciaron o están por iniciar las inversiones principales`),
       kpi('Proyectos de exploración', num(exD.length), `${usd(suma(exD, 'inversion'))} de inversión global · ${nomDep()}`));
     const vals = {}, fuente = st.mapa === 'inv' ? inv : ex, campoV = st.mapa === 'inv' ? 'capex' : 'inversion';
-    fuente.forEach(x => { if (x.dep) vals[x.dep] = (vals[x.dep] || 0) + (x[campoV] || 0); });
+    const nV = ventanaAnios(), aS = [...new Set(SN.filas.map(r => r[0]))].sort((x, y) => x - y), aMin = nV ? aS[aS.length - 1] - nV + 1 : -Infinity, enV = r => r[0] >= aMin;
+    if (st.mapa === 'amb') {
+      SN.filas.forEach(r => { if (enV(r) && r[2] !== 'SIN UBICAR') vals[r[2]] = (vals[r[2]] || 0) + r[3]; });
+      mapa.pintar({ titulo: `Certificaciones ambientales aprobadas por departamento${nV ? `, últimos ${nV} años` : ''}`, sub: 'cantidad de aprobaciones · SENACE · ubicación según el punto del proyecto', valores: vals, fmt: v => num(v) + (v === 1 ? ' aprobación' : ' aprobaciones'), unidad: '', sel: G.dep, onSel: ctx.setDep, aria: 'Certificaciones ambientales aprobadas por departamento', rankTitulo: 'Más aprobaciones', nota: `Cuenta aprobaciones (una por expediente) de minería. El departamento se deduce ubicando la coordenada del proyecto en el mapa de referencia (escala pequeña): ${SN.sin_ubicar} de ${num(SN.total)} expedientes no cayeron en ningún departamento (sin coordenada o en el borde) y no se muestran aquí.` });
+    } else
     mapa.pintar({ titulo: st.mapa === 'inv' ? 'CAPEX de proyectos de inversión por departamento' : 'Inversión de proyectos de exploración por departamento', sub: 'millones de US$ · cartera del MINEM · agosto de 2025', valores: vals, fmt: usd, unidad: '', sel: G.dep, onSel: ctx.setDep, aria: 'Proyectos mineros por departamento' });
+    {
+      const f = SN.filas.filter(r => enV(r) && (G.dep === 'TODOS' || r[2] === G.dep)), ys = [...new Set(f.map(r => r[0]))].sort((x, y) => x - y), cats2 = []; for (let y = ys[0]; y <= ys[ys.length - 1]; y++) cats2.push(y);
+      const ser = TIPOS_SN.map((t, i) => ({ name: t, color: t === 'Otros' ? GRIS : '--s' + (i + 1), values: cats2.map(y => f.filter(r => r[0] === y && r[1] === t).reduce((q, r) => q + r[3], 0)) })).filter(x => x.values.some(v => v > 0)), ultY = aS[aS.length - 1];
+      cAmb.setTitle(`Aprobaciones ambientales por año y tipo de estudio`); cAmb.setSub(`cantidad de expedientes aprobados · ${nomDep()} · SENACE · al ${SN.corte}`);
+      cAmb.setNota('Tipos según SENACE: DIA = Declaración de Impacto Ambiental; EIA-sd y EIA-d = Estudio de Impacto Ambiental semidetallado y detallado; MEIA-sd y MEIA-d = modificaciones de un EIA; ITS = Informe Técnico Sustentatorio (cambio menor a un instrumento ya aprobado). El año es el de la resolución de aprobación. Solo aprobadas: no hay desaprobadas ni en trámite. Es el universo de este servicio, distinto del CSV de datos abiertos de SENACE (parado en 2023).');
+      cAmb.setLegend(ser.map(x => ({ name: x.name, color: x.color })), 'sq');
+      cAmb.render(() => drawStack(cAmb, { cats: cats2.map(String), series: ser, fmt: v => num(v), catLabel: y => +y === ultY ? y + '*' : y, aria: 'Certificaciones ambientales aprobadas por año' }));
+      cAmb.setTable(['Año', ...ser.map(x => x.name)], cats2.map((y, i) => [String(y), ...ser.map(x => num(x.values[i]))]).reverse());
+    }
     const anios = invD.map(x => x.pm).filter(v => v != null), a0 = anios.length ? Math.min(...anios) : 2025, a1 = anios.length ? Math.max(...anios) : 2025;
     const cats = []; for (let y = a0; y <= a1; y++) cats.push(String(y)); if (invD.some(x => x.pm == null)) cats.push('Por definir');
     const series = ETAPAS.map((e, i) => ({ name: sc(e), color: '--s' + (i + 1), values: cats.map(c => suma(invD.filter(x => x.etapa === e && (c === 'Por definir' ? x.pm == null : x.pm === +c)), 'capex')) })).filter(x => x.values.some(v => v > 0));
@@ -1170,7 +1190,7 @@ function secProyectos(panel, D, ctx) {
       cLista.box.replaceChildren(invD.length ? h('div', { class: 'tabla' }, h('table', {}, h('thead', {}, h('tr', {}, ['Proyecto', 'Operador', 'Departamento', 'Producto', 'Etapa', 'Puesta en marcha', 'CAPEX (US$ M)'].map(t => h('th', { text: t })))), h('tbody', {}, invD.map(fila)))) : h('p', { class: 'vacio', text: 'Sin proyectos para esta selección.' }));
     });
   }
-  return { usa: ['dep'], update };
+  return { usa: ['dep', 'ventana'], update };
 }
 
 function secFiscal(panel, D, ctx) {
