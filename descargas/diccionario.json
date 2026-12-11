@@ -1101,7 +1101,7 @@
    "archivo_csv": "transferencias_mineras_mef.csv",
    "descripcion": "Transferencias del MEF a gobiernos de recursos mineros (canon, regalías, vigencia) y de gas.",
    "una_fila_es": "una fila por línea del archivo anual del MEF (año, mes, ejecutora, recurso, grupo)",
-   "filas": 1424094,
+   "filas": 1424217,
    "advertencias": [
     "Para montos oficiales filtra grupo = 'RECURSOS AUTORIZADOS'; los demás grupos son intereses, rebajas y universidades.",
     "es_minero = 0 marca FOCAM (209) y canon gasífero-regalías (363): son de gas.",
@@ -1701,7 +1701,7 @@
    "archivo_csv": "fuentes_y_cortes.csv",
    "descripcion": "Registro de cada archivo original usado.",
    "una_fila_es": "una fila por archivo original",
-   "filas": 105,
+   "filas": 127,
    "advertencias": [
     "La huella sha256 permite comprobar que el original no cambió."
    ],
@@ -1761,7 +1761,8 @@
       "2026-10-28",
       "2026-11-30",
       "2026-12-01",
-      "2026-12-03"
+      "2026-12-03",
+      "2026-12-10"
      ]
     },
     {
@@ -1778,6 +1779,7 @@
       "2026-11-30 (según el nombre interno del archivo)",
       "2026-12-01 (según el nombre interno del archivo)",
       "2026-12-03",
+      "2026-12-10",
       "cada hoja tiene su propia fecha de corte (ver hoja Alertas)",
       "edición 2018 del Anuario; el destino viene de PROMPERÚ - Infotrade o del SIICEX según el año",
       "edición 2019 del Anuario; el destino viene de PROMPERÚ - Infotrade o del SIICEX según el año",
@@ -1801,7 +1803,8 @@
      "valores": [
       "2026-11-30",
       "2026-12-01",
-      "2026-12-03"
+      "2026-12-03",
+      "2026-12-10"
      ]
     },
     {
@@ -3666,6 +3669,278 @@
      "descripcion": "Fila de la hoja 'Reservas nacionales' del Excel de anexos.",
      "unidad": null,
      "valores": null
+    },
+    {
+     "nombre": "fecha_corte",
+     "descripcion": "Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_descarga",
+     "descripcion": "Fecha en que se bajó el archivo original (AAAA-MM-DD).",
+     "unidad": null,
+     "valores": null
+    }
+   ]
+  },
+  "senace_certificacion_aprobada": {
+   "archivo_csv": "certificaciones_aprobadas_senace.csv",
+   "descripcion": "Certificaciones ambientales APROBADAS de proyectos mineros que publica el SENACE en su servicio geoespacial público (capa peru_senace_007_certificaciones-ambientales): estudios de impacto ambiental, declaraciones, informes técnicos sustentatorios y otros instrumentos con resolución aprobatoria, con titular, RUC, consultora, monto y coordenadas.",
+   "una_fila_es": "una fila por expediente aprobado",
+   "filas": 2707,
+   "advertencias": [
+    "Solo trae certificaciones APROBADAS (estado_general = Aprobado en todas las filas); no hay desistidos ni expedientes en evaluación. Incluye certificaciones anteriores a 2016 que se transfirieron desde MINEM (fechas desde 1899, y alrededor de 1,000 filas sin fecha de presentación): son registros históricos, no trámites del SENACE.",
+    "Se actualiza con el servicio: el corte es la fecha de descarga (fecha_corte en el catálogo). El SENACE no publica fecha de corte propia.",
+    "No trae departamento, provincia ni distrito, solo longitud y latitud del proyecto (WGS84). No se derivó el departamento: si lo necesitas, cruza las coordenadas con un mapa departamental.",
+    "No es la misma numeración de expedientes que senace_certificacion_minera (el CSV de datos abiertos, parado en jun-2023, que sí trae expedientes desistidos o en evaluación): solo 385 expedientes aparecen en ambas. No se fusionaron.",
+    "El RUC del titular viene mal escrito en unos 24 expedientes (notación científica de Excel, p. ej. 2.05118e+010, con dígitos perdidos): ruc_titular queda vacío y ruc_fuente guarda el texto tal cual. Otros 17 expedientes no traen RUC. No se completó por nombre.",
+    "monto_inversion y moneda_inversion vienen vacíos en muchos expedientes; no confundas vacío con cero."
+   ],
+   "columnas": [
+    {
+     "nombre": "expediente",
+     "descripcion": "Número de expediente del SENACE o código heredado de MINEM (p. ej. M-ITS-00330-2018, M_2992023).",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "titulo_proyecto",
+     "descripcion": "Nombre del proyecto o del instrumento evaluado.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "unidad_proyecto",
+     "descripcion": "Unidad minera o proyecto.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "tipo_estudio",
+     "descripcion": "Tipo de instrumento: DIA, EIA-sd, EIA-d, MEIA-sd, MEIA-d, ITS, IGAPRO, etc.",
+     "unidad": null,
+     "valores": [
+      "Clasificación",
+      "DIA",
+      "EIA-d",
+      "EIA-sd",
+      "IGAPRO",
+      "ITS",
+      "IntegrAmbiente",
+      "MEIA-d",
+      "MEIA-sd"
+     ]
+    },
+    {
+     "nombre": "titular_proyecto",
+     "descripcion": "Titular tal como lo escribe el SENACE.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "ruc_titular",
+     "descripcion": "RUC del titular (11 dígitos); vacío si falta o está mal escrito.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "ruc_fuente",
+     "descripcion": "RUC tal como viene en el servicio, incluidos los mal escritos.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "estado_general",
+     "descripcion": "Estado general (siempre Aprobado en este servicio).",
+     "unidad": null,
+     "valores": [
+      "Aprobado"
+     ]
+    },
+    {
+     "nombre": "estado_detalle",
+     "descripcion": "Detalle del estado (p. ej. Conforme).",
+     "unidad": null,
+     "valores": [
+      "Aprobado",
+      "Aprobado TdR Categoría III",
+      "Clasificado Categoría I - DIA",
+      "Conforme"
+     ]
+    },
+    {
+     "nombre": "fecha_presentacion",
+     "descripcion": "Fecha de presentación del estudio (aaaa-mm-dd); vacía en registros históricos.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_resolucion",
+     "descripcion": "Fecha de la resolución aprobatoria (aaaa-mm-dd).",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "nro_resolucion",
+     "descripcion": "Número de la resolución.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "consultora",
+     "descripcion": "Empresa consultora que elaboró el estudio.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "ruc_consultora",
+     "descripcion": "RUC de la consultora (vacío si está mal escrito).",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "monto_inversion",
+     "descripcion": "Monto de inversión declarado.",
+     "unidad": "según moneda_inversion",
+     "valores": null
+    },
+    {
+     "nombre": "moneda_inversion",
+     "descripcion": "Moneda del monto.",
+     "unidad": null,
+     "valores": [
+      "No declarado",
+      "Soles",
+      "US$"
+     ]
+    },
+    {
+     "nombre": "longitud",
+     "descripcion": "Longitud del proyecto (WGS84).",
+     "unidad": "grados",
+     "valores": null
+    },
+    {
+     "nombre": "latitud",
+     "descripcion": "Latitud del proyecto (WGS84).",
+     "unidad": "grados",
+     "valores": null
+    },
+    {
+     "nombre": "orden_archivo",
+     "descripcion": "Posición del elemento en el archivo GeoJSON descargado (1 es el primero).",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_corte",
+     "descripcion": "Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.",
+     "unidad": null,
+     "valores": null
+    },
+    {
+     "nombre": "fecha_descarga",
+     "descripcion": "Fecha en que se bajó el archivo original (AAAA-MM-DD).",
+     "unidad": null,
+     "valores": null
+    }
+   ]
+  },
+  "empleo_procedencia": {
+   "archivo_csv": "empleo_minero_procedencia_2025.csv",
+   "descripcion": "Participación del empleo directo en minería según la procedencia del trabajador, por departamento, 2025 (Anuario Minero 2025): porcentaje de trabajadores de la propia región y de fuera de ella.",
+   "una_fila_es": "una fila por departamento",
+   "filas": 25,
+   "advertencias": [
+    "Dato preliminar de 2025 de MINEM. Un solo corte; el total nacional (44.8% regional, 55.2% de fuera) está en la hoja pero no como fila: se comprueba que cada departamento suma 100%.",
+    "«Foráneo» es la palabra del Anuario; su traducción en inglés dice «foreign», pero el sentido es trabajador de otra región del Perú (SIN CONFIRMAR con MINEM). Por eso la columna se llama pct_foraneo.",
+    "Los porcentajes son fracciones de 0 a 1. No trae el número de trabajadores: no se puede reconstruir cuántas personas son (cruza con empleo_minero si necesitas un orden de magnitud)."
+   ],
+   "columnas": [
+    {
+     "nombre": "anio",
+     "descripcion": "Año de la hoja (2025).",
+     "unidad": null,
+     "valores": [
+      2025
+     ]
+    },
+    {
+     "nombre": "departamento",
+     "descripcion": "Departamento tal como lo escribe el Anuario (en mayúsculas).",
+     "unidad": null,
+     "valores": [
+      "AMAZONAS",
+      "APURÍMAC",
+      "AREQUIPA",
+      "AYACUCHO",
+      "CAJAMARCA",
+      "CALLAO",
+      "CUSCO",
+      "HUANCAVELICA",
+      "HUÁNUCO",
+      "ICA",
+      "JUNÍN",
+      "LA LIBERTAD",
+      "LAMBAYEQUE",
+      "LIMA",
+      "LORETO",
+      "MADRE DE DIOS",
+      "MOQUEGUA",
+      "PASCO",
+      "PIURA",
+      "PUNO",
+      "SAN MARTÍN",
+      "TACNA",
+      "TUMBES",
+      "UCAYALI",
+      "ÁNCASH"
+     ]
+    },
+    {
+     "nombre": "pct_regional",
+     "descripcion": "Parte de los trabajadores que son de la misma región, de 0 a 1.",
+     "unidad": "fracción",
+     "valores": null
+    },
+    {
+     "nombre": "pct_foraneo",
+     "descripcion": "Parte de los trabajadores que son de otra región, de 0 a 1.",
+     "unidad": "fracción",
+     "valores": null
+    },
+    {
+     "nombre": "fila_excel",
+     "descripcion": "Fila de la hoja 'Empleo-Procedencia' del Excel de anexos.",
+     "unidad": null,
+     "valores": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+     ]
     },
     {
      "nombre": "fecha_corte",

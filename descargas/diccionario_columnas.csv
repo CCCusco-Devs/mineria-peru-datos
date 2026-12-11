@@ -151,9 +151,9 @@ fuentes_y_cortes.csv,fuente_carga,fuente,Entidad que publica.,,BCRP | INGEMMET |
 fuentes_y_cortes.csv,fuente_carga,archivo,Nombre del archivo.,,
 fuentes_y_cortes.csv,fuente_carga,descripcion,Qué contiene.,,
 fuentes_y_cortes.csv,fuente_carga,origen,Dirección de donde se bajó.,,
-fuentes_y_cortes.csv,fuente_carga,fecha_corte,Fecha de corte normalizada (AAAA-MM-DD).,,2024-04-30 | 2025-01-27 | 2025-10-28 | 2026-09-24 | 2026-10-21 | 2026-10-22 | 2026-10-28 | 2026-11-30 | 2026-12-01 | 2026-12-03
-fuentes_y_cortes.csv,fuente_carga,fecha_corte_texto,Fecha de corte como la dice la fuente.,,2024-04-30 | 2025-01-27 | 2025-09 (consultas del 12 al 29 de set-2025 según la hoja) | 2025-10-28 | 2026-02 | 2026-10-28 | 2026-11-30 (según el nombre interno del archivo) | 2026-12-01 (según el nombre interno del archivo) | 2026-12-03 | cada hoja tiene su propia fecha de corte (ver hoja Alertas) | edición 2018 del Anuario; el destino viene de PROMPERÚ - Infotrade o del SIICEX según el año | edición 2019 del Anuario; el destino viene de PROMPERÚ - Infotrade o del SIICEX según el año | edición 2020 del Anuario; el destino viene de PROMPERÚ - Infotrade o del SIICEX según el año | edición 2021 del Anuario; el destino viene de PROMPERÚ - Infotrade o del SIICEX según el año | edición 2022 del Anuario; el destino viene de PROMPERÚ - Infotrade o del SIICEX según el año | edición 2023 del Anuario; el destino viene de PROMPERÚ - Infotrade o del SIICEX según el año | edición 2024 del Anuario; el destino viene de PROMPERÚ - Infotrade o del SIICEX según el año | edición 2025 del Anuario; el destino viene de PROMPERÚ - Infotrade o del SIICEX según el año | fecha de publicación del archivo (Last-Modified) | fecha del .txt dentro del ZIP | nota al pie del Excel | por confirmar (hojas 2005 a 2025) | por confirmar (hojas 2015 a 2025)
-fuentes_y_cortes.csv,fuente_carga,fecha_descarga,Fecha de descarga.,,2026-11-30 | 2026-12-01 | 2026-12-03
+fuentes_y_cortes.csv,fuente_carga,fecha_corte,Fecha de corte normalizada (AAAA-MM-DD).,,2024-04-30 | 2025-01-27 | 2025-10-28 | 2026-09-24 | 2026-10-21 | 2026-10-22 | 2026-10-28 | 2026-11-30 | 2026-12-01 | 2026-12-03 | 2026-12-10
+fuentes_y_cortes.csv,fuente_carga,fecha_corte_texto,Fecha de corte como la dice la fuente.,,2024-04-30 | 2025-01-27 | 2025-09 (consultas del 12 al 29 de set-2025 según la hoja) | 2025-10-28 | 2026-02 | 2026-10-28 | 2026-11-30 (según el nombre interno del archivo) | 2026-12-01 (según el nombre interno del archivo) | 2026-12-03 | 2026-12-10 | cada hoja tiene su propia fecha de corte (ver hoja Alertas) | edición 2018 del Anuario; el destino viene de PROMPERÚ - Infotrade o del SIICEX según el año | edición 2019 del Anuario; el destino viene de PROMPERÚ - Infotrade o del SIICEX según el año | edición 2020 del Anuario; el destino viene de PROMPERÚ - Infotrade o del SIICEX según el año | edición 2021 del Anuario; el destino viene de PROMPERÚ - Infotrade o del SIICEX según el año | edición 2022 del Anuario; el destino viene de PROMPERÚ - Infotrade o del SIICEX según el año | edición 2023 del Anuario; el destino viene de PROMPERÚ - Infotrade o del SIICEX según el año | edición 2024 del Anuario; el destino viene de PROMPERÚ - Infotrade o del SIICEX según el año | edición 2025 del Anuario; el destino viene de PROMPERÚ - Infotrade o del SIICEX según el año | fecha de publicación del archivo (Last-Modified) | fecha del .txt dentro del ZIP | nota al pie del Excel | por confirmar (hojas 2005 a 2025) | por confirmar (hojas 2015 a 2025)
+fuentes_y_cortes.csv,fuente_carga,fecha_descarga,Fecha de descarga.,,2026-11-30 | 2026-12-01 | 2026-12-03 | 2026-12-10
 fuentes_y_cortes.csv,fuente_carga,bytes,Tamaño.,bytes,
 fuentes_y_cortes.csv,fuente_carga,hash,Huella sha256.,,
 bem_macroeconomicas.csv,bem_macro,anio,Año.,,2014 | 2015 | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025
@@ -308,6 +308,34 @@ reservas_metalicas_dac_departamento_2024.csv,reserva_departamento_dac,participac
 reservas_metalicas_dac_departamento_2024.csv,reserva_departamento_dac,fila_excel,Fila de la hoja 'Reservas nacionales' del Excel de anexos.,,
 reservas_metalicas_dac_departamento_2024.csv,reserva_departamento_dac,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
 reservas_metalicas_dac_departamento_2024.csv,reserva_departamento_dac,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
+certificaciones_aprobadas_senace.csv,senace_certificacion_aprobada,expediente,"Número de expediente del SENACE o código heredado de MINEM (p. ej. M-ITS-00330-2018, M_2992023).",,
+certificaciones_aprobadas_senace.csv,senace_certificacion_aprobada,titulo_proyecto,Nombre del proyecto o del instrumento evaluado.,,
+certificaciones_aprobadas_senace.csv,senace_certificacion_aprobada,unidad_proyecto,Unidad minera o proyecto.,,
+certificaciones_aprobadas_senace.csv,senace_certificacion_aprobada,tipo_estudio,"Tipo de instrumento: DIA, EIA-sd, EIA-d, MEIA-sd, MEIA-d, ITS, IGAPRO, etc.",,Clasificación | DIA | EIA-d | EIA-sd | IGAPRO | ITS | IntegrAmbiente | MEIA-d | MEIA-sd
+certificaciones_aprobadas_senace.csv,senace_certificacion_aprobada,titular_proyecto,Titular tal como lo escribe el SENACE.,,
+certificaciones_aprobadas_senace.csv,senace_certificacion_aprobada,ruc_titular,RUC del titular (11 dígitos); vacío si falta o está mal escrito.,,
+certificaciones_aprobadas_senace.csv,senace_certificacion_aprobada,ruc_fuente,"RUC tal como viene en el servicio, incluidos los mal escritos.",,
+certificaciones_aprobadas_senace.csv,senace_certificacion_aprobada,estado_general,Estado general (siempre Aprobado en este servicio).,,Aprobado
+certificaciones_aprobadas_senace.csv,senace_certificacion_aprobada,estado_detalle,Detalle del estado (p. ej. Conforme).,,Aprobado | Aprobado TdR Categoría III | Clasificado Categoría I - DIA | Conforme
+certificaciones_aprobadas_senace.csv,senace_certificacion_aprobada,fecha_presentacion,Fecha de presentación del estudio (aaaa-mm-dd); vacía en registros históricos.,,
+certificaciones_aprobadas_senace.csv,senace_certificacion_aprobada,fecha_resolucion,Fecha de la resolución aprobatoria (aaaa-mm-dd).,,
+certificaciones_aprobadas_senace.csv,senace_certificacion_aprobada,nro_resolucion,Número de la resolución.,,
+certificaciones_aprobadas_senace.csv,senace_certificacion_aprobada,consultora,Empresa consultora que elaboró el estudio.,,
+certificaciones_aprobadas_senace.csv,senace_certificacion_aprobada,ruc_consultora,RUC de la consultora (vacío si está mal escrito).,,
+certificaciones_aprobadas_senace.csv,senace_certificacion_aprobada,monto_inversion,Monto de inversión declarado.,según moneda_inversion,
+certificaciones_aprobadas_senace.csv,senace_certificacion_aprobada,moneda_inversion,Moneda del monto.,,No declarado | Soles | US$
+certificaciones_aprobadas_senace.csv,senace_certificacion_aprobada,longitud,Longitud del proyecto (WGS84).,grados,
+certificaciones_aprobadas_senace.csv,senace_certificacion_aprobada,latitud,Latitud del proyecto (WGS84).,grados,
+certificaciones_aprobadas_senace.csv,senace_certificacion_aprobada,orden_archivo,Posición del elemento en el archivo GeoJSON descargado (1 es el primero).,,
+certificaciones_aprobadas_senace.csv,senace_certificacion_aprobada,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
+certificaciones_aprobadas_senace.csv,senace_certificacion_aprobada,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
+empleo_minero_procedencia_2025.csv,empleo_procedencia,anio,Año de la hoja (2025).,,2025
+empleo_minero_procedencia_2025.csv,empleo_procedencia,departamento,Departamento tal como lo escribe el Anuario (en mayúsculas).,,AMAZONAS | APURÍMAC | AREQUIPA | AYACUCHO | CAJAMARCA | CALLAO | CUSCO | HUANCAVELICA | HUÁNUCO | ICA | JUNÍN | LA LIBERTAD | LAMBAYEQUE | LIMA | LORETO | MADRE DE DIOS | MOQUEGUA | PASCO | PIURA | PUNO | SAN MARTÍN | TACNA | TUMBES | UCAYALI | ÁNCASH
+empleo_minero_procedencia_2025.csv,empleo_procedencia,pct_regional,"Parte de los trabajadores que son de la misma región, de 0 a 1.",fracción,
+empleo_minero_procedencia_2025.csv,empleo_procedencia,pct_foraneo,"Parte de los trabajadores que son de otra región, de 0 a 1.",fracción,
+empleo_minero_procedencia_2025.csv,empleo_procedencia,fila_excel,Fila de la hoja 'Empleo-Procedencia' del Excel de anexos.,,7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31
+empleo_minero_procedencia_2025.csv,empleo_procedencia,fecha_corte,Fecha de corte de la fuente (AAAA-MM-DD); vacía si la fuente no la trae.,,
+empleo_minero_procedencia_2025.csv,empleo_procedencia,fecha_descarga,Fecha en que se bajó el archivo original (AAAA-MM-DD).,,
 certificaciones_ambientales_mineria_senace.csv,senace_certificacion_minera,expediente,Número de expediente del SENACE.,,
 certificaciones_ambientales_mineria_senace.csv,senace_certificacion_minera,departamento,Departamento.,,AMAZONAS | ANCASH | APURIMAC | AREQUIPA | AYACUCHO | CAJAMARCA | CALLAO | CUSCO | HUANCAVELICA | HUANUCO | ICA | JUNIN | LA LIBERTAD | LAMBAYEQUE | LIMA | LORETO | MADRE DE DIOS | MARCONA | MOQUEGUA | PASCO | PIURA | PUNO | TACNA | Tapairihua
 certificaciones_ambientales_mineria_senace.csv,senace_certificacion_minera,provincia,Provincia.,,

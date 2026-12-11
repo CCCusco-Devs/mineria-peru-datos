@@ -242,13 +242,15 @@ def _ultimo_mes_completo(df, ultimo):
 
 
 def bloque_transferencias(df):
+    ultimo = int(df.anio.max())
+    um = _ultimo_mes_completo(df, ultimo)
     f = df[(df.es_minero == 1) & (df.grupo == "RECURSOS AUTORIZADOS")].copy()
+    f = f[~((f.anio == ultimo) & (f.mes > um))]  # meses sin cerrar del año en curso: no se suman (el tablero dice «ene–mes»)
     f["departamento"] = f.departamento.fillna("").astype(str)
     g = f.groupby(["nivel_gobierno", "departamento", "recurso_codigo", "recurso", "anio"], sort=True)["monto_acreditado"].sum()
     filas = [[n, d.strip() or "SIN DEPARTAMENTO", c, int(a), round(float(v))] for (n, d, c, _, a), v in g.items()]
-    ultimo = int(df.anio.max())
     return {"recursos": dict(sorted({(c, n) for c, n in zip(f.recurso_codigo, f.recurso)})),
-            "ultimo_mes": _ultimo_mes_completo(df, ultimo), "filas": filas}
+            "ultimo_mes": um, "filas": filas}
 
 
 def actualizar_tablero(bcrp, mef):

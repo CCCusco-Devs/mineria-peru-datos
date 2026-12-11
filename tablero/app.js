@@ -108,13 +108,13 @@ function card(parent, { title, sub, nota, descarga, ver, span, alto, fit, scroll
   const btnAmp = h('button', { class: 'ghost amp', type: 'button', title: 'Ampliar el gráfico', 'aria-label': 'Ampliar el gráfico', 'aria-expanded': 'false' });
   btnAmp.innerHTML = '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5l-4.5 4.5M2.5 13.5L7 9"/></svg><span>Ampliar</span>';
   let hueco = null;
-  const cierraAmp = () => { if (!sec.classList.contains('ampliada')) return; sec.classList.remove('ampliada'); document.body.classList.remove('hay-ampliada'); if (hueco) { hueco.remove(); hueco = null; } btnAmp.lastChild.textContent = 'Ampliar'; btnAmp.setAttribute('aria-expanded', 'false'); btnAmp.focus({ preventScroll: true }); document.removeEventListener('keydown', tecla); };
+  const cierraAmp = () => { if (!sec.classList.contains('ampliada')) return; sec.classList.remove('ampliada'); sec.removeAttribute('role'); sec.removeAttribute('aria-label'); document.body.classList.remove('hay-ampliada'); if (hueco) { hueco.remove(); hueco = null; } btnAmp.lastChild.textContent = 'Ampliar'; btnAmp.setAttribute('aria-expanded', 'false'); btnAmp.focus({ preventScroll: true }); document.removeEventListener('keydown', tecla); };
   const tecla = ev => { if (ev.key === 'Escape') cierraAmp(); };
   btnAmp.onclick = () => {
     if (sec.classList.contains('ampliada')) return cierraAmp();
     hueco = h('div', { class: 'hueco-amp', style: `grid-column:${getComputedStyle(sec).gridColumn};grid-row:${getComputedStyle(sec).gridRow};height:${sec.offsetHeight}px` }); sec.before(hueco);
     { const f = document.getElementById('filtros'), c = document.getElementById('ctx'), b = (c && !c.hidden ? c : f) || document.querySelector('.barra'); document.documentElement.style.setProperty('--amp-top', Math.ceil(b.getBoundingClientRect().bottom + 6) + 'px'); }
-    sec.classList.add('ampliada'); document.body.classList.add('hay-ampliada'); btnAmp.lastChild.textContent = 'Cerrar'; btnAmp.setAttribute('aria-expanded', 'true'); document.addEventListener('keydown', tecla);
+    sec.classList.add('ampliada'); sec.setAttribute('role', 'dialog'); sec.setAttribute('aria-label', 'Gráfico ampliado: ' + titleEl.textContent); document.body.classList.add('hay-ampliada'); btnAmp.lastChild.textContent = 'Cerrar'; btnAmp.setAttribute('aria-expanded', 'true'); document.addEventListener('keydown', tecla);
   };
   const pie = h('details', { class: 'nota' }, h('summary', { text: 'Fuente y notas' }));
   const cuerpoNota = h('p', { class: 'note' });
@@ -857,7 +857,7 @@ function tInv(D) {
   const I = D.inversion, a = +G.anio, parcial = a === I.anios[I.anios.length - 1], v1 = invTotal(D, a), v0 = invTotal(D, a - 1);
   if (v1 == null) return kpi('Inversión minera', 'Sin dato', '');
   const nacional = G.dep === 'TODOS';
-  if (parcial && nacional) return kpi(`Inversión minera, ene–${MES[+I.ultimo_mes.slice(5) - 1]} ${a}`, 'US$ ' + compact(I.ytd_agosto[a]), `${nomDep()} · frente a ${a - 1}`, I.ytd_agosto[a], I.ytd_agosto[a - 1]);
+  if (parcial && nacional) return kpi(`Inversión minera, ene–${MES[+I.ultimo_mes.slice(5) - 1]} ${a}`, 'US$ ' + compact(I.ytd[a]), `${nomDep()} · frente a ${a - 1}`, I.ytd[a], I.ytd[a - 1]);
   return kpi(`Inversión minera, ${parcial ? `ene–${MES[+I.ultimo_mes.slice(5) - 1]} ${a}` : a}`, 'US$ ' + compact(v1), nomDep() + (parcial ? ' · año en curso' : ''), parcial ? null : v1, v0);
 }
 function tEmpleo(D) {
