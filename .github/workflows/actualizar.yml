@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: actualizar
@@ -45,4 +46,15 @@ jobs:
           else
             git commit -m "Actualización automática de datos (BCRP y MEF)"
             git push
+          fi
+      - name: Avisar si algo falló
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          titulo="El robot semanal falló"
+          if [ -z "$(gh issue list --state open --search "$titulo in:title" --json number --jq '.[0].number')" ]; then
+            gh issue create --title "$titulo ($(date +%F))" --body "La actualización automática de BCRP y MEF terminó con error. Detalle: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. Los datos publicados siguen siendo los de la última corrida buena. Se cierra a mano cuando se resuelva."
+          else
+            echo "Ya hay un aviso abierto"
           fi
