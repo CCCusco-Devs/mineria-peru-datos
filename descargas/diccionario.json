@@ -3263,13 +3263,13 @@
   },
   "anuario_desarrollo_sostenible": {
    "archivo_csv": "desarrollo_sostenible_mineria.csv",
-   "descripcion": "Actividades e inversión social (desarrollo sostenible) que las empresas mineras declaran, por rubro y año: 2013 a 2023 con detalle por rubro y 2007 a 2012 solo con el total de inversión (Anuario Minero 2024).",
+   "descripcion": "Actividades e inversión social (desarrollo sostenible) que las empresas mineras declaran, por rubro y año: 2013 a 2024 con detalle por rubro y 2007 a 2012 solo con el total de inversión (Anuarios Mineros 2025 y 2024).",
    "una_fila_es": "una fila por año y rubro (más la fila TOTAL de cada año)",
-   "filas": 116,
+   "filas": 126,
    "advertencias": [
-    "Corte único: Anuario Minero 2024, que toma la Declaración Anual Consolidada (DAC) del MINEM de cada año. Las cifras se revisan: la edición 2023 del Anuario daba 1,181.33 millones para 2022 y la 2024 da 1,169.96; esta tabla usa siempre la edición 2024.",
+    "Rubros y totales 2013-2024: Anuario Minero 2025, que toma la Declaración Anual Consolidada (DAC) del MINEM de cada año. Las cifras se revisan entre ediciones: para 2022 la edición 2023 daba 1,181.33 millones, la 2024 daba 1,169.96 y la 2025 da 1,169.90; para 2023 la edición 2024 daba 1,183.44 y la 2025 da 1,177.31 (la tabla usa siempre la edición más reciente; 2013-2020 no cambiaron).",
     "Se leyeron del PDF (texto de la tabla y comprobación visual). Los rubros suman el total de cada año (actividades exacto; inversión con diferencia máxima de 0.02 millones por redondeo).",
-    "Los totales de 2007 a 2012 se leyeron de las etiquetas de un gráfico de imagen: 2011 y 2012 coinciden con la edición 2023 del Anuario; 2007 a 2010 salen de la imagen y las cifras de 2007 a 2010 son SIN CONFIRMAR. No hay actividades ni rubros para esos años.",
+    "Los totales de 2007 a 2012 (Anuario 2024) se leyeron de las etiquetas de un gráfico de imagen: 2011 y 2012 coinciden con la edición 2023 del Anuario; 2007 a 2010 salen de la imagen y las cifras de 2007 a 2010 son SIN CONFIRMAR. No hay actividades ni rubros para esos años.",
     "Una 'actividad' es una intervención social declarada, no un monto ni un proyecto: el número no se debe leer como tamaño. La inversión está en millones de soles corrientes (no deflactados).",
     "Es inversión social declarada por las empresas, no la ejecutada por el Estado con el canon (ver transferencias)."
    ],
@@ -3295,7 +3295,8 @@
       2020,
       2021,
       2022,
-      2023
+      2023,
+      2024
      ]
     },
     {
@@ -3357,21 +3358,22 @@
    ]
   },
   "anuario_desarrollo_sostenible_region": {
-   "archivo_csv": "desarrollo_sostenible_region_2023.csv",
-   "descripcion": "Cantidad de actividades de inversión social ejecutadas por las empresas mineras en cada región en 2023 (Anuario Minero 2024).",
+   "archivo_csv": "desarrollo_sostenible_region.csv",
+   "descripcion": "Cantidad de actividades de inversión social ejecutadas por las empresas mineras en cada región, 2023 (Anuario Minero 2024) y 2024 (Anuario Minero 2025).",
    "una_fila_es": "una fila por región (más la fila TOTAL)",
-   "filas": 19,
+   "filas": 39,
    "advertencias": [
-    "Corte único: Anuario Minero 2024 (DAC 2023). Solo conteo de actividades, no montos: Anuarios anteriores traían inversión por región, pero con otra estructura y no se cargaron.",
-    "Las regiones suman el total de 4,396 actividades (comprobado al cargar). La región es la del lugar donde se ejecuta la actividad según el Anuario."
+    "2023 viene del Anuario Minero 2024 (total 4,396) y 2024 del Anuario 2025 (total 4,827); el Anuario 2025 revisó el total de 2023 a 4,349 en la tabla por rubro, que no tiene desglose por región: no se mezclan. Solo conteo de actividades, no montos: Anuarios anteriores traían inversión por región, pero con otra estructura y no se cargaron.",
+    "Las regiones suman el total de cada año (comprobado al cargar). La región es la del lugar donde se ejecuta la actividad según el Anuario."
    ],
    "columnas": [
     {
      "nombre": "anio",
-     "descripcion": "Año (2023).",
+     "descripcion": "Año (2023 o 2024).",
      "unidad": null,
      "valores": [
-      2023
+      2023,
+      2024
      ]
     },
     {
@@ -3389,6 +3391,7 @@
       "ICA",
       "JUNÍN",
       "LA LIBERTAD",
+      "LAMBAYEQUE",
       "LIMA",
       "MOQUEGUA",
       "PASCO",
@@ -3413,53 +3416,13 @@
      "nombre": "actividades",
      "descripcion": "Actividades de inversión social ejecutadas.",
      "unidad": "actividades",
-     "valores": [
-      5,
-      43,
-      52,
-      63,
-      75,
-      108,
-      185,
-      208,
-      239,
-      250,
-      262,
-      299,
-      308,
-      423,
-      446,
-      451,
-      475,
-      504,
-      4396
-     ]
+     "valores": null
     },
     {
      "nombre": "linea_fuente",
      "descripcion": "Línea del archivo de lectura manual datos/generados/desarrollo_sostenible_region_leido.txt.",
      "unidad": null,
-     "valores": [
-      2,
-      3,
-      4,
-      5,
-      6,
-      7,
-      8,
-      9,
-      10,
-      11,
-      12,
-      13,
-      14,
-      15,
-      16,
-      17,
-      18,
-      19,
-      20
-     ]
+     "valores": null
     },
     {
      "nombre": "fecha_corte",

@@ -133,7 +133,7 @@ GRUPOS = [
     ("Ingresos del Estado", "Ingresos del Estado", ["transferencias_mineras_mef.csv", "recaudacion_sunat_a22.csv"]),
     ("Catastro y empresas", "Catastro y empresas", ["catastro_minero_atributos.csv", "empresas_mineras.csv", "cruce_nombre_ruc.csv"]),
     ("Proyectos, empleo y contexto del sector (Boletín Estadístico Minero)", "Boletín Estadístico Minero", ["cartera_proyectos_inversion.csv", "cartera_proyectos_exploracion.csv", "bem_empleo_empleador_genero.csv", "bem_empleo_departamento_genero.csv", "accidentes_mortales_mineria.csv", "bem_macroeconomicas.csv", "bem_cotizaciones_metales.csv", "bem_inversion_empresa.csv", "exportaciones_peru_estructura.csv", "petitorios_y_titulos_ingemmet.csv", "actividad_minera_situacion.csv", "areas_restringidas_mineria.csv"]),
-    ("Anuarios Mineros y USGS: destino de exportaciones, reservas mundiales y desarrollo sostenible", "Anuarios y USGS", ["destino_exportaciones_anuarios.csv", "usgs_produccion_y_reservas_mundiales.csv", "desarrollo_sostenible_mineria.csv", "desarrollo_sostenible_region_2023.csv", "reservas_metalicas_dac_nacional.csv", "reservas_metalicas_dac_departamento_2024.csv"]),
+    ("Anuarios Mineros y USGS: destino de exportaciones, reservas mundiales y desarrollo sostenible", "Anuarios y USGS", ["destino_exportaciones_anuarios.csv", "usgs_produccion_y_reservas_mundiales.csv", "desarrollo_sostenible_mineria.csv", "desarrollo_sostenible_region.csv", "reservas_metalicas_dac_nacional.csv", "reservas_metalicas_dac_departamento_2024.csv"]),
     ("Ambiental (SENACE y OEFA)", "Ambiental", ["certificaciones_aprobadas_senace.csv", "certificaciones_ambientales_mineria_senace.csv", "sanciones_ambientales_mineria_oefa.csv"]),
     ("Referencia", "Referencia", ["fuentes_y_cortes.csv"]),
 ]
@@ -323,7 +323,7 @@ def main():
 """
     (PORTAL / "index.html").write_text(pagina, encoding="utf-8", newline="\n")
     (PORTAL / ".nojekyll").write_text("", encoding="utf-8")
-    (PORTAL / ".gitignore").write_text("descargas/transferencias_mineras_mef.csv\ndescargas/recaudacion_sunat_a22.csv\ndescargas/produccion_metalica_mensual.csv\n__pycache__/\n",
+    (PORTAL / ".gitignore").write_text("descargas/transferencias_mineras_mef.csv\ndescargas/recaudacion_sunat_a22.csv\ndescargas/produccion_metalica_mensual.csv\n__pycache__/\npt.json\npt_full.log\nherramientas/_ultima_prueba.json\n",
                                        encoding="utf-8", newline="\n")
     (PORTAL / "README.md").write_text(
         f"# Estadísticas mineras del Perú: datos\n\nSeries completas en CSV a partir de fuentes públicas "
