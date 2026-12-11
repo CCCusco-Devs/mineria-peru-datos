@@ -1424,7 +1424,7 @@
    "archivo_csv": "catastro_minero_atributos.csv",
    "descripcion": "Derechos mineros del catastro de INGEMMET (zonas 17, 18 y 19), solo atributos.",
    "una_fila_es": "una fila por código de derecho (codigou)",
-   "filas": 68586,
+   "filas": 68670,
    "advertencias": [
     "Sin geometría. Hay fechas imposibles (hasta 1771), derechos sin titular y ubicaciones múltiples separadas por ' / '; se dejaron tal cual.",
     "hasdatum se guarda como texto en notación científica; su significado (probablemente hectáreas) está SIN CONFIRMAR.",
@@ -1645,7 +1645,7 @@
    "archivo_csv": "cruce_nombre_ruc.csv",
    "descripcion": "Cómo se asignó cada RUC a cada nombre de titular.",
    "una_fila_es": "una fila por RUC, nombre y fuente",
-   "filas": 5089,
+   "filas": 5098,
    "advertencias": [
     "Solo niveles 1 (exacto) y 2 (con abreviaturas) reciben RUC. confirmado = 1 si una persona lo revisó."
    ],
@@ -1701,7 +1701,7 @@
    "archivo_csv": "fuentes_y_cortes.csv",
    "descripcion": "Registro de cada archivo original usado.",
    "una_fila_es": "una fila por archivo original",
-   "filas": 127,
+   "filas": 148,
    "advertencias": [
     "La huella sha256 permite comprobar que el original no cambió."
    ],
@@ -1762,7 +1762,8 @@
       "2026-11-30",
       "2026-12-01",
       "2026-12-03",
-      "2026-12-10"
+      "2026-12-10",
+      "2026-12-11"
      ]
     },
     {
@@ -1780,6 +1781,7 @@
       "2026-12-01 (según el nombre interno del archivo)",
       "2026-12-03",
       "2026-12-10",
+      "2026-12-11",
       "cada hoja tiene su propia fecha de corte (ver hoja Alertas)",
       "edición 2018 del Anuario; el destino viene de PROMPERÚ - Infotrade o del SIICEX según el año",
       "edición 2019 del Anuario; el destino viene de PROMPERÚ - Infotrade o del SIICEX según el año",
@@ -1804,7 +1806,8 @@
       "2026-11-30",
       "2026-12-01",
       "2026-12-03",
-      "2026-12-10"
+      "2026-12-10",
+      "2026-12-11"
      ]
     },
     {
@@ -2513,7 +2516,7 @@
      "nombre": "ruc",
      "descripcion": "RUC asignado por coincidencia de nombre con el padrón de SUNAT. Aproximación, no dato oficial.",
      "unidad": null,
-     "valores": []
+     "valores": null
     },
     {
      "nombre": "departamento",
@@ -2730,7 +2733,7 @@
      "nombre": "ruc",
      "descripcion": "RUC asignado por coincidencia de nombre con el padrón de SUNAT. Aproximación, no dato oficial.",
      "unidad": null,
-     "valores": []
+     "valores": null
     },
     {
      "nombre": "departamento",
