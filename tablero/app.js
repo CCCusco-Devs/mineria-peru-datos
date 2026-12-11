@@ -90,6 +90,41 @@ const cierraTodasAmp = () => document.querySelectorAll('.card.ampliada .amp').fo
 let seccionAmp = location.hash.slice(1).split('?')[0];
 addEventListener('hashchange', () => { const n = location.hash.slice(1).split('?')[0]; if (n !== seccionAmp) cierraTodasAmp(); seccionAmp = n; });
 document.addEventListener('click', ev => { if (ev.target.closest('#tabs, .menu')) cierraTodasAmp(); });
+// ---------- guardar un gráfico como imagen (PNG) ----------
+const PROPS_SVG = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'opacity', 'fill-opacity', 'stroke-opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'text-anchor', 'dominant-baseline', 'stroke-linecap', 'stroke-linejoin', 'display', 'visibility', 'letter-spacing'];
+const svgPrincipal = box => [...box.querySelectorAll('svg')].map(v => [v, v.getBoundingClientRect()]).filter(([, r]) => r.width > 80 && r.height > 60).sort((a, b) => b[1].width * b[1].height - a[1].width * a[1].height)[0]?.[0];
+function svgAImagen(svg) {
+  const r = svg.getBoundingClientRect(), W = Math.round(r.width), H = Math.round(r.height), clon = svg.cloneNode(true);
+  const o = [svg, ...svg.querySelectorAll('*')], d = [clon, ...clon.querySelectorAll('*')];
+  o.forEach((n, i) => { const cs = getComputedStyle(n); d[i].setAttribute('style', PROPS_SVG.map(p => `${p}:${cs.getPropertyValue(p)}`).join(';')); });
+  clon.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); clon.setAttribute('width', W); clon.setAttribute('height', H);
+  if (!clon.getAttribute('viewBox')) clon.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clon)], { type: 'image/svg+xml;charset=utf-8' }));
+  return new Promise((ok, no) => { const im = new Image(); im.onload = () => ok({ im, W, H, url }); im.onerror = () => no(new Error('No se pudo armar la imagen')); im.src = url; });
+}
+async function guardaImagen({ box, titulo, sub, legend }) {
+  const svg = svgPrincipal(box); if (!svg) return;
+  const { im, W, H, url } = await svgAImagen(svg), raiz = getComputedStyle(document.documentElement);
+  const fondo = raiz.getPropertyValue('--surface').trim() || '#fff', tinta = raiz.getPropertyValue('--ink').trim() || '#111', tenue = raiz.getPropertyValue('--ink2').trim() || '#555';
+  const pad = 24, ancho = Math.max(W, 640) + pad * 2, K = 2, fam = getComputedStyle(document.body).fontFamily;
+  const medir = document.createElement('canvas').getContext('2d');
+  const envuelve = (txt, px, peso, max) => { medir.font = `${peso} ${px}px ${fam}`; const lin = []; let l = ''; String(txt).split(/\s+/).forEach(w => { const t = l ? l + ' ' + w : w; if (medir.measureText(t).width > max && l) { lin.push(l); l = w; } else l = t; }); if (l) lin.push(l); return lin; };
+  const lt = envuelve(titulo, 18, 700, ancho - pad * 2), ls = envuelve(sub, 13, 400, ancho - pad * 2);
+  const items = legend && !legend.hidden ? [...legend.children].map(sp => ({ n: sp.textContent, c: getComputedStyle(sp.querySelector('i')).backgroundColor })) : [];
+  let x = pad, fila = 0; const pos = items.map(it => { medir.font = `400 13px ${fam}`; const w = medir.measureText(it.n).width + 26; if (x + w > ancho - pad && x > pad) { x = pad; fila++; } const r = { ...it, x, fila }; x += w; return r; });
+  const hLeg = items.length ? (fila + 1) * 20 + 6 : 0, y0 = pad + lt.length * 24 + ls.length * 18 + 6 + hLeg, alto = y0 + H + 40;
+  const cv = document.createElement('canvas'); cv.width = ancho * K; cv.height = alto * K;
+  const g = cv.getContext('2d'); g.scale(K, K); g.fillStyle = fondo; g.fillRect(0, 0, ancho, alto); g.textBaseline = 'top';
+  let y = pad; g.fillStyle = tinta; g.font = `700 18px ${fam}`; lt.forEach(l => { g.fillText(l, pad, y); y += 24; });
+  g.fillStyle = tenue; g.font = `400 13px ${fam}`; ls.forEach(l => { g.fillText(l, pad, y); y += 18; }); y += 6;
+  pos.forEach(it => { g.fillStyle = it.c; g.fillRect(it.x, y + it.fila * 20 + 3, 10, 10); g.fillStyle = tenue; g.fillText(it.n, it.x + 16, y + it.fila * 20 + 1); });
+  g.drawImage(im, (ancho - W) / 2, y0, W, H); URL.revokeObjectURL(url);
+  g.fillStyle = tenue; g.font = `400 11px ${fam}`; g.fillText('Centro de Estudios Empresariales · cccusco-devs.github.io/mineria-peru-datos · fuentes públicas citadas en el tablero', pad, alto - 24);
+  const nombre = sinTildes(titulo).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70) || 'grafico';
+  const blob = await new Promise(r => cv.toBlob(r, 'image/png')), a = h('a', { href: URL.createObjectURL(blob), download: nombre + '.png' });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
 function card(parent, { title, sub, nota, descarga, ver, span, alto, fit, scroll }) {
   if (fit === undefined) fit = !!(parent.classList && parent.classList.contains('fit-grid'));
   const box = h('div', { class: 'plot' });
@@ -120,18 +155,22 @@ function card(parent, { title, sub, nota, descarga, ver, span, alto, fit, scroll
   const cuerpoNota = h('p', { class: 'note' });
   if (nota) cuerpoNota.append(nota + ' ');
   if (descarga) cuerpoNota.append('Datos completos: ', h('a', { href: descarga.url, text: descarga.nombre }), '.');
-  pie.append(cuerpoNota);
-  if (!nota && !descarga) pie.hidden = true;
+  const btnImg = h('button', { class: 'ghost', type: 'button', text: 'Guardar como imagen (PNG)', title: 'Descarga el gráfico con su título y leyenda' });
+  btnImg.onclick = async () => { btnImg.disabled = true; try { await guardaImagen({ box, titulo: titleEl.textContent, sub: subEl.textContent, legend }); } catch (e) { console.error(e); } btnImg.disabled = false; };
+  const cajaImg = h('span', { class: 'exporta' }, btnImg); cuerpoNota.append(cajaImg); pie.append(cuerpoNota);
+  pie.addEventListener('toggle', () => { btnImg.hidden = !svgPrincipal(box); });
+  const visPie = () => { pie.hidden = !cuerpoNota.textContent.replace(btnImg.textContent, '').trim() && !descarga && !svgPrincipal(box); };
+  visPie();
   const sec = h('section', { class: 'card' + (span ? ' s' + span : '') + (alto ? ' ' + alto : '') + (fit ? ' fit' : '') + (scroll ? ' desplaza' : '') },
     h('div', { class: 'card-head' }, titleEl, h('div', { class: 'acciones' }, fit ? pie : null, btnAmp, btn)), h('div', { class: 'dentro' }, fit ? h('div', { class: 'meta' }, subEl, legend) : [subEl, legend], box, fit ? null : pie, tabla));
   if (span) sec.dataset.span = span;
   parent.append(sec);
   const c = {
     box, fn: null, el: sec, get fit() { return fit || sec.classList.contains('ampliada'); },
-    setNota: t => { cuerpoNota.textContent = t; pie.hidden = !t; },
+    setNota: t => { cuerpoNota.textContent = t; cuerpoNota.append(cajaImg); visPie(); },
     setTitle: t => { titleEl.textContent = t; },
     setSub: t => { subEl.textContent = t; },
-    render(fn) { c.fn = fn; fn(); },
+    render(fn) { c.fn = fn; fn(); visPie(); },
     setLegend(items, tipo) {
       legend.replaceChildren(...items.map(i => h('span', {}, h('i', { class: tipo === 'line' ? 'ln' : '', style: `background:var(${i.color})` }), i.name)));
       legend.dataset.n = items.length; legend.hidden = items.length < 2;

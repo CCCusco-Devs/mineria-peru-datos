@@ -113,7 +113,7 @@ for(const s of Object.keys(NOMS)){
   for(let i=0;i<Math.max(1,tabs.length);i++){
     if(tabs.length){vistas()[i].click();await esp(450)}
     const ov=document.documentElement.scrollWidth>vw+1;
-    const fuera=[...document.querySelectorAll('#paneles *, #filtros *, .barra *')].filter(e=>e.offsetParent!==null&&e.getBoundingClientRect().right>vw+1&&!e.closest('.sub-menu,.int-tabs,.tabla,.plot,.legend,.seg,#ctx')&&getComputedStyle(e).position!=='fixed').slice(0,3).map(e=>e.tagName+'.'+String(e.className).slice(0,25)+' "'+(e.textContent||'').trim().slice(0,40)+'" derecha='+Math.round(e.getBoundingClientRect().right)+'/'+vw);
+    const fuera=[...document.querySelectorAll('#paneles *, #filtros *, .barra *')].filter(e=>e.offsetParent!==null&&e.getBoundingClientRect().right>vw+1&&!e.closest('.sub-menu,.int-tabs,.tabla,.plot,.legend,.seg,#ctx')&&!(e.closest('details:not([open])')&&e.tagName!=='SUMMARY'&&!e.closest('summary'))&&getComputedStyle(e).position!=='fixed').slice(0,3).map(e=>e.tagName+'.'+String(e.className).slice(0,25)+' "'+(e.textContent||'').trim().slice(0,40)+'" derecha='+Math.round(e.getBoundingClientRect().right)+'/'+vw);
     if(ov||fuera.length)out.push({s,vista:i,ov,fuera});
   }
 }
