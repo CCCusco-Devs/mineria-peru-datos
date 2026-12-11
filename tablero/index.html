@@ -207,6 +207,7 @@ details.nota .note{margin:8px 0 0}
 .card.fit details.nota[open] summary::before{content:"i"}
 .card.fit details.nota[open] .note{position:absolute;z-index:30;right:8px;top:100%;width:min(440px,92%);background:var(--surface);border:1px solid var(--axis);border-radius:10px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.18);margin:4px 0 0}
 .card.fit .acciones{flex:none}
+@media (max-width:1179px){.card-head{flex-wrap:wrap}.card.fit .acciones{flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;max-width:100%;margin-left:auto}}
 .card.fit .plot{min-height:250px}
 .fit-grid{grid-auto-rows:minmax(230px,1fr)}
 .fit-grid.sola-card>.card{grid-column:1/-1}
