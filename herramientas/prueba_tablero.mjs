@@ -155,7 +155,7 @@ if (SALIDA) fs.writeFileSync(SALIDA, JSON.stringify(resultado, null, 1));
 console.log(`barrido: ${resultado.barrido?.combinaciones ?? '?'} combinaciones (${resultado.barrido?.con_mensaje_de_sin_datos ?? '?'} muestran un aviso de 'sin datos', normal), ${resultado.barrido?.problemas?.length ?? '?'} con problemas`);
 for (const [w, r] of Object.entries(resultado.responsivo || {})) console.log(`responsivo ${w}px: ${r.problemas.length} problemas`);
 console.log(`errores de JavaScript: ${resultado.errores_js?.length ?? '?'}${resultado.fallo ? ' · FALLO: ' + resultado.fallo : ''} · ${resultado.segundos}s`);
-if (probs) console.log(JSON.stringify([resultado.barrido?.problemas?.slice(0, 8), resultado.errores_js?.slice(0, 5)], null, 1));
+if (probs) console.log(JSON.stringify([resultado.barrido?.problemas?.slice(0, 8), resultado.errores_js?.slice(0, 5), Object.fromEntries(Object.entries(resultado.responsivo || {}).filter(([, r]) => r.problemas.length).map(([w, r]) => [w, r.problemas.slice(0, 14)]))], null, 1));
 ws.close(); proc.kill(); srv.close();
 try { fs.rmSync(perfil, { recursive: true, force: true }); } catch { /* en Windows el perfil puede seguir abierto un momento */ }
 process.exit(probs ? 1 : 0);
